@@ -83,6 +83,13 @@ const FRIEREN_WALLS = ["frieren-01.jpg", "frieren-02.jpg", "frieren-03.jpg", "fr
           window.scrollTo({ top: 0, behavior: 'smooth' });
         });
       });
+
+      const siteNav = document.querySelector('.site-nav');
+      const syncSiteNav = () => {
+        siteNav?.classList.toggle('is-scrolled', window.scrollY > 40);
+      };
+      window.addEventListener('scroll', syncSiteNav, { passive: true });
+      syncSiteNav();
     
 
     const POSTS = (window.POSTS || []).slice();

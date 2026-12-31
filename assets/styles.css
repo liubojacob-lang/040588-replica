@@ -94,7 +94,32 @@ input { font-family: inherit; }
   color: var(--white);
   transition: color var(--dur-s) var(--ease-out);
 }
+.site-header::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 92px;
+  background: linear-gradient(180deg, rgba(243, 242, 237, 0.92) 0%, rgba(243, 242, 237, 0.56) 62%, rgba(243, 242, 237, 0) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity var(--dur-s) var(--ease-out);
+}
 .site-header.is-dark-ink { color: var(--navy); }
+.site-header.is-dark-ink::before { opacity: 1; }
+.site-header.is-dark-ink .header-nav {
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(243, 242, 237, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(26, 38, 57, 0.10);
+  box-shadow: 0 10px 28px -16px rgba(26, 38, 57, 0.22);
+}
 
 .brand-emblem-link {
   pointer-events: auto; text-decoration: none; color: inherit;
@@ -334,7 +359,7 @@ input { font-family: inherit; }
 .hero-script {
   font-family: var(--font-script);
   font-size: clamp(24px, 3.4vw, 40px); color: var(--gold); margin-top: 4px;
-  text-shadow: 0 2px 18px rgba(8, 14, 24, 0.5);
+  text-shadow: 0 2px 10px rgba(8, 14, 24, 0.72), 0 4px 22px rgba(8, 14, 24, 0.56);
 }
 
 .hero-flank-bar {
@@ -373,9 +398,10 @@ input { font-family: inherit; }
   flex-wrap: wrap; margin-bottom: 12px;
 }
 .hero-engine-btn {
-  background: none; border: none; color: rgba(255, 255, 255, 0.68);
+  background: none; border: none; color: rgba(255, 255, 255, 0.80);
   font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
   cursor: pointer; padding: 4px 2px; position: relative;
+  text-shadow: 0 1px 10px rgba(8, 14, 24, 0.72), 0 2px 16px rgba(8, 14, 24, 0.5);
   transition: color 0.3s ease;
 }
 .hero-engine-btn:hover { color: rgba(255, 255, 255, 0.92); }
@@ -904,14 +930,35 @@ input { font-family: inherit; }
   .editorial-bm-grid .bm-link:hover,
   .sg-card:hover { transform: none; }
 }
+@media (max-width: 1280px) {
+  .scroll-rail { display: none; }
+}
 @media (max-width: 1080px) {
   .typology-grid { grid-template-columns: 260px 1fr; }
   .sanctuary-column { grid-column: 1 / -1; }
   .arch-frame { max-width: 380px; }
 }
+@media (max-width: 1024px) {
+  .site-header {
+    padding: 10px 14px;
+    align-items: center;
+    background: rgba(18, 28, 44, 0.34);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .site-header::before { display: none; }
+  .site-header.is-dark-ink {
+    background: rgba(243, 242, 237, 0.90);
+    border-bottom-color: rgba(26, 38, 57, 0.10);
+  }
+  .header-nav { display: none; }
+  .mobile-nav-controls { display: inline-flex; }
+  .rosette-badge { width: 36px; height: 36px; }
+  .brand-wordmark strong { font-size: 14px; letter-spacing: 0.14em; }
+  .brand-wordmark span { display: none; }
+}
 @media (max-width: 960px) {
-  .site-header { padding: 18px 20px; }
-  .scroll-rail { display: none; }
   .typology-grid { grid-template-columns: 1fr; gap: 36px; }
   .arch-frame { max-width: 340px; }
   .band-inner { padding: 72px 20px 80px; }
@@ -940,23 +987,6 @@ input { font-family: inherit; }
   .flank-text { display: none; }
 }
 @media (max-width: 860px) {
-  .site-header {
-    padding: 10px 14px;
-    align-items: center;
-    background: rgba(18, 28, 44, 0.34);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-  }
-  .site-header.is-dark-ink {
-    background: rgba(243, 242, 237, 0.90);
-    border-bottom-color: rgba(26, 38, 57, 0.10);
-  }
-  .header-nav { display: none; }
-  .mobile-nav-controls { display: inline-flex; }
-  .rosette-badge { width: 36px; height: 36px; }
-  .brand-wordmark strong { font-size: 14px; letter-spacing: 0.14em; }
-  .brand-wordmark span { display: none; }
   .band-wave, .footer-top-wave { height: 52px; }
   .footer-top-wave { margin-top: -51px; }
 }

@@ -93,7 +93,10 @@ const SWATCHES = ["#f76c46", "#bacfa3", "#85a1c5", "#c6af88", "#e9e778", "#d2cdc
 
     function closeAllDropdowns(exceptEl = null) {
       document.querySelectorAll(".fl-dropdown.open").forEach(dd => {
-        if (dd !== exceptEl) dd.classList.remove("open");
+        if (dd !== exceptEl) {
+          dd.classList.remove("open");
+          dd.querySelector(".fl-dd-btn")?.setAttribute("aria-expanded", "false");
+        }
       });
     }
 
@@ -104,6 +107,7 @@ const SWATCHES = ["#f76c46", "#bacfa3", "#85a1c5", "#c6af88", "#e9e778", "#d2cdc
         const willOpen = !dd.classList.contains("open");
         closeAllDropdowns(dd);
         dd.classList.toggle("open", willOpen);
+        btn.setAttribute("aria-expanded", String(willOpen));
       });
     });
 
@@ -164,6 +168,10 @@ const SWATCHES = ["#f76c46", "#bacfa3", "#85a1c5", "#c6af88", "#e9e778", "#d2cdc
     document.getElementById("openLangDrawerBtn").addEventListener("click", openLangDrawer);
     document.getElementById("dailyLangTrigger").addEventListener("click", openLangDrawer);
     document.getElementById("navLangDrawerBtn").addEventListener("click", openLangDrawer);
+    document.getElementById("mobileLangDrawerBtn")?.addEventListener("click", openLangDrawer);
+    document.getElementById("mobileNavDropdown")?.querySelectorAll("a.fl-dd-item").forEach(a => {
+      a.addEventListener("click", () => closeAllDropdowns());
+    });
     document.getElementById("closeLangDrawer").addEventListener("click", closeLangDrawer);
     drawerBackdrop.addEventListener("click", closeLangDrawer);
 

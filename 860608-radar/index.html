@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sacramento&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./assets/styles.css?v=20261231a" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20261231k" />
 </head>
 <body>
   <!-- 0. 全站 10 张自然风光轮播底图 -->
@@ -61,7 +61,25 @@
         <a class="pill-nav-link" href="../">主导航 ↗</a>
       </nav>
 
-      <a class="mobile-home-link" href="../" aria-label="返回主导航">主站</a>
+      <div class="fl-dropdown mobile-nav-dropdown" id="mobileNavDropdown">
+        <button class="fl-dd-btn" type="button" aria-haspopup="true" aria-expanded="false">
+          <span>导航</span>
+          <span class="fl-dd-chevron" aria-hidden="true">⌄</span>
+        </button>
+        <div class="fl-dd-menu" role="menu">
+          <a class="fl-dd-item" href="#analytics" role="menuitem"><span>图表分析</span><span>↓</span></a>
+          <a class="fl-dd-item" href="#daily" role="menuitem"><span>今日热榜</span><span>↓</span></a>
+          <button class="fl-dd-item" id="mobileLangDrawerBtn" type="button" role="menuitem"><span>语言分类</span><span>→</span></button>
+          <a class="fl-dd-item" href="#weekly" role="menuitem"><span>本周飙升</span><span>↓</span></a>
+          <a class="fl-dd-item" href="#monthly" role="menuitem"><span>本月巨星</span><span>↓</span></a>
+          <div class="fl-dd-divider" role="separator"></div>
+          <a class="fl-dd-item" href="../" role="menuitem"><span>主导航站</span><span>↗</span></a>
+          <a class="fl-dd-item" href="../860608-blog/" role="menuitem"><span>技术博客</span><span>↗</span></a>
+          <a class="fl-dd-item" href="../ai-radar/" role="menuitem"><span>AI 论文与 Skills</span><span>↗</span></a>
+          <a class="fl-dd-item" href="../sec/" role="menuitem"><span>AI 安全与 CVE 雷达</span><span>↗</span></a>
+          <a class="fl-dd-item" href="../test/" role="menuitem"><span>连续 3D 世界</span><span>↗</span></a>
+        </div>
+      </div>
 
       <!-- 自定义 Floema 风格历史期数下拉 -->
       <div class="fl-dropdown" id="archiveDropdown">
@@ -401,6 +419,8 @@
           <a href="../">葬送のフリーレン · 主导航站 ↗</a>
           <a href="../860608-blog/">Aureole 技术博客 ↗</a>
           <a href="../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+          <a href="../sec/">AI 安全与 CVE 雷达 ↗</a>
+          <a href="../test/">连续 3D 世界 ↗</a>
           <a href="#analytics">图表分析</a>
           <a href="#daily">今日热榜</a>
           <a href="#weekly">本周飙升榜</a>
@@ -463,6 +483,6 @@
 
   <div class="chart-tooltip" id="chartTooltip" aria-hidden="true"></div>
 
-  <script src="./assets/app.js?v=20261231d"></script>
+  <script src="./assets/app.js?v=20261231k"></script>
 </body>
 </html>

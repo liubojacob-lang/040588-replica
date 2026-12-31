@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./assets/styles.css?v=20261231a" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20261231k" />
 </head>
 <body>
   <!-- 水彩雾境固定背景舞台 -->
@@ -44,15 +44,30 @@
     </a>
 
     <nav class="dw-nav" aria-label="站点导航">
-      <a href="#archive" class="keep-mobile">情报目录</a>
-      <a href="../" class="keep-mobile">主导航</a>
+      <a href="#archive">情报目录</a>
+      <a href="../">主导航</a>
       <a href="../860608-blog/">博客</a>
       <a href="../860608-radar/">GitHub 雷达</a>
       <a href="../ai-radar/">AI 论文</a>
+      <a href="../test/">3D 世界</a>
       <div class="lang-inline" role="group" aria-label="语言切换">
         <button type="button" data-lang="bi" aria-pressed="true">双语</button>
         <button type="button" data-lang="zh" aria-pressed="false">中文</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="dw-menu-trigger dw-mobile-menu-trigger" id="secNavTrigger" aria-haspopup="menu" aria-expanded="false">
+        <span>导航</span>
+        <span class="dw-menu-chevron" aria-hidden="true">▾</span>
+      </button>
+      <div class="dw-popover-menu" id="secNavMenu" popover="auto">
+        <div class="dw-menu-list" role="menu" aria-labelledby="secNavTrigger">
+          <a class="dw-menu-item" role="menuitem" href="#archive"><span>情报目录</span><span class="dw-menu-hint">↓</span></a>
+          <a class="dw-menu-item" role="menuitem" href="../"><span>主导航</span><span class="dw-menu-hint">↗</span></a>
+          <a class="dw-menu-item" role="menuitem" href="../860608-blog/"><span>技术博客</span><span class="dw-menu-hint">↗</span></a>
+          <a class="dw-menu-item" role="menuitem" href="../860608-radar/"><span>GitHub 雷达</span><span class="dw-menu-hint">↗</span></a>
+          <a class="dw-menu-item" role="menuitem" href="../ai-radar/"><span>AI 论文</span><span class="dw-menu-hint">↗</span></a>
+          <a class="dw-menu-item" role="menuitem" href="../test/"><span>3D 世界</span><span class="dw-menu-hint">↗</span></a>
+        </div>
       </div>
     </nav>
   </header>
@@ -197,6 +212,7 @@
           <a href="../860608-blog/">博客</a>
           <a href="../860608-radar/">GitHub</a>
           <a href="../ai-radar/">AI 论文</a>
+          <a href="../test/">3D 世界</a>
           <a href="./rss.xml">RSS</a>
         </div>
         <span class="footer-companion">Security Companion</span>
@@ -222,12 +238,12 @@ ipv4: ignore ICMP errors for IPv6 sockets that neve</a></li><li><a href="https:/
   <!-- 原生 Light-Dismiss 羊皮纸雾境详情弹窗 -->
   <dialog class="dw-dialog" id="dwDialog" closedby="any" aria-labelledby="dlgTitle">
     <div class="dlg-inner">
-      <div style="display:flex;justify-content:space-between;align-items:start;gap:16px;">
-        <div>
+      <div class="dlg-head">
+        <div class="dlg-head-main">
           <div id="dlgTags" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-family:var(--font-mono);font-size:11.5px;"></div>
           <h2 id="dlgTitle" style="margin:0;font-family:var(--font-serif);font-size:28px;font-weight:400;line-height:1.25;"></h2>
         </div>
-        <button type="button" class="view-action" id="dlgClose" aria-label="关闭弹窗">Close</button>
+        <button type="button" class="view-action dlg-close-btn" id="dlgClose" aria-label="关闭弹窗">Close</button>
       </div>
       <div id="dlgEn" style="font-family:var(--font-serif);font-style:italic;font-size:16px;color:var(--ink-3);"></div>
       <p id="dlgSummary" style="margin:0;font-size:14.5px;color:var(--ink-2);line-height:1.8;"></p>
@@ -245,6 +261,6 @@ ipv4: ignore ICMP errors for IPv6 sockets that neve</a></li><li><a href="https:/
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./assets/app.js?v=20261231d"></script>
+  <script src="./assets/app.js?v=20261231k"></script>
 </body>
 </html>

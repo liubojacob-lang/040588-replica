@@ -240,6 +240,11 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
       setTxt("mobileHomeTitle", en ? "Main Portal" : "主导航站");
       setTxt("mobileBlogTitle", en ? "Frieren Tech Blog" : "芙莉莲技术博客");
       setTxt("mobileRadarTitle", en ? "GitHub Radar" : "GitHub 趋势雷达");
+      setTxt("mobileSecTitle", en ? "AI Security & CVE" : "AI 安全与 CVE 雷达");
+      setTxt("mobileWorldTitle", en ? "Seamless 3D World" : "连续 3D 世界");
+      setTxt("mobileSpotTitle", en ? "Daily Spotlight" : "今日焦点");
+      setTxt("mobileFeedTitle", en ? "AI Intelligence Feed" : "AI 情报索引");
+      setTxt("mobileInsightsTitle", en ? "Data Insights" : "数据概览");
 
       setTxt("spotlightLead", en
         ? "Highlighting today's top community-voted paper and fastest-growing open-source developer tool."
@@ -1160,6 +1165,7 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
     document.querySelectorAll("[data-nav-scroll]").forEach(link => {
       link.addEventListener("click", e => {
         e.preventDefault();
+        closeAllDropdowns();
         scrollToSection(link.dataset.navScroll);
       });
     });

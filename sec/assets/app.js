@@ -125,6 +125,24 @@ const LANDSCAPES = [
     wirePopoverMenu(sortTrigger, sortMenu);
     wirePopoverMenu(dateTrigger, dateMenu);
 
+    const secNavTrigger = document.getElementById("secNavTrigger");
+    const secNavMenu = document.getElementById("secNavMenu");
+    if (secNavTrigger && secNavMenu) {
+      wirePopoverMenu(secNavTrigger, secNavMenu);
+      secNavMenu.querySelectorAll("a").forEach(a => {
+        a.addEventListener("click", () => {
+          if (secNavMenu.matches(":popover-open")) secNavMenu.hidePopover();
+        });
+      });
+    }
+
+    const dwHeader = document.querySelector(".dw-header");
+    const syncDwHeader = () => {
+      dwHeader?.classList.toggle("is-scrolled", window.scrollY > 24);
+    };
+    window.addEventListener("scroll", syncDwHeader, { passive: true });
+    syncDwHeader();
+
     // 排序选项点击
     document.querySelectorAll("#sortMenuList [data-sort]").forEach(btn => {
       btn.addEventListener("click", () => {

@@ -104,6 +104,19 @@ document.querySelectorAll("[data-scroll-top]").forEach((el) => {
   });
 });
 
+// 顶栏滚动态柔光背板
+const siteNav = document.querySelector(".site-nav");
+function syncSiteNav() {
+  siteNav?.classList.toggle("is-scrolled", window.scrollY > 40);
+}
+window.addEventListener("scroll", syncSiteNav, { passive: true });
+syncSiteNav();
+
+// 移动端换行时隐藏孤立分隔符 ·
+document.querySelectorAll(".article-byline > span").forEach((sp) => {
+  if (sp.textContent.trim() === "·") sp.classList.add("byline-sep");
+});
+
 // 为代码块添加一键复制
 document.querySelectorAll("#articleProse pre").forEach((pre) => {
   const btn = document.createElement("button");
@@ -119,8 +132,34 @@ document.querySelectorAll("#articleProse pre").forEach((pre) => {
   pre.appendChild(btn);
 });
 
-// 目录 Scrollspy
+// 目录 Scrollspy + 移动端折叠开关
+const tocAside = document.querySelector(".toc-aside");
 const tocLinks = Array.from(document.querySelectorAll("#tocList .toc-link"));
+if (tocAside && tocLinks.length) {
+  const toggleBtn = document.createElement("button");
+  toggleBtn.type = "button";
+  toggleBtn.className = "toc-mobile-toggle";
+  toggleBtn.setAttribute("aria-controls", "tocList");
+  toggleBtn.setAttribute("aria-expanded", "false");
+  toggleBtn.innerHTML = `<span>On this page · 目录 (${tocLinks.length})</span><span class="toc-mobile-chev" aria-hidden="true">▾</span>`;
+  tocAside.insertBefore(toggleBtn, tocAside.firstChild);
+  tocAside.classList.add("has-mobile-toggle", "is-collapsed");
+
+  toggleBtn.addEventListener("click", () => {
+    const collapsed = tocAside.classList.toggle("is-collapsed");
+    toggleBtn.setAttribute("aria-expanded", String(!collapsed));
+  });
+
+  tocLinks.forEach((a) => {
+    a.addEventListener("click", () => {
+      if (window.matchMedia("(max-width: 980px)").matches) {
+        tocAside.classList.add("is-collapsed");
+        toggleBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+  });
+}
+
 const headings = tocLinks.map((a) => document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
 function updateToc() {
   let activeId = headings[0]?.id || "";
