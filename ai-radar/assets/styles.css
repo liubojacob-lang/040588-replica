@@ -2126,17 +2126,23 @@
       height: 42px;
       padding: 4px 12px 4px 5px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.38);
-      background: rgba(18, 28, 44, 0.36);
-      backdrop-filter: blur(14px) saturate(130%);
-      -webkit-backdrop-filter: blur(14px) saturate(130%);
-      box-shadow: 0 14px 36px -14px rgba(12, 20, 34, 0.34);
-      transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.25s var(--ease-out);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      background: linear-gradient(145deg, rgba(22, 34, 54, 0.56), rgba(14, 22, 36, 0.44));
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 14px 36px -14px rgba(10, 18, 32, 0.46);
+      transition: background 0.35s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.25s var(--ease-out);
     }
     .bgm-dock.is-dark-ink .bgm-pill {
-      border-color: rgba(26, 38, 57, 0.16);
-      background: rgba(243, 242, 237, 0.84);
-      box-shadow: 0 14px 36px -14px rgba(26, 38, 57, 0.20);
+      border-color: rgba(26, 38, 57, 0.14);
+      background: linear-gradient(145deg, rgba(252, 250, 246, 0.90), rgba(238, 242, 247, 0.84));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 14px 32px -14px rgba(26, 38, 57, 0.24);
+    }
+    .bgm-dock.is-playing .bgm-pill {
+      border-color: rgba(143, 184, 232, 0.62);
+    }
+    .bgm-dock.is-dark-ink.is-playing .bgm-pill {
+      border-color: rgba(76, 130, 196, 0.42);
     }
     .bgm-pill:hover { transform: translateY(-2px); }
 
@@ -2144,25 +2150,26 @@
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      border: 1px solid currentColor;
-      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
       color: inherit;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background-color 0.25s ease, color 0.25s ease;
+      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.2s ease;
     }
-    .bgm-play-btn:hover {
-      background: currentColor;
+    .bgm-dock.is-dark-ink .bgm-play-btn {
+      border-color: rgba(26, 38, 57, 0.10);
+      background: rgba(26, 38, 57, 0.06);
     }
-    .bgm-play-btn:hover .bgm-icon-inner {
-      color: var(--navy);
+    .bgm-dock.is-playing .bgm-play-btn {
+      background: var(--azure);
+      border-color: transparent;
+      color: #ffffff;
     }
-    .bgm-dock.is-dark-ink .bgm-play-btn:hover .bgm-icon-inner {
-      color: var(--cream);
-    }
+    .bgm-play-btn:hover { transform: scale(1.05); }
 
     .bgm-bars {
       display: inline-flex;
@@ -2172,22 +2179,25 @@
     }
     .bgm-bars i {
       display: block;
-      width: 2px;
+      width: 2.2px;
       border-radius: 99px;
       background: currentColor;
       height: 5px;
       transition: height 0.2s ease;
     }
-    .bgm-bars i:nth-child(2) { height: 10px; }
+    .bgm-bars i:nth-child(2) { height: 11px; }
     .bgm-bars i:nth-child(3) { height: 7px; }
     .bgm-dock.is-playing .bgm-bars i {
-      animation: bgmWave 1.1s ease-in-out infinite;
+      animation: bgmWave 1.05s ease-in-out infinite;
     }
-    .bgm-dock.is-playing .bgm-bars i:nth-child(2) { animation-delay: 0.22s; }
-    .bgm-dock.is-playing .bgm-bars i:nth-child(3) { animation-delay: 0.44s; }
+    .bgm-dock.is-playing .bgm-bars i:nth-child(2) { animation-delay: 0.2s; }
+    .bgm-dock.is-playing .bgm-bars i:nth-child(3) { animation-delay: 0.42s; }
     @keyframes bgmWave {
       0%, 100% { height: 4px; }
       50% { height: 12px; }
+    }
+    @keyframes bgmSpin {
+      to { transform: rotate(360deg); }
     }
 
     .bgm-toggle-panel {
@@ -2199,9 +2209,9 @@
       gap: 6px;
       font-size: 11.5px;
       font-weight: 500;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
       cursor: pointer;
-      max-width: 152px;
+      max-width: 156px;
       padding: 4px 2px;
     }
     .bgm-pill-title {
@@ -2210,34 +2220,37 @@
       white-space: nowrap;
     }
     .bgm-pill-chev {
-      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
       opacity: 0.72;
-      transition: transform 0.25s ease;
+      flex-shrink: 0;
+      transition: transform 0.26s var(--ease-out);
     }
     .bgm-dock.panel-open .bgm-pill-chev { transform: rotate(180deg); }
 
     .bgm-panel {
-      width: 274px;
+      width: 304px;
       max-width: calc(100vw - 28px);
-      padding: 16px 16px 14px;
-      border-radius: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.36);
-      background: rgba(18, 28, 44, 0.76);
-      backdrop-filter: blur(18px) saturate(135%);
-      -webkit-backdrop-filter: blur(18px) saturate(135%);
-      box-shadow: 0 22px 48px -18px rgba(12, 20, 34, 0.44);
+      padding: 16px 18px 15px;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: linear-gradient(160deg, rgba(22, 34, 54, 0.84), rgba(14, 22, 36, 0.78));
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 26px 56px -18px rgba(8, 14, 26, 0.56);
       color: var(--white);
       opacity: 0;
       visibility: hidden;
-      transform: translateY(8px) scale(0.97);
+      transform: translateY(10px) scale(0.96);
+      transform-origin: bottom right;
       pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.26s var(--ease-out), visibility 0.22s ease;
+      transition: opacity 0.22s ease, transform 0.28s var(--ease-out), visibility 0.22s ease;
     }
     .bgm-dock.is-dark-ink .bgm-panel {
-      border-color: rgba(26, 38, 57, 0.14);
-      background: rgba(243, 242, 237, 0.94);
+      border-color: rgba(26, 38, 57, 0.12);
+      background: linear-gradient(160deg, rgba(253, 251, 248, 0.94), rgba(239, 243, 248, 0.90));
       color: var(--navy);
-      box-shadow: 0 22px 48px -18px rgba(26, 38, 57, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 24px 52px -18px rgba(26, 38, 57, 0.28);
     }
     .bgm-dock.panel-open .bgm-panel {
       opacity: 1;
@@ -2245,56 +2258,178 @@
       transform: translateY(0) scale(1);
       pointer-events: auto;
     }
-    .bgm-panel-eyebrow {
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      opacity: 0.68;
+
+    .bgm-panel-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+    }
+    .bgm-panel-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.68;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .bgm-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold, #c6a46d);
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+    .bgm-dock.is-playing .bgm-dot {
+      background: #4c82c4;
+      box-shadow: 0 0 0 3px rgba(76, 130, 196, 0.22);
+    }
+    .bgm-eyebrow-sep { opacity: 0.5; }
+    .bgm-head-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .bgm-icon-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: inherit;
+      opacity: 0.64;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.2s ease, background-color 0.2s ease;
+    }
+    .bgm-icon-btn:hover,
+    .bgm-icon-btn[aria-expanded="true"] {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .bgm-dock.is-dark-ink .bgm-icon-btn:hover,
+    .bgm-dock.is-dark-ink .bgm-icon-btn[aria-expanded="true"] {
+      background: rgba(26, 38, 57, 0.08);
+    }
+
+    .bgm-now {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .bgm-disc {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      color: #d6b67c;
+      background: radial-gradient(circle at 32% 28%, #3c5f94 0%, #1a2639 70%, #101826 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.05), 0 8px 18px -8px rgba(10, 18, 32, 0.55);
+      animation: bgmSpin 14s linear infinite;
+      animation-play-state: paused;
+    }
+    .bgm-dock.is-playing .bgm-disc {
+      animation-play-state: running;
+    }
+    .bgm-meta {
+      min-width: 0;
+      flex: 1;
     }
     .bgm-panel-title {
       font-family: var(--font-display);
-      font-size: 18px;
-      font-weight: 500;
-      margin-top: 6px;
-      line-height: 1.25;
+      font-size: 16.5px;
+      font-weight: 600;
+      line-height: 1.28;
+      letter-spacing: 0.01em;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .bgm-panel-artist {
-      font-size: 11px;
-      opacity: 0.68;
+      font-size: 11.5px;
+      opacity: 0.66;
       margin-top: 2px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .bgm-progress {
+
+    .bgm-progress-wrap {
       margin-top: 12px;
+    }
+    .bgm-progress {
+      padding: 7px 0;
+      cursor: pointer;
+      outline: none;
+    }
+    .bgm-progress:focus-visible .bgm-progress-track {
+      box-shadow: 0 0 0 2px rgba(76, 130, 196, 0.45);
+    }
+    .bgm-progress-track {
       height: 4px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.20);
-      cursor: pointer;
-      overflow: hidden;
+      position: relative;
+      overflow: visible;
     }
-    .bgm-dock.is-dark-ink .bgm-progress { background: rgba(26, 38, 57, 0.14); }
+    .bgm-dock.is-dark-ink .bgm-progress-track {
+      background: rgba(26, 38, 57, 0.12);
+    }
     .bgm-progress-fill {
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      background: var(--azure);
+      background: linear-gradient(90deg, #4c82c4 0%, #c6a46d 100%);
+      position: relative;
       transition: width 0.2s linear;
     }
+    .bgm-progress-fill::after {
+      content: "";
+      position: absolute;
+      right: -5px;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #4c82c4;
+      box-shadow: 0 1px 6px rgba(16, 26, 44, 0.28);
+      transform: translateY(-50%) scale(0.92);
+      transition: transform 0.18s ease;
+    }
+    .bgm-progress:hover .bgm-progress-fill::after,
+    .bgm-progress:focus-visible .bgm-progress-fill::after {
+      transform: translateY(-50%) scale(1.12);
+    }
+    .bgm-times {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.62;
+      letter-spacing: 0.04em;
+    }
+
     .bgm-controls {
-      margin-top: 12px;
+      margin-top: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
     .bgm-transport {
       display: inline-flex;
@@ -2302,37 +2437,214 @@
       gap: 6px;
     }
     .bgm-mini-btn {
-      width: 28px;
-      height: 28px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
-      border: 1px solid currentColor;
+      border: none;
       background: transparent;
       color: inherit;
-      opacity: 0.82;
-      font-size: 12px;
+      opacity: 0.78;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+      transition: opacity 0.2s ease, background-color 0.2s ease, transform 0.18s ease;
     }
-    .bgm-mini-btn:hover { opacity: 1; background: rgba(76, 130, 196, 0.22); }
+    .bgm-mini-btn:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .bgm-dock.is-dark-ink .bgm-mini-btn:hover {
+      background: rgba(26, 38, 57, 0.08);
+    }
+    .bgm-mini-btn:active { transform: scale(0.94); }
+
+    .bgm-primary-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--white);
+      color: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 20px -8px rgba(8, 14, 26, 0.50);
+      transition: transform 0.2s var(--ease-out), box-shadow 0.22s ease, background-color 0.22s ease;
+    }
+    .bgm-dock.is-dark-ink .bgm-primary-btn {
+      background: var(--navy);
+      color: #f8f5ef;
+      box-shadow: 0 8px 18px -8px rgba(26, 38, 57, 0.48);
+    }
+    .bgm-primary-btn:hover { transform: scale(1.06); }
+    .bgm-primary-btn:active { transform: scale(0.95); }
+    .bgm-primary-btn .icon-play { margin-left: 2px; }
+    .bgm-primary-btn .icon-pause { display: none; }
+    .bgm-dock.is-playing .bgm-primary-btn .icon-play { display: none; }
+    .bgm-dock.is-playing .bgm-primary-btn .icon-pause { display: block; }
+
     .bgm-vol-wrap {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 11px;
-      opacity: 0.82;
+      flex: 1;
+      max-width: 118px;
+      justify-content: flex-end;
     }
+    .bgm-mute-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: inherit;
+      opacity: 0.76;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.2s ease, background-color 0.2s ease;
+    }
+    .bgm-mute-btn:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .bgm-dock.is-dark-ink .bgm-mute-btn:hover {
+      background: rgba(26, 38, 57, 0.08);
+    }
+    .bgm-mute-btn .icon-mute { display: none; }
+    .bgm-mute-btn.is-muted .icon-vol { display: none; }
+    .bgm-mute-btn.is-muted .icon-mute { display: block; }
+
     .bgm-vol-slider {
-      width: 72px;
-      accent-color: var(--azure);
+      --vol-pct: 36%;
+      -webkit-appearance: none;
+      appearance: none;
+      width: 78px;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4c82c4 var(--vol-pct), rgba(255, 255, 255, 0.22) var(--vol-pct));
+      outline: none;
+      cursor: pointer;
+    }
+    .bgm-dock.is-dark-ink .bgm-vol-slider {
+      background: linear-gradient(90deg, #4c82c4 var(--vol-pct), rgba(26, 38, 57, 0.14) var(--vol-pct));
+    }
+    .bgm-vol-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #4c82c4;
+      box-shadow: 0 1px 5px rgba(16, 26, 44, 0.26);
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+    .bgm-vol-slider::-webkit-slider-thumb:hover { transform: scale(1.14); }
+    .bgm-vol-slider::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #4c82c4;
+      box-shadow: 0 1px 5px rgba(16, 26, 44, 0.26);
       cursor: pointer;
     }
 
+    .bgm-tracklist {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      max-height: 164px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      scrollbar-width: thin;
+    }
+    .bgm-tracklist[hidden] { display: none !important; }
+    .bgm-dock.is-dark-ink .bgm-tracklist {
+      border-top-color: rgba(26, 38, 57, 0.10);
+    }
+    .bgm-track-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: inherit;
+      padding: 7px 9px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 12px;
+      opacity: 0.78;
+      transition: background-color 0.18s ease, opacity 0.18s ease;
+    }
+    .bgm-track-item:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.10);
+    }
+    .bgm-dock.is-dark-ink .bgm-track-item:hover {
+      background: rgba(26, 38, 57, 0.06);
+    }
+    .bgm-track-item.is-active {
+      opacity: 1;
+      background: rgba(76, 130, 196, 0.24);
+      font-weight: 600;
+    }
+    .bgm-dock.is-dark-ink .bgm-track-item.is-active {
+      background: rgba(76, 130, 196, 0.14);
+      color: var(--navy);
+    }
+    .bgm-track-num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.65;
+      flex-shrink: 0;
+    }
+    .bgm-track-item.is-active .bgm-track-num {
+      color: #4c82c4;
+      opacity: 1;
+    }
+    .bgm-track-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     @media (max-width: 640px) {
-      .bgm-dock { right: 14px; bottom: 16px; }
-      .bgm-toggle-panel { max-width: 112px; }
+      .bgm-dock {
+        right: 14px;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      }
+      .bgm-panel {
+        width: calc(100vw - 28px);
+        max-width: 356px;
+        padding: 15px 16px 14px;
+        border-radius: 20px;
+      }
+      .bgm-pill {
+        height: 38px;
+        padding: 3px 11px 3px 4px;
+        gap: 7px;
+      }
+      .bgm-play-btn {
+        width: 30px;
+        height: 30px;
+      }
+      .bgm-toggle-panel {
+        max-width: 128px;
+        font-size: 11px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -2342,5 +2654,6 @@
         transition-duration: 0.01ms !important;
       }
       .reveal { opacity: 1 !important; transform: none !important; }
-      .bgm-dock.is-playing .bgm-bars i { animation: none !important; }
+      .bgm-dock.is-playing .bgm-bars i,
+      .bgm-disc { animation: none !important; }
     }

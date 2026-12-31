@@ -270,6 +270,7 @@ def fetch_papers(tr, limit=24, verbose=False):
         if gh and not gh.startswith("http"):
             gh = "https://github.com/" + gh.lstrip("/")
         papers.append({
+            "rank": len(papers) + 1,
             "id": arxiv_id,
             "title": title,
             "title_zh": tr.zh(title),

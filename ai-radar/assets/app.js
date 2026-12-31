@@ -604,7 +604,7 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
               <div>
                 <div class="card-top-row">
                   <div class="card-num-group">
-                    <span class="card-index-num">${String(p.rank).padStart(2, "0")}</span>
+                    <span class="card-index-num">${String(p.rank ?? (i + 1)).padStart(2, "0")}</span>
                     <span class="cat-tag">${esc(localizeCat(p.category))}</span>
                     ${p.has_code ? `<span class="code-tag">Open Code</span>` : ""}
                   </div>
@@ -638,7 +638,7 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
               <div>
                 <div class="card-top-row">
                   <div class="card-num-group">
-                    <span class="card-index-num">${String(r.rank).padStart(2, "0")}</span>
+                    <span class="card-index-num">${String(r.rank ?? (i + 1)).padStart(2, "0")}</span>
                     <span class="cat-tag">${esc(localizeCat(r.category))}</span>
                     ${r.source_channel && r.source_channel !== "MCP 生态" ? `<span class="code-tag">${esc(localizeChannel(r.source_channel))}</span>` : ""}
                     ${r.on_trending ? `<span class="trending-tag">Trending</span>` : ""}
@@ -758,7 +758,7 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
         const p = entry.item;
         const bibtex = `@article{arxiv${String(p.id || "").replace(/[^0-9]/g, "")},\n  title={${p.title}},\n  author={${(p.authors || ["Unknown"]).join(" and ")}},\n  year={${(p.published_at || "2026").slice(0, 4)}},\n  eprint={${p.id}},\n  archivePrefix={arXiv}\n}`;
         badgesEl.innerHTML = `
-          <span class="spot-badge paper">AI Paper · #${p.rank}</span>
+          <span class="spot-badge paper">AI Paper${p.rank != null ? ` · #${esc(p.rank)}` : ""}</span>
           ${datePill}
           <span class="cat-tag">${esc(localizeCat(p.category))}</span>
           <span class="cat-tag">▲ ${fmt(p.upvotes)} Upvotes</span>
@@ -799,7 +799,7 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
         const r = entry.item;
         const isMcp = entry.repoKind === "mcp" || r.category === "MCP 生态";
         badgesEl.innerHTML = `
-          <span class="spot-badge skill">${isMcp ? "MCP Server" : "Agent Skill"} · #${r.rank}</span>
+          <span class="spot-badge skill">${isMcp ? "MCP Server" : "Agent Skill"}${r.rank != null ? ` · #${esc(r.rank)}` : ""}</span>
           ${datePill}
           ${r.source_channel && r.source_channel !== "MCP 生态" ? `<span class="code-tag">${esc(localizeChannel(r.source_channel))}</span>` : ""}
           <span class="cat-tag">${esc(r.language)}</span>
@@ -1018,6 +1018,9 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
         const res = await fetch(url, { cache: "no-cache" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        (data.papers || []).forEach((p, idx) => { if (p.rank == null) p.rank = idx + 1; });
+        (data.skills || []).forEach((r, idx) => { if (r.rank == null) r.rank = idx + 1; });
+        (data.mcp || []).forEach((r, idx) => { if (r.rank == null) r.rank = idx + 1; });
         if (reqId !== editionReqSeq) return;
         state.data = data;
         state.selectedDate = data.date || safeDate;
@@ -1403,17 +1406,79 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
     const bgmPlayBtn = document.getElementById("bgmPlayBtn");
     const bgmPanelPlayBtn = document.getElementById("bgmPanelPlayBtn");
     const bgmExpandBtn = document.getElementById("bgmExpandBtn");
+    const bgmCloseBtn = document.getElementById("bgmCloseBtn");
+    const bgmListToggleBtn = document.getElementById("bgmListToggleBtn");
+    const bgmTrackList = document.getElementById("bgmTrackList");
+    const bgmMuteBtn = document.getElementById("bgmMuteBtn");
     const bgmPanel = document.getElementById("bgmPanel");
     const bgmVolSlider = document.getElementById("bgmVolSlider");
     const bgmProgress = document.getElementById("bgmProgress");
     const bgmProgressFill = document.getElementById("bgmProgressFill");
-    let bgmIdx = Number(localStorage.getItem("ai_radar_bgm_idx") ?? 0);
-    let bgmTargetVol = Math.min(1, Math.max(0, Number(localStorage.getItem("ai_radar_bgm_vol") ?? 0.36)));
+    const bgmTimeCur = document.getElementById("bgmTimeCur");
+    const bgmTimeDur = document.getElementById("bgmTimeDur");
+    let bgmIdx = 0;
+    let bgmTargetVol = 0.36;
+    try {
+      bgmIdx = Number(localStorage.getItem("ai_radar_bgm_idx") ?? 0);
+      bgmTargetVol = Math.min(1, Math.max(0, Number(localStorage.getItem("ai_radar_bgm_vol") ?? 0.36)));
+    } catch {}
+    if (isNaN(bgmIdx)) bgmIdx = 0;
     if (isNaN(bgmTargetVol)) bgmTargetVol = 0.36;
-    if (bgmVolSlider) bgmVolSlider.value = String(bgmTargetVol);
+    let bgmPrevVol = bgmTargetVol > 0.02 ? bgmTargetVol : 0.36;
     let bgmFadeRaf = 0;
     let bgmIsPlaying = false;
     let bgmLoadedSrc = "";
+
+    function fmtBgmTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "--:--";
+      const total = Math.floor(sec);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function syncBgmVolUI() {
+      const pct = Math.round(bgmTargetVol * 100);
+      if (bgmVolSlider) {
+        bgmVolSlider.value = String(bgmTargetVol);
+        bgmVolSlider.style.setProperty("--vol-pct", `${pct}%`);
+      }
+      if (bgmMuteBtn) {
+        const muted = bgmTargetVol <= 0.001;
+        bgmMuteBtn.classList.toggle("is-muted", muted);
+        bgmMuteBtn.setAttribute("aria-pressed", String(muted));
+      }
+    }
+
+    function syncBgmTimeUI() {
+      if (!bgmAudio || !bgmAudio.duration || !Number.isFinite(bgmAudio.duration)) {
+        if (bgmTimeCur) bgmTimeCur.textContent = "00:00";
+        if (bgmTimeDur) bgmTimeDur.textContent = "--:--";
+        return;
+      }
+      if (bgmTimeCur) bgmTimeCur.textContent = fmtBgmTime(bgmAudio.currentTime);
+      if (bgmTimeDur) bgmTimeDur.textContent = fmtBgmTime(bgmAudio.duration);
+    }
+
+    function renderBgmTracklist() {
+      if (!bgmTrackList) return;
+      const en = isEn();
+      bgmTrackList.innerHTML = bgmPlaylist.map((tr, i) => {
+        const title = en ? (tr.title_en || tr.title_zh) : (tr.title_zh || tr.title_en);
+        const active = i === bgmIdx;
+        return `<button type="button" role="listitem" class="bgm-track-item${active ? " is-active" : ""}" data-bgm-idx="${i}">
+          <span class="bgm-track-num">${String(i + 1).padStart(2, "0")}</span>
+          <span class="bgm-track-name">${esc(title)}</span>
+        </button>`;
+      }).join("");
+    }
+
+    function setBgmPanelOpen(open) {
+      if (!bgmDock) return;
+      bgmDock.classList.toggle("panel-open", open);
+      bgmExpandBtn?.setAttribute("aria-expanded", String(open));
+      bgmPanel?.setAttribute("aria-hidden", String(!open));
+    }
 
     function currentBgmTrack() {
       if (!bgmPlaylist.length) return null;
@@ -1435,8 +1500,15 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
       if (artistEl) artistEl.textContent = t.artist || "";
       if (idxEl) idxEl.textContent = `${String(bgmIdx + 1).padStart(2, "0")} / ${String(bgmPlaylist.length).padStart(2, "0")}`;
       if (bgmDock) bgmDock.classList.toggle("is-playing", bgmIsPlaying);
-      if (bgmPlayBtn) bgmPlayBtn.setAttribute("aria-pressed", String(bgmIsPlaying));
-      if (bgmPanelPlayBtn) bgmPanelPlayBtn.textContent = bgmIsPlaying ? "⏸" : "▶";
+      if (bgmPlayBtn) {
+        bgmPlayBtn.setAttribute("aria-pressed", String(bgmIsPlaying));
+        bgmPlayBtn.setAttribute("aria-label", bgmIsPlaying ? (en ? "Pause music" : "暂停背景音乐") : (en ? "Play music" : "播放背景音乐"));
+      }
+      if (bgmPanelPlayBtn) {
+        bgmPanelPlayBtn.setAttribute("aria-label", bgmIsPlaying ? (en ? "Pause music" : "暂停背景音乐") : (en ? "Play music" : "播放背景音乐"));
+      }
+      syncBgmVolUI();
+      renderBgmTracklist();
     }
 
     function fadeBgmVolume(from, to, durationMs, onDone) {
@@ -1463,6 +1535,9 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
         bgmAudio.src = t.src;
         bgmLoadedSrc = t.src;
         if (bgmProgressFill) bgmProgressFill.style.width = "0%";
+        if (bgmTimeCur) bgmTimeCur.textContent = "00:00";
+        if (bgmTimeDur) bgmTimeDur.textContent = "--:--";
+        bgmProgress?.setAttribute("aria-valuenow", "0");
       }
       bgmAudio.volume = 0;
       try {
@@ -1490,6 +1565,9 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
       else playBgmTrack(bgmIdx);
     }
 
+    syncBgmVolUI();
+    renderBgmTracklist();
+
     bgmPlayBtn?.addEventListener("click", toggleBgm);
     bgmPanelPlayBtn?.addEventListener("click", toggleBgm);
     document.getElementById("bgmPrevBtn")?.addEventListener("click", () => playBgmTrack(bgmIdx - 1));
@@ -1497,37 +1575,73 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
 
     bgmExpandBtn?.addEventListener("click", e => {
       e.stopPropagation();
-      const open = bgmDock.classList.toggle("panel-open");
-      bgmExpandBtn.setAttribute("aria-expanded", String(open));
-      bgmPanel?.setAttribute("aria-hidden", String(!open));
+      setBgmPanelOpen(!bgmDock?.classList.contains("panel-open"));
+    });
+    bgmCloseBtn?.addEventListener("click", () => setBgmPanelOpen(false));
+    bgmListToggleBtn?.addEventListener("click", () => {
+      if (!bgmTrackList) return;
+      const show = bgmTrackList.hidden;
+      bgmTrackList.hidden = !show;
+      bgmListToggleBtn.setAttribute("aria-expanded", String(show));
+    });
+    bgmTrackList?.addEventListener("click", e => {
+      const btn = e.target.closest("[data-bgm-idx]");
+      if (!btn) return;
+      const idx = Number(btn.getAttribute("data-bgm-idx"));
+      if (Number.isInteger(idx)) playBgmTrack(idx);
     });
     document.addEventListener("click", e => {
       if (bgmDock && !bgmDock.contains(e.target) && bgmDock.classList.contains("panel-open")) {
-        bgmDock.classList.remove("panel-open");
-        bgmExpandBtn?.setAttribute("aria-expanded", "false");
-        bgmPanel?.setAttribute("aria-hidden", "true");
+        setBgmPanelOpen(false);
       }
+    });
+
+    bgmMuteBtn?.addEventListener("click", () => {
+      if (bgmTargetVol > 0.001) {
+        bgmPrevVol = bgmTargetVol;
+        bgmTargetVol = 0;
+      } else {
+        bgmTargetVol = bgmPrevVol > 0.02 ? bgmPrevVol : 0.36;
+      }
+      try { localStorage.setItem("ai_radar_bgm_vol", String(bgmTargetVol)); } catch {}
+      cancelAnimationFrame(bgmFadeRaf);
+      if (bgmAudio) bgmAudio.volume = bgmTargetVol;
+      syncBgmVolUI();
     });
 
     bgmVolSlider?.addEventListener("input", e => {
       bgmTargetVol = Math.min(1, Math.max(0, Number(e.target.value)));
+      if (bgmTargetVol > 0.02) bgmPrevVol = bgmTargetVol;
       try { localStorage.setItem("ai_radar_bgm_vol", String(bgmTargetVol)); } catch {}
       cancelAnimationFrame(bgmFadeRaf);
       if (bgmAudio) bgmAudio.volume = bgmTargetVol;
+      syncBgmVolUI();
     });
 
     bgmProgress?.addEventListener("click", e => {
-      if (!bgmAudio || !bgmAudio.duration || isNaN(bgmAudio.duration)) return;
+      if (!bgmAudio || !bgmAudio.duration || !Number.isFinite(bgmAudio.duration)) return;
       const rect = bgmProgress.getBoundingClientRect();
       const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
       bgmAudio.currentTime = ratio * bgmAudio.duration;
+      syncBgmTimeUI();
+    });
+    bgmProgress?.addEventListener("keydown", e => {
+      if (!bgmAudio || !bgmAudio.duration || !Number.isFinite(bgmAudio.duration)) return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        const delta = e.key === "ArrowRight" ? 5 : -5;
+        bgmAudio.currentTime = Math.min(bgmAudio.duration, Math.max(0, bgmAudio.currentTime + delta));
+        syncBgmTimeUI();
+      }
     });
 
+    bgmAudio?.addEventListener("loadedmetadata", syncBgmTimeUI);
     bgmAudio?.addEventListener("timeupdate", () => {
-      if (!bgmAudio.duration || isNaN(bgmAudio.duration)) return;
+      if (!bgmAudio.duration || !Number.isFinite(bgmAudio.duration)) return;
       const pct = Math.min(100, (bgmAudio.currentTime / bgmAudio.duration) * 100);
       if (bgmProgressFill) bgmProgressFill.style.width = `${pct.toFixed(1)}%`;
       bgmProgress?.setAttribute("aria-valuenow", String(Math.round(pct)));
+      syncBgmTimeUI();
     });
     bgmAudio?.addEventListener("ended", () => playBgmTrack(bgmIdx + 1));
 
