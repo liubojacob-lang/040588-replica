@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+JP:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./assets/styles.css?v=20261231i" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20261231j" />
 </head>
 <body>
   <!-- 1. 顶部极简双角透明悬浮导航 (随板块自动反色，与 860608.xyz 一致) -->
@@ -421,7 +421,9 @@
 
   <!-- 右下角极简毛玻璃舒缓背景音乐控件 (默认待机 · 零首屏带宽占用) -->
   <aside class="bgm-dock" id="bgmDock" aria-label="背景纯音乐播放器">
+    <div class="bgm-backdrop" id="bgmBackdrop" aria-hidden="true"></div>
     <div class="bgm-panel" id="bgmPanel" aria-hidden="true">
+      <div class="bgm-sheet-handle" aria-hidden="true"></div>
       <div class="bgm-panel-head">
         <div class="bgm-panel-eyebrow">
           <span class="bgm-dot" aria-hidden="true"></span>
@@ -513,6 +515,7 @@
             </svg>
           </button>
           <input type="range" class="bgm-vol-slider" id="bgmVolSlider" min="0" max="1" step="0.02" value="0.36" aria-label="音量调节" />
+          <span class="bgm-vol-pct" id="bgmVolPct" aria-hidden="true">36%</span>
         </div>
       </div>
 
@@ -573,6 +576,6 @@
     </div>
   </div>
 
-  <script src="./assets/app.js?v=20261231i"></script>
+  <script src="./assets/app.js?v=20261231j"></script>
 </body>
 </html>

@@ -1407,11 +1407,13 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
     const bgmPanelPlayBtn = document.getElementById("bgmPanelPlayBtn");
     const bgmExpandBtn = document.getElementById("bgmExpandBtn");
     const bgmCloseBtn = document.getElementById("bgmCloseBtn");
+    const bgmBackdrop = document.getElementById("bgmBackdrop");
     const bgmListToggleBtn = document.getElementById("bgmListToggleBtn");
     const bgmTrackList = document.getElementById("bgmTrackList");
     const bgmMuteBtn = document.getElementById("bgmMuteBtn");
     const bgmPanel = document.getElementById("bgmPanel");
     const bgmVolSlider = document.getElementById("bgmVolSlider");
+    const bgmVolPct = document.getElementById("bgmVolPct");
     const bgmProgress = document.getElementById("bgmProgress");
     const bgmProgressFill = document.getElementById("bgmProgressFill");
     const bgmTimeCur = document.getElementById("bgmTimeCur");
@@ -1442,6 +1444,9 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
       if (bgmVolSlider) {
         bgmVolSlider.value = String(bgmTargetVol);
         bgmVolSlider.style.setProperty("--vol-pct", `${pct}%`);
+      }
+      if (bgmVolPct) {
+        bgmVolPct.textContent = `${pct}%`;
       }
       if (bgmMuteBtn) {
         const muted = bgmTargetVol <= 0.001;
@@ -1578,6 +1583,7 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
       setBgmPanelOpen(!bgmDock?.classList.contains("panel-open"));
     });
     bgmCloseBtn?.addEventListener("click", () => setBgmPanelOpen(false));
+    bgmBackdrop?.addEventListener("click", () => setBgmPanelOpen(false));
     bgmListToggleBtn?.addEventListener("click", () => {
       if (!bgmTrackList) return;
       const show = bgmTrackList.hidden;
@@ -1592,6 +1598,11 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
     });
     document.addEventListener("click", e => {
       if (bgmDock && !bgmDock.contains(e.target) && bgmDock.classList.contains("panel-open")) {
+        setBgmPanelOpen(false);
+      }
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && bgmDock?.classList.contains("panel-open")) {
         setBgmPanelOpen(false);
       }
     });
@@ -1618,13 +1629,35 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
       syncBgmVolUI();
     });
 
-    bgmProgress?.addEventListener("click", e => {
-      if (!bgmAudio || !bgmAudio.duration || !Number.isFinite(bgmAudio.duration)) return;
+    let bgmScrubbing = false;
+    function seekBgmFromClientX(clientX) {
+      if (!bgmProgress || !bgmAudio || !bgmAudio.duration || !Number.isFinite(bgmAudio.duration)) return;
       const rect = bgmProgress.getBoundingClientRect();
-      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      if (!rect.width) return;
+      const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
       bgmAudio.currentTime = ratio * bgmAudio.duration;
+      const pct = ratio * 100;
+      if (bgmProgressFill) bgmProgressFill.style.width = `${pct.toFixed(1)}%`;
+      bgmProgress.setAttribute("aria-valuenow", String(Math.round(pct)));
       syncBgmTimeUI();
+    }
+    bgmProgress?.addEventListener("pointerdown", e => {
+      if (!bgmAudio || !bgmAudio.duration || !Number.isFinite(bgmAudio.duration)) return;
+      bgmScrubbing = true;
+      try { bgmProgress.setPointerCapture(e.pointerId); } catch {}
+      seekBgmFromClientX(e.clientX);
     });
+    bgmProgress?.addEventListener("pointermove", e => {
+      if (!bgmScrubbing) return;
+      seekBgmFromClientX(e.clientX);
+    });
+    function endBgmScrub(e) {
+      if (!bgmScrubbing) return;
+      bgmScrubbing = false;
+      try { bgmProgress?.releasePointerCapture(e.pointerId); } catch {}
+    }
+    bgmProgress?.addEventListener("pointerup", endBgmScrub);
+    bgmProgress?.addEventListener("pointercancel", endBgmScrub);
     bgmProgress?.addEventListener("keydown", e => {
       if (!bgmAudio || !bgmAudio.duration || !Number.isFinite(bgmAudio.duration)) return;
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
@@ -1637,7 +1670,7 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
 
     bgmAudio?.addEventListener("loadedmetadata", syncBgmTimeUI);
     bgmAudio?.addEventListener("timeupdate", () => {
-      if (!bgmAudio.duration || !Number.isFinite(bgmAudio.duration)) return;
+      if (bgmScrubbing || !bgmAudio.duration || !Number.isFinite(bgmAudio.duration)) return;
       const pct = Math.min(100, (bgmAudio.currentTime / bgmAudio.duration) * 100);
       if (bgmProgressFill) bgmProgressFill.style.width = `${pct.toFixed(1)}%`;
       bgmProgress?.setAttribute("aria-valuenow", String(Math.round(pct)));
