@@ -69,41 +69,55 @@
       gap: 16px;
       pointer-events: none;
       color: var(--white);
-      transition: color var(--dur-s) var(--ease-out);
-    }
-
-    .site-header::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 86px;
-      background: linear-gradient(180deg, rgba(243, 247, 252, 0.90) 0%, rgba(243, 247, 252, 0.56) 62%, rgba(243, 247, 252, 0) 100%);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%);
-      -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%);
-      opacity: 0;
-      pointer-events: none;
-      z-index: -1;
-      transition: opacity 0.35s var(--ease-out);
+      border-bottom: 1px solid transparent;
+      transition: color var(--dur-s) var(--ease-out), background-color 0.28s ease, border-color 0.28s ease, padding 0.28s ease, box-shadow 0.28s ease;
     }
 
     .site-header.is-dark-ink {
       color: var(--navy);
+      padding: 10px 28px;
+      align-items: center;
+      pointer-events: auto;
+      background: rgba(243, 247, 252, 0.90);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom-color: rgba(26, 38, 57, 0.10);
+      box-shadow: 0 6px 24px -18px rgba(26, 38, 57, 0.22);
     }
-    .site-header.is-dark-ink::before {
+    .site-header.is-dark-ink .rosette-badge { width: 34px; height: 34px; }
+    .site-header.is-dark-ink .brand-wordmark strong { font-size: 14px; letter-spacing: 0.16em; }
+    .site-header.is-dark-ink .brand-wordmark span { display: none; }
+    .site-header.is-dark-ink .header-nav { display: none; }
+    .site-header.is-dark-ink .header-controls {
+      position: static;
+      transform: none;
+      margin-left: auto;
+      gap: 8px;
+    }
+    .site-header.is-dark-ink .scrolled-section-links { display: inline-flex; }
+    .site-header.is-dark-ink .mobile-portal-dropdown { display: block; }
+
+    .scrolled-section-links {
+      display: none;
+      align-items: center;
+      gap: 14px;
+      margin-right: 6px;
+      padding-right: 14px;
+      border-right: 1px solid rgba(26, 38, 57, 0.14);
+    }
+    .scrolled-section-links a {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--navy);
+      opacity: 0.76;
+      white-space: nowrap;
+      transition: opacity 0.2s ease, color 0.2s ease;
+    }
+    .scrolled-section-links a:hover {
       opacity: 1;
-    }
-    .site-header.is-dark-ink .header-nav {
-      padding: 10px 14px;
-      border-radius: 16px;
-      background: rgba(243, 247, 252, 0.78);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(26, 38, 57, 0.10);
-      box-shadow: 0 10px 28px -16px rgba(26, 38, 57, 0.22);
+      color: var(--azure-deep);
     }
 
     .brand-emblem-link {
@@ -831,9 +845,9 @@
        ========================================================================= */
     .band {
       position: relative;
-      padding: 112px 176px 104px 176px;
+      padding: 104px 72px 96px;
       overflow-x: clip;
-      scroll-margin-top: 0;
+      scroll-margin-top: 56px;
     }
     .band-powder { background: var(--powder); color: var(--navy); }
     .band-cream { background: var(--cream); color: var(--navy); }
@@ -2053,7 +2067,7 @@
 
     @media (max-width: 1280px) {
       .scroll-rail { display: none; }
-      .band { padding: 100px 176px 92px 48px; }
+      .band { padding: 96px 40px 88px; }
     }
     @media (max-width: 1024px) {
       .site-header {
@@ -2064,11 +2078,12 @@
         -webkit-backdrop-filter: blur(12px);
         border-bottom: 1px solid rgba(255, 255, 255, 0.16);
       }
-      .site-header::before { display: none; }
       .site-header.is-dark-ink {
+        padding: 10px 14px;
         background: rgba(243, 242, 237, 0.90);
         border-bottom-color: rgba(26, 38, 57, 0.10);
       }
+      .site-header.is-dark-ink .scrolled-section-links { display: none; }
       .rosette-badge { width: 34px; height: 34px; }
       .brand-wordmark strong { font-size: 13.5px; letter-spacing: 0.14em; }
       .brand-wordmark span { display: none; }

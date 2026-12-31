@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+JP:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/styles.css?v=20261231k">
+<link rel="stylesheet" href="./assets/styles.css?v=20261231l">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 </head>
 <body>
@@ -61,56 +61,65 @@
     </div>
   </nav>
 
-  <div class="mobile-nav-controls">
-    <button class="mobile-pill-btn mobile-search-btn" id="mobileSearchBtn" type="button" aria-label="聚焦搜索框">⌕</button>
-    <div class="mobile-nav-dropdown" id="mobileNavDropdown">
-      <button class="mobile-pill-btn" id="mobileNavBtn" type="button" aria-haspopup="true" aria-expanded="false">
-        <span>导航</span>
-        <span class="mobile-nav-chev" aria-hidden="true">▾</span>
-      </button>
-      <div class="mobile-nav-menu" id="mobileNavMenu" role="menu">
-        <a class="mobile-nav-item" data-site-link="blog" href="./860608-blog/" role="menuitem">
-          <span><span>Blog</span><span class="mobile-nav-item-sub">技术博客</span></span>
-          <span aria-hidden="true">↗</span>
-        </a>
-        <a class="mobile-nav-item" data-site-link="radar" href="./860608-radar/" role="menuitem">
-          <span><span>Radar</span><span class="mobile-nav-item-sub">GitHub 趋势雷达</span></span>
-          <span aria-hidden="true">↗</span>
-        </a>
-        <a class="mobile-nav-item" data-site-link="ai" href="./ai-radar/" role="menuitem">
-          <span><span>AI Papers</span><span class="mobile-nav-item-sub">AI 论文与 Skills</span></span>
-          <span aria-hidden="true">↗</span>
-        </a>
-        <a class="mobile-nav-item" data-site-link="sec" href="./sec/" role="menuitem">
-          <span><span>AI Security</span><span class="mobile-nav-item-sub">安全与 CVE 雷达</span></span>
-          <span aria-hidden="true">↗</span>
-        </a>
-        <a class="mobile-nav-item" data-site-link="test" href="./test/" role="menuitem">
-          <span><span>3D World</span><span class="mobile-nav-item-sub">连续立体世界</span></span>
-          <span aria-hidden="true">↗</span>
-        </a>
-        <div class="mobile-nav-divider" role="separator"></div>
-        <a class="mobile-nav-item" href="#waypoints" role="menuitem">
-          <span>Sanctuary</span>
-          <span aria-hidden="true">↓</span>
-        </a>
-        <a class="mobile-nav-item" href="#grimoire" role="menuitem">
-          <span>Grimoire Index</span>
-          <span aria-hidden="true">↓</span>
-        </a>
-        <a class="mobile-nav-item" href="#gallery" role="menuitem">
-          <span>Wallpaper Gallery</span>
-          <span aria-hidden="true">↓</span>
-        </a>
-        <a class="mobile-nav-item" href="#sitegroup" role="menuitem">
-          <span>Site Group</span>
-          <span aria-hidden="true">↓</span>
-        </a>
-        <div class="mobile-nav-divider" role="separator"></div>
-        <button class="mobile-nav-item" id="mobileTogglePetalsBtn" type="button" role="menuitem">
-          <span>苍月草花瓣</span>
-          <span class="mobile-nav-item-inline" id="mobilePetalsState">开启</span>
+  <div class="header-compact-right">
+    <nav class="scrolled-quick-links" aria-label="快捷子站">
+      <a data-site-link="blog" href="./860608-blog/">Blog</a>
+      <a data-site-link="radar" href="./860608-radar/">Radar</a>
+      <a data-site-link="ai" href="./ai-radar/">AI Papers</a>
+      <a data-site-link="sec" href="./sec/">AI Security</a>
+      <a data-site-link="test" href="./test/">3D World</a>
+    </nav>
+    <div class="mobile-nav-controls">
+      <button class="mobile-pill-btn mobile-search-btn" id="mobileSearchBtn" type="button" aria-label="聚焦搜索框">⌕</button>
+      <div class="mobile-nav-dropdown" id="mobileNavDropdown">
+        <button class="mobile-pill-btn" id="mobileNavBtn" type="button" aria-haspopup="true" aria-expanded="false">
+          <span>导航</span>
+          <span class="mobile-nav-chev" aria-hidden="true">▾</span>
         </button>
+        <div class="mobile-nav-menu" id="mobileNavMenu" role="menu">
+          <a class="mobile-nav-item" data-site-link="blog" href="./860608-blog/" role="menuitem">
+            <span><span>Blog</span><span class="mobile-nav-item-sub">技术博客</span></span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a class="mobile-nav-item" data-site-link="radar" href="./860608-radar/" role="menuitem">
+            <span><span>Radar</span><span class="mobile-nav-item-sub">GitHub 趋势雷达</span></span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a class="mobile-nav-item" data-site-link="ai" href="./ai-radar/" role="menuitem">
+            <span><span>AI Papers</span><span class="mobile-nav-item-sub">AI 论文与 Skills</span></span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a class="mobile-nav-item" data-site-link="sec" href="./sec/" role="menuitem">
+            <span><span>AI Security</span><span class="mobile-nav-item-sub">安全与 CVE 雷达</span></span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a class="mobile-nav-item" data-site-link="test" href="./test/" role="menuitem">
+            <span><span>3D World</span><span class="mobile-nav-item-sub">连续立体世界</span></span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <div class="mobile-nav-divider" role="separator"></div>
+          <a class="mobile-nav-item" href="#waypoints" role="menuitem">
+            <span>Sanctuary</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <a class="mobile-nav-item" href="#grimoire" role="menuitem">
+            <span>Grimoire Index</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <a class="mobile-nav-item" href="#gallery" role="menuitem">
+            <span>Wallpaper Gallery</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <a class="mobile-nav-item" href="#sitegroup" role="menuitem">
+            <span>Site Group</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <div class="mobile-nav-divider" role="separator"></div>
+          <button class="mobile-nav-item" id="mobileTogglePetalsBtn" type="button" role="menuitem">
+            <span>苍月草花瓣</span>
+            <span class="mobile-nav-item-inline" id="mobilePetalsState">开启</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>

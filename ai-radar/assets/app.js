@@ -245,6 +245,9 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
       setTxt("mobileSpotTitle", en ? "Daily Spotlight" : "今日焦点");
       setTxt("mobileFeedTitle", en ? "AI Intelligence Feed" : "AI 情报索引");
       setTxt("mobileInsightsTitle", en ? "Data Insights" : "数据概览");
+      setTxt("scrolledSpotLabel", en ? "Spotlight" : "今日焦点");
+      setTxt("scrolledFeedLabel", en ? "AI Feed" : "情报索引");
+      setTxt("scrolledInsightsLabel", en ? "Insights" : "数据概览");
 
       setTxt("spotlightLead", en
         ? "Highlighting today's top community-voted paper and fastest-growing open-source developer tool."
