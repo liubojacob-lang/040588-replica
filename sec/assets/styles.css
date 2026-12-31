@@ -123,10 +123,11 @@ body {
       pointer-events: none;
     }
     .dw-header.is-scrolled {
-      background: rgba(236, 234, 228, 0.88);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom-color: var(--hairline);
+      background: linear-gradient(180deg, rgba(244, 242, 236, 0.64) 0%, rgba(236, 234, 228, 0.50) 100%);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border-bottom-color: rgba(255, 255, 255, 0.64);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.80), 0 10px 28px -18px rgba(27, 27, 25, 0.20);
       padding-top: 14px;
       padding-bottom: 14px;
     }
@@ -209,12 +210,12 @@ body {
       right: clamp(20px, 5vw, 56px);
       bottom: 26px;
       z-index: 65;
-      border: 1px solid var(--hairline);
+      border: 1px solid rgba(255, 255, 255, 0.72);
       border-radius: 999px;
-      background: rgba(244, 242, 236, 0.84);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 8px 24px -12px rgba(27, 27, 25, 0.22);
+      background: rgba(246, 244, 239, 0.56);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.84), 0 10px 28px -12px rgba(27, 27, 25, 0.24);
       color: var(--ink-2);
       font-family: var(--font-serif);
       font-size: 16px;
@@ -226,7 +227,7 @@ body {
       padding: 6px 14px;
       transition: color .2s ease, background-color .2s ease, border-color .2s ease;
     }
-    .landscape-trigger:hover { color: var(--ink); background: rgba(255, 255, 255, 0.92); border-color: var(--hairline-strong); }
+    .landscape-trigger:hover { color: var(--ink); background: rgba(255, 255, 255, 0.76); border-color: var(--hairline-strong); }
     .landscape-dot {
       width: 5px;
       height: 5px;
@@ -580,13 +581,13 @@ body {
       min-width: 176px;
       max-height: 280px;
       overflow-y: auto;
-      border: 1px solid var(--hairline-strong);
+      border: 1px solid rgba(255, 255, 255, 0.74);
       border-radius: 4px;
-      background: rgba(245, 243, 238, 0.96);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(246, 244, 239, 0.74);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
       color: var(--ink);
-      box-shadow: 0 18px 42px -18px rgba(27, 27, 25, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86), 0 20px 46px -16px rgba(27, 27, 25, 0.26);
       inset: auto;
     }
 
@@ -1010,10 +1011,11 @@ body {
       .dw-header {
         padding: 12px 16px;
         gap: 10px;
-        background: rgba(236, 234, 228, 0.92);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--hairline);
+        background: linear-gradient(180deg, rgba(244, 242, 236, 0.64) 0%, rgba(236, 234, 228, 0.50) 100%);
+        backdrop-filter: blur(26px) saturate(180%);
+        -webkit-backdrop-filter: blur(26px) saturate(180%);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.64);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.80), 0 8px 24px -16px rgba(27, 27, 25, 0.18);
       }
       .dw-brand span { display: none; }
       .dw-brand strong { font-size: 20px; }
