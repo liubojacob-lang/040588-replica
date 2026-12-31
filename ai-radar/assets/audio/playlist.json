@@ -1,0 +1,50 @@
+[
+  {
+    "src": "./assets/audio/01-time-flows-ever-onward-piano.mp3",
+    "title_zh": "时光依旧流淌 · 芙莉莲钢琴",
+    "title_en": "Time Flows Ever Onward (Piano)",
+    "artist": "Evan Call / maats"
+  },
+  {
+    "src": "./assets/audio/02-where-the-blue-moon-weed-grows-piano.mp3",
+    "title_zh": "苍月草绽放之处 · 钢琴版",
+    "title_en": "Where the Blue-Moon Weed Grows (Piano)",
+    "artist": "Evan Call / maats"
+  },
+  {
+    "src": "./assets/audio/03-one-last-adventure-piano.mp3",
+    "title_zh": "最后的冒险 · 柔音钢琴",
+    "title_en": "One Last Adventure (Piano)",
+    "artist": "Evan Call / maats"
+  },
+  {
+    "src": "./assets/audio/04-headpats-and-praise-piano.mp3",
+    "title_zh": "轻抚与赞美 · 温柔日常",
+    "title_en": "Headpats and Praise (Piano)",
+    "artist": "Evan Call / maats"
+  },
+  {
+    "src": "./assets/audio/05-kokoro-ni-nukumori-wo.mp3",
+    "title_zh": "心间暖意 · 芙莉莲原声",
+    "title_en": "Kokoro ni Nukumori wo (Frieren OST)",
+    "artist": "Evan Call"
+  },
+  {
+    "src": "./assets/audio/06-anytime-anywhere-piano.mp3",
+    "title_zh": "Anytime Anywhere · 钢琴纯音",
+    "title_en": "Anytime Anywhere (Piano Ver.)",
+    "artist": "Piano Echoes"
+  },
+  {
+    "src": "./assets/audio/07-zoltraak-piano.mp3",
+    "title_zh": "一般攻击魔法 · 柔音钢琴",
+    "title_en": "Zoltraak (Felt Piano)",
+    "artist": "Evan Call / maats"
+  },
+  {
+    "src": "./assets/audio/08-bliss-piano.mp3",
+    "title_zh": "bliss · 芙莉莲钢琴变奏",
+    "title_en": "bliss (From Frieren - Piano Ver.)",
+    "artist": "Ru's Piano"
+  }
+]

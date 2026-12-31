@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>缓存命中率不是相似度：提示缓存的账，和四种把它打掉的写法 · Aureole Journal</title>
+  <meta name="description" content="缓存命中与否，取决于你能否完整复用某个已经落盘的前缀单元，而不是「前缀有多少重合」。DeepSeek 的上下文缓存默认开启，命中价是未命中价的 1/50，但只要把时间戳这类每次都变的东西放在最前面，命中率就是 0，而且不会有任何报错。 一、命中的单位是「前缀单元」，不是「前缀」 KV cache 只依赖前缀，这一点决定" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/prompt-caching-hit-rate-and-cost/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="缓存命中率不是相似度：提示缓存的账，和四种把它打掉的写法" />
+  <meta property="og:description" content="缓存命中与否，取决于你能否完整复用某个已经落盘的前缀单元，而不是「前缀有多少重合」。DeepSeek 的上下文缓存默认开启，命中价是未命中价的 1/50，但只要把时间戳这类每次都变的东西放在最前面，命中率就是 0，而且不会有任何报错。 一、命中的单位是「前缀单元」，不是「前缀」 KV cache 只依赖前缀，这一点决定" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/prompt-caching-hit-rate-and-cost/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-03.jpg" />
+  <meta property="article:published_time" content="2026-11-06" />
+  <meta property="article:section" content="AI应用" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="缓存命中率不是相似度：提示缓存的账，和四种把它打掉的写法" />
+  <meta name="twitter:description" content="缓存命中与否，取决于你能否完整复用某个已经落盘的前缀单元，而不是「前缀有多少重合」。DeepSeek 的上下文缓存默认开启，命中价是未命中价的 1/50，但只要把时间戳这类每次都变的东西放在最前面，命中率就是 0，而且不会有任何报错。 一、命中的单位是「前缀单元」，不是「前缀」 KV cache 只依赖前缀，这一点决定" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-03.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../prompt-caching-hit-rate-and-cost/"},"headline":"缓存命中率不是相似度：提示缓存的账，和四种把它打掉的写法","description":"缓存命中与否，取决于你能否完整复用某个已经落盘的前缀单元，而不是「前缀有多少重合」。DeepSeek 的上下文缓存默认开启，命中价是未命中价的 1/50，但只要把时间戳这类每次都变的东西放在最前面，命中率就是 0，而且不会有任何报错。 一、命中的单位是「前缀单元」，不是「前缀」 KV cache 只依赖前缀，这一点决定","image":"../../assets/frieren/frieren-03.jpg","datePublished":"2026-11-06","dateModified":"2026-11-06","inLanguage":"zh-CN","articleSection":"AI应用","keywords":"AI, 大模型","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI应用","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"缓存命中率不是相似度：提示缓存的账，和四种把它打掉的写法","item":"../prompt-caching-hit-rate-and-cost/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231a" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+    
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
+          <path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="20" cy="20" r="2.2" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+    
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI应用</a>
+          <span>/</span>
+          <span>缓存命中率不是相似度：提示缓存的账，和四种把它打掉的写法</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">缓存命中率不是相似度：提示缓存的账，和四种把它打掉的写法</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI应用</span>
+            <span>Published 2026-11-06</span>
+            <span>·</span>
+            <span>约 2407 字</span>
+            <span>·</span>
+            <span>6 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-03.jpg" alt="缓存命中率不是相似度：提示缓存的账，和四种把它打掉的写法" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+              <a class="toc-link " href="#_1">一、命中的单位是「前缀单元」，不是「前缀」</a>
+<a class="toc-link " href="#_2">二、三条落盘规则，决定了前两轮必然不命中</a>
+<a class="toc-link " href="#_3">三、四种把自己缓存打掉的写法</a>
+<a class="toc-link " href="#_4">四、这笔账怎么算</a>
+<a class="toc-link " href="#usage">五、只认 usage 里的两个字段</a>
+<a class="toc-link " href="#_5">相关链接</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+                <p>缓存命中与否，取决于你能否完整复用某个已经落盘的前缀单元，而不是「前缀有多少重合」。DeepSeek 的上下文缓存默认开启，命中价是未命中价的 1/50，但只要把时间戳这类每次都变的东西放在最前面，命中率就是 0，而且不会有任何报错。</p>
+<h2 id="_1">一、命中的单位是「前缀单元」，不是「前缀」</h2>
+<p>KV cache 只依赖前缀，这一点决定了缓存能成立。第 n 个 token 的注意力只看向它之前的 token，所以前缀算过一次的 KV 可以原样复用，结果与重算在数学上等价。前提也只有一个：前缀必须逐字节相同，中间插进一个字符，后面全部作废。</p>
+<p>服务端不会为任意长度的前缀都存一份。DeepSeek 的做法是把输入切成若干个「缓存前缀单元」，一个请求只能命中与某个单元完全匹配的部分。官方文档里的例子很直白：第一轮请求是 <code>A + B</code>，第二轮是 <code>A + C</code>，第二轮不命中，因为 <code>A + C</code> 不能完整匹配单元 <code>A + B</code>。系统这时才发现两次请求共享前缀 <code>A</code>，把 <code>A</code> 单独落盘，到第三轮 <code>A + D</code> 才命中。</p>
+<p>所以命中率不是相似度，是整数个单元能不能对上。差一个 token 就等于零。</p>
+<h2 id="_2">二、三条落盘规则，决定了前两轮必然不命中</h2>
+<p>文档给出的持久化时机有三个：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>时机</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>请求边界</td>
+<td>每次请求在用户输入结束处、模型输出结束处各生成一个单元</td>
+</tr>
+<tr>
+<td>公共前缀检测</td>
+<td>系统观察到多个请求共享前缀时，把它单独持久化</td>
+</tr>
+<tr>
+<td>固定 token 区间</td>
+<td>长输入或长输出按固定间隔切块，避免长前缀因为没有边界而永不落盘</td>
+</tr>
+</tbody>
+</table></div>
+<p>推论比规则本身更值得记：单次调用永远不命中；同一份前缀连续发两次，第二次也未必命中，要等系统探测出公共前缀并落盘；而落盘需要几秒。</p>
+<p>拿两条请求压测、看到 <code>prompt_cache_hit_tokens</code> 是 0，然后判断「缓存没生效」，是这类误判里最常见的一个。第三、第四轮才是观察窗口。</p>
+<h2 id="_3">三、四种把自己缓存打掉的写法</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>写法</th>
+<th>后果</th>
+<th>改法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>system 顶部写当前时间、用户名、trace id</td>
+<td>首个 token 就不同，整条前缀失效</td>
+<td>挪到 user 消息里，或干脆放末尾</td>
+</tr>
+<tr>
+<td>tools 定义顺序随机、描述动态拼接</td>
+<td>工具定义参与前缀，顺序一变全废</td>
+<td>固定顺序，按版本号管理</td>
+</tr>
+<tr>
+<td>多轮对话做滚动摘要</td>
+<td>历史被改写，原来的前缀不复存在</td>
+<td>只在超过阈值时压缩，并接受一次全量 miss</td>
+</tr>
+<tr>
+<td>RAG 片段插在固定指令之前、按分数排序</td>
+<td>分数微变就换序，单元不再完整匹配</td>
+<td>固定指令在前，检索结果在后，排序做稳定化</td>
+</tr>
+</tbody>
+</table></div>
+<p>第四条最容易被忽略。检索结果本身每次都不同，本来就无法命中，问题在于它插在固定指令<strong>之前</strong>时，会把后面所有本来可以命中的内容一起冲掉。顺序换一下，同一个系统从零命中变成七成命中，代码只动几行。</p>
+<h2 id="_4">四、这笔账怎么算</h2>
+<p>DeepSeek 官方定价（每 1M tokens，美元）：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th>输入命中（谷/峰）</th>
+<th>输入未命中（谷/峰）</th>
+<th>输出（谷/峰）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>deepseek-flash</td>
+<td>0.003 / 0.006</td>
+<td>0.15 / 0.30</td>
+<td>0.60 / 1.20</td>
+</tr>
+<tr>
+<td>deepseek-v4-pro</td>
+<td>0.022 / 0.044</td>
+<td>0.66 / 1.32</td>
+<td>1.98 / 3.96</td>
+</tr>
+</tbody>
+</table></div>
+<p>flash 的命中价是未命中的 1/50，pro 是 1/30。这个差距大到足以让「省 token」的优化顺序整个反过来：先修缓存命中，再谈 prompt 瘦身。</p>
+<p>一个具体算例。假设 30K 固定前缀（系统提示 + 知识库）、每次输出 500 tokens、每天 5000 次请求、全部跑在谷时：</p>
+<ul>
+<li>全部未命中：输入 150M tokens × 0.15 = 22.5 美元，输出 2.5M × 0.60 = 1.5 美元，合计 24 美元</li>
+<li>全部命中：输入 150M × 0.003 = 0.45 美元，输出不变 1.5 美元，合计 1.95 美元</li>
+</ul>
+<p>输入侧降 98%，总账降约 12 倍。输出占比越高，倍数越难看，这是必然的，因为缓存省不到输出。</p>
+<p>边界也要说清楚：尾部必然 miss。每次请求新增的用户问题、新检索到的片段，都得实时计算。所以命中率有个理论上限，就是固定前缀在总输入里的占比，再怎么优化也超不过它。把 30K 前缀配上 50K 的检索内容，命中率天花板只有 37% 左右。</p>
+<p>还有一层：峰时是 01:00–04:00 与 06:00–10:00 UTC（周一至周五，不含中国法定节假日），其余时段半价。批处理、离线标注这类不着急的任务挪到谷时，等于在命中价基础上再打五折，两个优惠是相乘的。</p>
+<h2 id="usage">五、只认 usage 里的两个字段</h2>
+<p><code>content</code> 和延迟都不告诉你缓存有没有生效，<code>usage</code> 才告诉：</p>
+<pre><code class="language-python">resp = client.chat.completions.create(
+    model=&quot;deepseek-flash&quot;,
+    messages=messages,
+)
+u = resp.usage
+hit, miss = u.prompt_cache_hit_tokens, u.prompt_cache_miss_tokens
+rate = hit / (hit + miss) if hit + miss else 0.0
+logger.info(&quot;cache hit=%d miss=%d rate=%.3f&quot;, hit, miss, rate)
+</code></pre>
+<p>把这个比例按接口维度打到监控里，改动 prompt 模板后对比一周，比任何猜测都准。</p>
+<p>两个前提别忘：缓存是 best-effort，官方明确不保证 100% 命中；不用之后会自动清理，通常是几小时到几天。它是加速层，不是存储层，别拿它当「把上下文存在服务端」的方案。</p>
+<p>最后一点常被误解：缓存只匹配输入前缀，输出仍然重新采样，temperature 该怎么随机还怎么随机。它省的是钱，不是确定性。</p>
+<h2 id="_5">相关链接</h2>
+<ul>
+<li>DeepSeek 上下文缓存文档：<a href="https://api-docs.deepseek.com/guides/kv_cache">https://api-docs.deepseek.com/guides/kv_cache</a></li>
+<li>DeepSeek 模型与定价：<a href="https://api-docs.deepseek.com/quick_start/pricing">https://api-docs.deepseek.com/quick_start/pricing</a></li>
+<li>vLLM（自建部署时的前缀缓存实现）：<a href="https://github.com/vllm-project/vllm">https://github.com/vllm-project/vllm</a></li>
+<li>vLLM 前缀缓存设计文档：<a href="https://docs.vllm.ai/en/latest/design/prefix_caching.html">https://docs.vllm.ai/en/latest/design/prefix_caching.html</a></li>
+</ul>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>缓存命中与否，取决于你能否完整复用某个已经落盘的前缀单元，而不是「前缀有多少重合」。DeepSeek 的上下文缓存默认开启，命中价是未命中价的 1/50，但只要把时间戳这类每次都变的东西放在最前面，命中率就是 0，而且不会有任何报错。 一、命中的单位是「前缀单元」，不是「前缀」 KV cache 只依赖前缀，这一点决定了缓存能成立。</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+                
+            <a class="continue-card" href="../../archives/impeccable-design-vocabulary-and-slop-detector/">
+              <img src="../../assets/frieren/frieren-03.jpg" alt="Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI应用 · 2026-11-30</div>
+                <div class="continue-card-title">Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/hallmark-fifty-themes-anti-ai-slop-skill/">
+              <img src="../../assets/frieren/frieren-04.jpg" alt="Hallmark：Together AI 开源的 50 套材质主题与三级门禁设计 Skill" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI应用 · 2026-11-29</div>
+                <div class="continue-card-title">Hallmark：Together AI 开源的 50 套材质主题与三级门禁设计 Skill</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/ffmpeg-skill-41-tools-and-mcp-contract/">
+              <img src="../../assets/frieren/frieren-09.jpg" alt="ffmpeg-skill：41 个零云端视频工具与“运行时契约派生”MCP 设计哲学" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI应用 · 2026-11-24</div>
+                <div class="continue-card-title">ffmpeg-skill：41 个零云端视频工具与“运行时契约派生”MCP 设计哲学</div>
+              </div>
+            </a>
+            
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于人工智能底层原理、推理系统与开源项目解析。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (39)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+    
+  </div>
+
+  <script src="../../assets/article.js?v=20261231d"></script>
+</body>
+</html>

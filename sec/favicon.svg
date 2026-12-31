@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#273D5E"/>
+      <stop offset="68%" stop-color="#1A2639"/>
+      <stop offset="100%" stop-color="#121B2A"/>
+    </radialGradient>
+    <linearGradient id="goldRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E4C78F"/>
+      <stop offset="50%" stop-color="#C29E5F"/>
+      <stop offset="100%" stop-color="#9A7942"/>
+    </linearGradient>
+    <radialGradient id="starGrad" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="68%" stop-color="#F3F2ED"/>
+      <stop offset="100%" stop-color="#C3D4E2"/>
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bgGlow)"/>
+  <circle cx="32" cy="32" r="24.5" stroke="url(#goldRing)" stroke-width="1.6" stroke-opacity="0.82"/>
+  <circle cx="32" cy="32" r="20.2" stroke="#8AB8E6" stroke-width="0.7" stroke-opacity="0.34" stroke-dasharray="2.5 3.5"/>
+  <path d="M32 9 C34.8 23.5, 40.5 29.2, 55 32 C40.5 34.8, 34.8 40.5, 32 55 C29.2 40.5, 23.5 34.8, 9 32 C23.5 29.2, 29.2 23.5, 32 9 Z" fill="url(#starGrad)"/>
+  <circle cx="32" cy="32" r="3.4" fill="#C29E5F"/>
+  <circle cx="32" cy="32" r="1.5" fill="#FFFDF7"/>
+  <circle cx="17.5" cy="17.5" r="1.4" fill="#8AB8E6" fill-opacity="0.85"/>
+  <circle cx="46.5" cy="17.5" r="1.4" fill="#8AB8E6" fill-opacity="0.85"/>
+  <circle cx="17.5" cy="46.5" r="1.4" fill="#8AB8E6" fill-opacity="0.85"/>
+  <circle cx="46.5" cy="46.5" r="1.4" fill="#8AB8E6" fill-opacity="0.85"/>
+</svg>

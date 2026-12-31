@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RRF 融合常数 k 的取值边界：从 60 到 2 的共识半径变化 · Aureole Journal</title>
+  <meta name="description" content="RRF（Reciprocal Rank Fusion）只有一个可调常数 k ，它决定排名多深处仍被计入共识。 k=60 时，同时出现在两个列表第 61 位的文档，得分高于只在单个列表排第 1 的文档； k=2 时该临界值降到第 3 位。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/rrf-k-consensus-radius-and-window-truncation/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="RRF 融合常数 k 的取值边界：从 60 到 2 的共识半径变化" />
+  <meta property="og:description" content="RRF（Reciprocal Rank Fusion）只有一个可调常数 k ，它决定排名多深处仍被计入共识。 k=60 时，同时出现在两个列表第 61 位的文档，得分高于只在单个列表排第 1 的文档； k=2 时该临界值降到第 3 位。" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/rrf-k-consensus-radius-and-window-truncation/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-15.jpg" />
+  <meta property="article:published_time" content="2026-11-14" />
+  <meta property="article:section" content="AI应用" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="RRF 融合常数 k 的取值边界：从 60 到 2 的共识半径变化" />
+  <meta name="twitter:description" content="RRF（Reciprocal Rank Fusion）只有一个可调常数 k ，它决定排名多深处仍被计入共识。 k=60 时，同时出现在两个列表第 61 位的文档，得分高于只在单个列表排第 1 的文档； k=2 时该临界值降到第 3 位。" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-15.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../rrf-k-consensus-radius-and-window-truncation/"},"headline":"RRF 融合常数 k 的取值边界：从 60 到 2 的共识半径变化","description":"RRF（Reciprocal Rank Fusion）只有一个可调常数 k ，它决定排名多深处仍被计入共识。 k=60 时，同时出现在两个列表第 61 位的文档，得分高于只在单个列表排第 1 的文档； k=2 时该临界值降到第 3 位。","image":"../../assets/frieren/frieren-15.jpg","datePublished":"2026-11-14","dateModified":"2026-11-14","inLanguage":"zh-CN","articleSection":"AI应用","keywords":"AI, 大模型","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI应用","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"RRF 融合常数 k 的取值边界：从 60 到 2 的共识半径变化","item":"../rrf-k-consensus-radius-and-window-truncation/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231a" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+    
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
+          <path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="20" cy="20" r="2.2" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+    
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI应用</a>
+          <span>/</span>
+          <span>RRF 融合常数 k 的取值边界：从 60 到 2 的共识半径变化</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">RRF 融合常数 k 的取值边界：从 60 到 2 的共识半径变化</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI应用</span>
+            <span>Published 2026-11-14</span>
+            <span>·</span>
+            <span>约 5224 字</span>
+            <span>·</span>
+            <span>12 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-15.jpg" alt="RRF 融合常数 k 的取值边界：从 60 到 2 的共识半径变化" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+              <a class="toc-link " href="#k-rank">k 在公式中的位置决定 rank 间距</a>
+<a class="toc-link " href="#k1">共识半径等于 k+1</a>
+<a class="toc-link " href="#_1">同一对列表在两个常数下排序翻转</a>
+<a class="toc-link " href="#rank_window">rank_window 在融合前先切一刀</a>
+<a class="toc-link " href="#_2">加权变体的三条实现路线</a>
+<a class="toc-link " href="#_3">失效边界</a>
+<a class="toc-link " href="#_4">复算脚本</a>
+<a class="toc-link " href="#_5">相关链接</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+                <p>RRF（Reciprocal Rank Fusion）只有一个可调常数 <code>k</code>，它决定排名多深处仍被计入共识。<code>k=60</code> 时，同时出现在两个列表第 61 位的文档，得分高于只在单个列表排第 1 的文档；<code>k=2</code> 时该临界值降到第 3 位。Elasticsearch 与 Azure AI Search 的默认取 60，Qdrant 服务端文档的默认为 2，同一对候选列表在两个默认值下可以给出相反的首位。第二次截断来自 <code>rank_window</code>，它限制参与融合的深度，使 RRF 分数只在同一配置内可比。</p>
+<h2 id="k-rank">k 在公式中的位置决定 rank 间距</h2>
+<p>Cormack 等人 2009 年的原始定义为：</p>
+<pre><code>RRFscore(d) = Σ_{r∈R} 1 / (k + r(d))
+</code></pre>
+<p><code>r(d)</code> 是从 1 开始的排名。<code>k</code> 不改变分数的单调性，只改变相邻名次之间的间距，由此决定深排名保留多少话语权：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>k</th>
+<th>rank 1</th>
+<th>rank 10</th>
+<th>rank 50</th>
+<th>rank 100</th>
+<th>(rank1)/(rank100)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.50000</td>
+<td>0.09091</td>
+<td>0.01961</td>
+<td>0.00990</td>
+<td>50.5</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.33333</td>
+<td>0.08333</td>
+<td>0.01923</td>
+<td>0.00980</td>
+<td>34.0</td>
+</tr>
+<tr>
+<td>60</td>
+<td>0.01639</td>
+<td>0.01429</td>
+<td>0.00909</td>
+<td>0.00625</td>
+<td>2.62</td>
+</tr>
+<tr>
+<td>100</td>
+<td>0.00990</td>
+<td>0.00909</td>
+<td>0.00667</td>
+<td>0.00500</td>
+<td>1.98</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>k=60</code> 把首位与第 100 位的差距压到 2.62 倍，单个列表内的排序信息几乎被抹平，融合结果主要由「出现在几个列表里」决定。<code>k=1</code> 保留 50 倍差距，单列表排序仍占主导。</p>
+<p>论文对 60 的说明是原话：「k = 60 was fixed during a pilot investigation and not altered during subsequent validation」。同文表 1 给出 30 个系统在 TREC topics 351–400 上的 MAP 随 k 的变化：k=0 为 .2072，k=10 为 .2123，k=40 为 .2138，k=60 为 .2145，k=80 为 .2147（表内峰值），k=500 为 .2098。作者自述「the choice was not critical」，曲线在 40–100 区间浮动不超过 0.001。60 是单次先导实验的产物，不具备跨数据集的最优性。</p>
+<p>论文同时指出 <code>k</code> 的作用是「mitigates the impact of high rankings by outlier systems」，即抑制个别检索器把某个文档顶到首位的偶然性。这一句与上表的数值一致：<code>k</code> 越大，单侧高位越难独占鳌头。</p>
+<h2 id="k1">共识半径等于 k+1</h2>
+<p>把「两个列表都排第 r 位」与「一个列表排第 1 位」的得分设为相等，可解出共识起作用的深度边界：</p>
+<pre><code>2/(k+r) &gt; 1/(k+1)  ⇒  r &lt; k+2  ⇒  r ≤ k+1
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>常数</th>
+<th>共识半径（位）</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>k=1</td>
+<td>2</td>
+<td>两个列表前 2 位一致才压过单侧首位</td>
+</tr>
+<tr>
+<td>k=2</td>
+<td>3</td>
+<td>前 3 位</td>
+</tr>
+<tr>
+<td>k=60</td>
+<td>61</td>
+<td>前 61 位</td>
+</tr>
+<tr>
+<td>k=100</td>
+<td>101</td>
+<td>前 101 位</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>k</code> 的实质是共识半径，平滑系数一说不成立。k=60 的语义接近「只要有足够多的检索器认可，深度排名可以翻身」，k=2 的语义接近「靠近列表顶部的一次命中即可定胜负」。RAG 场景中把两者混用，等于在两套不同的置信规则之间切换。</p>
+<p>Qdrant 文档采用零基 rank 表述，公式为 <code>1/(k + r_d)</code>，<code>r_d</code> 从 0 开始。同数值的 k 在两家实现中曲线并不重合：Qdrant 的 <code>k=2</code> 在 rank 1/2/10 上给出 0.5/0.33333/0.09091，与上表 <code>k=1</code> 完全一致，换算关系为 <code>k_ES = k_Qdrant − 1</code>。按此换算，Qdrant 默认值的共识半径是 2 位，与 Elasticsearch 默认值的 61 位相差一个量级以上。直接比较两家的默认 k 数值会得出错误结论。</p>
+<h2 id="_1">同一对列表在两个常数下排序翻转</h2>
+<p>构造一组最小反例。文档 A 在列表 1 排第 1、列表 2 排第 30；文档 B 在两个列表均排第 8。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>常数</th>
+<th>A 得分</th>
+<th>B 得分</th>
+<th>首位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>k=2</td>
+<td>1/3 + 1/32 = 0.36458</td>
+<td>2/10 = 0.20000</td>
+<td>A</td>
+</tr>
+<tr>
+<td>k=60</td>
+<td>1/61 + 1/90 = 0.02750</td>
+<td>2/68 = 0.02941</td>
+<td>B</td>
+</tr>
+</tbody>
+</table></div>
+<p>k=60 下 B 领先 6.9%，k=2 下 A 领先 82%。参数调整在此改变结论方向，微调的说法不适用。B 的双侧一致性只在 k 足够大、且排名未超出共识半径时才有分量。</p>
+<p>用 Elasticsearch 文档自带的完整示例可以核对实现细节：5 篇文档、<code>rank_constant=1</code>、<code>rank_window_size=5</code>、<code>size=3</code>，返回的 <code>_score</code> 依次为 0.8333334、0.5833334、0.5。逐项复算为 <code>1/(1+2)+1/(1+1)=0.83333</code>、<code>1/(1+3)+1/(1+2)=0.58333</code>、<code>1/(1+1)=0.5</code>，与响应一致。可确认三点：rank 从 1 起算、窗口外的候选不产生任何贡献、未出现在某个列表中的文档在该列表上贡献 0，不存在负贡献路径。</p>
+<h2 id="rank_window">rank_window 在融合前先切一刀</h2>
+<p>Elasticsearch 的 <code>rank_window_size</code> 默认等于请求的 <code>size</code>，且必须 ≥ <code>size</code>。文档明确：子 kNN 的 <code>k</code> 大于 <code>rank_window_size</code> 时结果被截断到 <code>rank_window_size</code>。这意味着 <code>size=10</code> 的默认请求下，每个子检索只提供 10 条，k=60 的共识半径 61 无法被完整表达；提高 <code>rank_window_size</code> 会同步抬高召回成本与协调节点的合并开销。</p>
+<p>Azure AI Search 在文本侧另有上限：<code>maxTextRecallSize</code> 默认 1000，全文本匹配总量在 1000 条后停止检索，混合查询默认返回前 50 条。深度一致性在该上限之外不存在。</p>
+<pre><code class="language-json">GET example-index/_search
+{
+  &quot;retriever&quot;: {
+    &quot;rrf&quot;: {
+      &quot;retrievers&quot;: [
+        { &quot;standard&quot;: { &quot;query&quot;: { &quot;match&quot;: { &quot;text&quot;: &quot;time travel&quot; } } } },
+        { &quot;knn&quot;: { &quot;field&quot;: &quot;vector&quot;, &quot;query_vector&quot;: [0.01, 0.45, 0.67],
+                   &quot;k&quot;: 100, &quot;num_candidates&quot;: 200 } }
+      ],
+      &quot;rank_constant&quot;: 60,
+      &quot;rank_window_size&quot;: 100
+    }
+  },
+  &quot;size&quot;: 20
+}
+</code></pre>
+<p>该配置下窗口与 kNN 的 <code>k</code> 同为 100，共识半径 61 落在窗口内。若把 <code>size</code> 设为 20 而保留 <code>rank_window_size</code> 默认值，窗口退化为 20，超过 20 位的候选全部消失，同一查询的 RRF 分数随之改变。分数只在同一 <code>(rank_constant, rank_window_size, size)</code> 三元组内可比，跨配置对比 nDCG 之外的原始分数没有意义。</p>
+<p>绝对分数区间由 <code>k</code> 与检索路数共同决定：单路最高贡献为 <code>1/(k+1)</code>，<code>m</code> 路融合的上界为 <code>m/(k+1)</code>。两路、k=60 时上界 0.03279，两路、k=2 时为 0.66667，相差 20.3 倍。Azure AI Search 文档对同一事实的表述是「each query contributing a maximum of approximately 1/k」。据此，<code>min_score</code> 一类绝对阈值在更换 <code>k</code> 或增加检索路数后全部失效，需要按上界重算比例，或改为只对融合后的名次做截断。</p>
+<p>同一页面还记录了一处能力边界：<code>rrf</code> retriever 不支持 <code>sort</code>、<code>rescore</code>、<code>scroll</code>，使用这些参数会抛出异常。需要在融合后接交叉编码器重排时，只能由外部阶段完成，无法在检索请求内串联。</p>
+<h2 id="_2">加权变体的三条实现路线</h2>
+<p>三家实现对「加权 RRF」的处理方式不同，配置不可互换。</p>
+<p>Elasticsearch 文档写明「Each child retriever carries an equal weight as part of the RRF formula」，未提供按子检索器加权度的参数。需要偏重某一路时，唯一手段是调整各自的候选质量或改用其他融合方式。</p>
+<p>Qdrant 自 v1.17.0 起支持 <code>rrf.weights</code>，公式为：</p>
+<pre><code>score(d) = Σ_r 1 / (k + (r_d + 1)/w_r − 1)
+</code></pre>
+<p>权重作用在 rank 上，压缩名次间距，得分不被线性放大。<code>k=2</code> 时，<code>w=3</code> 的第 3 位得 <code>1/(2+1−1)=0.5</code>，恰好等于无权重列表的第 1 位，与文档示例一致。权重取大后，列表内部区分度同步下降：<code>w=10</code> 时第 1 位为 0.9091、第 20 位为 0.3333，两者相差 2.73 倍；<code>w=1</code> 时同样两位相差 10.5 倍。提高权重既抬高了该列表的整体贡献，也使其内部排序接近失效，低位噪声随之进入结果。</p>
+<pre><code class="language-json">POST /collections/{collection_name}/points/query
+{
+  &quot;prefetch&quot;: [
+    { &quot;query&quot;: { &quot;text&quot;: &quot;time travel&quot; }, &quot;using&quot;: &quot;title&quot;, &quot;limit&quot;: 100 },
+    { &quot;query&quot;: [0.01, 0.45, 0.67], &quot;using&quot;: &quot;dense&quot;, &quot;limit&quot;: 100 }
+  ],
+  &quot;query&quot;: { &quot;rrf&quot;: { &quot;weights&quot;: [3.0, 1.0] } },
+  &quot;limit&quot;: 10
+}
+</code></pre>
+<p>Azure AI Search 的路径不同：<code>weight</code> 施加在进入 RRF 之前的「初始分」上，文档表述为「the initial scores are subject to a weighting multiplier」「the @search.score (weighted) values go to the RRF ranking model」。按该页面同处给出的 <code>1/(rank+k)</code> 定义，加权发生在融合之前，与 Qdrant 的 rank 压缩属于不同机制，两者的权重数值不存在换算关系（内部具体步骤以文档表述为准，待验证）。</p>
+<p>Qdrant 另提供 <code>dbsf</code> 融合，按每路返回集的 <code>μ</code> 与样本标准差做三西格玛归一化：<code>ŝ = (s − (μ − 3σ)) / (6σ)</code>，再求和，结果不裁剪到 [0,1]。文档说明统计量取自 prefetch 的 top-k 小样本，单个离群点会污染该次查询的归一化，且全部得分相同时返回 0.5 以避免除零。同一页面给出的判断是：在标定良好的检索器上 DBSF 可能优于调好权重的 RRF，在其他情况下加权 RRF 更稳，两者不存在普遍占优。</p>
+<h2 id="_3">失效边界</h2>
+<ol>
+<li>两个检索器高度相关。同一向量模型的不同版本、同一语料的 BM25 与稀疏模型，会给出近似相同的排序，一致项重复计算同一信号，共识半径越大，既有偏置被放大越明显。RRF 没有去相关项。</li>
+<li>分数幅度信息被完全丢弃。单侧检索器明显更强时，等权融合会稀释其判断。Bruch 等人 2022 年的分析（arXiv:2210.11934）结论为：RRF 对自身参数敏感，采用 min-max 归一化的凸组合在域内与域外测试中均优于 RRF，且只需少量样本即可标定其唯一参数。</li>
+<li>融合不保证优于最佳单系统。Cormack 论文表 2 中，TREC 9 上 RRF 的 MAP 为 0.2830，最佳单系统为 0.3519；TREC 3、TREC 5、TREC Robust 上 RRF 分别为 0.4350、0.3394、0.3686，均高于各自最佳单系统。是否获益取决于参与融合的列表质量分布。</li>
+<li>窗口截断使「一致」无法被观测。候选深度小于共识半径时，深度一致性从未进入计算，结论退化为「谁的头部更靠前」。</li>
+<li>排序结果依赖实现细节。零基与一基 rank、权重作用点、平局处理均未在算法层面固定，跨库迁移配置时需要按公式重新标定，照搬数值无效。</li>
+</ol>
+<h2 id="_4">复算脚本</h2>
+<p>以下脚本按 Cormack 定义重算上文的表与反例，可直接核对数值：</p>
+<pre><code class="language-python">def rrf(rank_lists, k):
+    score = {}
+    for lst in rank_lists:
+        for rank, doc in enumerate(lst, start=1):
+            score[doc] = score.get(doc, 0.0) + 1.0 / (k + rank)
+    return score
+
+# 共识半径：两个列表均排第 r 位 vs 单列表第 1 位
+for k in (2, 60):
+    r_max = max(r for r in range(1, 300) if 2 / (k + r) &gt; 1 / (k + 1))
+    print(k, r_max)          # 3, 61
+
+# 反例：A 在 L1 第 1、L2 第 30；B 在两列表均第 8
+for k in (2, 60):
+    print(k, round(1/(k+1) + 1/(k+30), 5), round(2/(k+8), 5))
+    # k=2  -&gt; 0.36458 0.2
+    # k=60 -&gt; 0.0275  0.02941
+</code></pre>
+<h2 id="_5">相关链接</h2>
+<ul>
+<li><a href="https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion">https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking">https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking</a></li>
+<li><a href="https://qdrant.tech/documentation/concepts/hybrid-queries/">https://qdrant.tech/documentation/concepts/hybrid-queries/</a></li>
+<li><a href="https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf">https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf</a></li>
+<li><a href="https://arxiv.org/abs/2210.11934">https://arxiv.org/abs/2210.11934</a></li>
+</ul>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>RRF（Reciprocal Rank Fusion）只有一个可调常数 k ，它决定排名多深处仍被计入共识。 k=60 时，同时出现在两个列表第 61 位的文档，得分高于只在单个列表排第 1 的文档； k=2 时该临界值降到第 3 位。</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+                
+            <a class="continue-card" href="../../archives/impeccable-design-vocabulary-and-slop-detector/">
+              <img src="../../assets/frieren/frieren-03.jpg" alt="Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI应用 · 2026-11-30</div>
+                <div class="continue-card-title">Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/hallmark-fifty-themes-anti-ai-slop-skill/">
+              <img src="../../assets/frieren/frieren-04.jpg" alt="Hallmark：Together AI 开源的 50 套材质主题与三级门禁设计 Skill" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI应用 · 2026-11-29</div>
+                <div class="continue-card-title">Hallmark：Together AI 开源的 50 套材质主题与三级门禁设计 Skill</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/ffmpeg-skill-41-tools-and-mcp-contract/">
+              <img src="../../assets/frieren/frieren-09.jpg" alt="ffmpeg-skill：41 个零云端视频工具与“运行时契约派生”MCP 设计哲学" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI应用 · 2026-11-24</div>
+                <div class="continue-card-title">ffmpeg-skill：41 个零云端视频工具与“运行时契约派生”MCP 设计哲学</div>
+              </div>
+            </a>
+            
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于人工智能底层原理、推理系统与开源项目解析。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (39)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+    
+  </div>
+
+  <script src="../../assets/article.js?v=20261231d"></script>
+</body>
+</html>

@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aureole Journal · 葬送的芙莉莲 | 大模型推理、Agent 与 AI 安全技术手记</title>
+  <meta name="description" content="Aureole Journal（860608.xyz/860608-blog）— 葬送的芙莉莲主题纯静态技术博客，专注大模型底层原理、KV Cache 与推理加速、量化与算子优化、Agent 工程及 AI 安全深度解析。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="./rss.xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="Aureole Journal · 葬送的芙莉莲 | 大模型推理、Agent 与 AI 安全技术手记" />
+  <meta property="og:description" content="Aureole Journal（860608.xyz/860608-blog）— 葬送的芙莉莲主题纯静态技术博客，专注大模型底层原理、KV Cache 与推理加速、量化与算子优化、Agent 工程及 AI 安全深度解析。" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-01.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta name="twitter:description" content="Aureole Journal（860608.xyz/860608-blog）— 葬送的芙莉莲主题纯静态技术博客，专注大模型底层原理、KV Cache 与推理加速、量化与算子优化、Agent 工程及 AI 安全深度解析。" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-01.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Blog","@id":"./#blog","url":"./","name":"Aureole Journal · 葬送的芙莉莲","description":"Aureole Journal（860608.xyz/860608-blog）— 葬送的芙莉莲主题纯静态技术博客，专注大模型底层原理、KV Cache 与推理加速、量化与算子优化、Agent 工程及 AI 安全深度解析。","inLanguage":"zh-CN","author":{"@id":"../#author"}},{"@type":"Person","@id":"../#author","name":"liubojacob","url":"../","email":"mailto:liubojacob@gmail.com","sameAs":["../","./","../860608-radar/","../ai-radar/"]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20261231a" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+    
+    <header class="site-nav">
+      <a class="nav-badge" href="./" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
+          <path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="20" cy="20" r="2.2" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="#journal"><span><span class="drawer-link-num">04</span>全部文章</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+    
+
+    <!-- 1. HERO: 葬送的芙莉莲全景壁纸 + Vaishali 社论主视觉 -->
+    <section class="va-hero" id="hero">
+      <div class="wrap" style="width:100%;">
+        <div class="hero-top">
+          <div class="hero-kicker">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            <span>Aureole Journal · 葬送のフリーレン</span>
+          </div>
+          <h1 class="hero-h1">Quiet notes crafted<br />along a long journey.</h1>
+        </div>
+
+        <div class="hero-bottom">
+          <div class="hero-cta-panel">
+            <p class="hero-signature">Made By liubojacob</p>
+            <div class="hero-actions">
+              <a class="cta-pill ivory-solid" href="#journal">
+                <span>浏览全部文章</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↓</span>
+                  <span class="cta-arrow second">↓</span>
+                </span>
+              </a>
+              <button class="wp-switch-btn" id="wpSwitchBtn" type="button" title="切换背景壁纸">
+                <span id="wpLabel">壁纸 01/30</span>
+                <span>↻</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 过渡动画 1：Hero -> 专题 (呼吸植物拱形曲线 + 金色流光星轨) -->
+      <div class="sec-trans over-hero" aria-hidden="true">
+        <svg viewBox="0 0 1440 84" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="goldSilkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="rgba(250,248,246,0)" />
+              <stop offset="50%" stop-color="rgba(198,164,109,0.95)" />
+              <stop offset="100%" stop-color="rgba(250,248,246,0)" />
+            </linearGradient>
+          </defs>
+          <path class="arch-mist-breath" d="M0,66 C360,18 1080,18 1440,66 L1440,84 L0,84 Z" fill="rgba(236, 231, 227, 0.36)" />
+          <path d="M0,74 C380,26 1060,26 1440,74 L1440,84 L0,84 Z" fill="rgba(236, 231, 227, 0.82)" />
+          <path class="arch-filament" d="M0,74 C380,26 1060,26 1440,74" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- 2. 专题概览：Vaishali 标志性三栏 Split-Header 摄影卡片 -->
+    <section class="parchment-band" id="topics">
+      <div class="wrap">
+        <div class="leaf-rule">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          <span>Curated Topics · 专题导览</span>
+        </div>
+        <h2 class="section-h2">Focused Reading for<br /><em>Every Technical Inquiry</em></h2>
+        <p class="section-sub">点击下方任意专题卡片，即可直达对应分类的全部文章清单。</p>
+
+        <div class="fa-grid">
+          
+        <a class="fa-card" href="#journal" data-pick-cat="AI项目">
+          <div class="fa-card-bg" style="background-image:url('./assets/frieren/frieren-01.jpg');"></div>
+          <div class="fa-card-head">
+            <div class="fa-icon-cell"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>
+            <div class="fa-title-cell">
+              <h3>AI项目</h3>
+              <span>20 篇文章 · 点击筛选</span>
+            </div>
+          </div>
+          <div class="fa-card-foot">
+            剖析高关注开源 Agent、轻量推理引擎与系统工程的源码结构与设计取舍。
+          </div>
+        </a>
+        
+
+        <a class="fa-card" href="#journal" data-pick-cat="AI应用">
+          <div class="fa-card-bg" style="background-image:url('./assets/frieren/frieren-02.jpg');"></div>
+          <div class="fa-card-head">
+            <div class="fa-icon-cell"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>
+            <div class="fa-title-cell">
+              <h3>AI应用</h3>
+              <span>8 篇文章 · 点击筛选</span>
+            </div>
+          </div>
+          <div class="fa-card-foot">
+            围绕提示缓存、检索融合与重排预算，整理可落地的工程实践与账单测算。
+          </div>
+        </a>
+        
+
+        <a class="fa-card" href="#journal" data-pick-cat="AI原理">
+          <div class="fa-card-bg" style="background-image:url('./assets/frieren/frieren-03.jpg');"></div>
+          <div class="fa-card-head">
+            <div class="fa-icon-cell"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></div>
+            <div class="fa-title-cell">
+              <h3>AI原理</h3>
+              <span>6 篇文章 · 点击筛选</span>
+            </div>
+          </div>
+          <div class="fa-card-foot">
+            拆解注意力机制、量化误差边界、推理加速与模型路由的核心数学直觉。
+          </div>
+        </a>
+        
+        </div>
+      </div>
+    </section>
+
+    <!-- 过渡动画 2：专题 -> 午夜精选 (双速交错无缝浪潮) -->
+    <div class="sec-trans" aria-hidden="true">
+      <div class="flow-track tide-reverse">
+        <svg viewBox="0 0 2880 76" preserveAspectRatio="none">
+          <path d="M0,38 C360,70 360,70 720,38 C1080,6 1080,6 1440,38 C1800,70 1800,70 2160,38 C2520,6 2520,6 2880,38 L2880,0 L0,0 Z" fill="rgba(236, 231, 227, 0.45)" />
+        </svg>
+      </div>
+      <div class="flow-track tide-fast">
+        <svg viewBox="0 0 2880 76" preserveAspectRatio="none">
+          <path d="M0,38 C360,8 360,8 720,38 C1080,68 1080,68 1440,38 C1800,8 1800,8 2160,38 C2520,68 2520,68 2880,38 L2880,0 L0,0 Z" fill="rgba(236, 231, 227, 0.82)" />
+          <path d="M0,38 C360,8 360,8 720,38 C1080,68 1080,68 1440,38 C1800,8 1800,8 2160,38 C2520,68 2520,68 2880,38 L2880,76 L0,76 Z" fill="rgba(24, 29, 59, 0.90)" />
+          <path d="M0,38 C360,8 360,8 720,38 C1080,68 1080,68 1440,38 C1800,8 1800,8 2160,38 C2520,68 2520,68 2880,38" fill="none" stroke="rgba(250, 248, 246, 0.45)" stroke-width="1.4" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- 3. 午夜靛蓝横向轮播带 (#181D3B · Insights along the Journey) -->
+    <section class="navy-band" id="insights">
+      <div class="wrap">
+        <div class="leaf-rule on-dark">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          <span>Recent Insights · 近期精选导读</span>
+        </div>
+
+        <div class="navy-split">
+          <div>
+            <h2 class="navy-heading">
+              Notes from
+              <em>the Horizon</em>
+            </h2>
+            <p class="navy-desc">
+              精选近期更新的 8 篇核心笔记，涵盖算子细节、缓存机制、Agent 评估与推理引擎源码拆解。
+            </p>
+            <div style="margin-top:24px;">
+              <a class="cta-pill ivory-solid" href="#journal">
+                <span>进入完整文章库</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">→</span>
+                  <span class="cta-arrow second">→</span>
+                </span>
+              </a>
+            </div>
+          </div>
+
+          <div style="min-width:0;">
+            <div class="insights-rail" id="insightsRail">
+              
+        <a class="insight-card" href="./archives/t3code-coding-agent-control-plane/">
+          <div class="insight-thumb">
+            <img src="./assets/frieren/frieren-01.jpg" alt="T3 Code：把 Claude Code、Codex 与本地编码 Agent 装进跨端统一控制面" loading="lazy" />
+            <span class="insight-pill">AI项目</span>
+          </div>
+          <div class="insight-title">T3 Code：把 Claude Code、Codex 与本地编码 Agent 装进跨端统一控制面</div>
+          <div class="insight-meta">2026-12-02 · 3 min read</div>
+        </a>
+        
+
+        <a class="insight-card" href="./archives/claude-bughunter-85-redteam-skills/">
+          <div class="insight-thumb">
+            <img src="./assets/frieren/frieren-02.jpg" alt="Claude-BugHunter：85 个红队与漏洞挖掘技能如何把 Agent 变成安全研究员" loading="lazy" />
+            <span class="insight-pill">AI安全</span>
+          </div>
+          <div class="insight-title">Claude-BugHunter：85 个红队与漏洞挖掘技能如何把 Agent 变成安全研究员</div>
+          <div class="insight-meta">2026-12-01 · 3 min read</div>
+        </a>
+        
+
+        <a class="insight-card" href="./archives/impeccable-design-vocabulary-and-slop-detector/">
+          <div class="insight-thumb">
+            <img src="./assets/frieren/frieren-03.jpg" alt="Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器" loading="lazy" />
+            <span class="insight-pill">AI应用</span>
+          </div>
+          <div class="insight-title">Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器</div>
+          <div class="insight-meta">2026-11-30 · 3 min read</div>
+        </a>
+        
+
+        <a class="insight-card" href="./archives/hallmark-fifty-themes-anti-ai-slop-skill/">
+          <div class="insight-thumb">
+            <img src="./assets/frieren/frieren-04.jpg" alt="Hallmark：Together AI 开源的 50 套材质主题与三级门禁设计 Skill" loading="lazy" />
+            <span class="insight-pill">AI应用</span>
+          </div>
+          <div class="insight-title">Hallmark：Together AI 开源的 50 套材质主题与三级门禁设计 Skill</div>
+          <div class="insight-meta">2026-11-29 · 3 min read</div>
+        </a>
+        
+
+        <a class="insight-card" href="./archives/openmausbot-local-first-agent-roster-vm/">
+          <div class="insight-thumb">
+            <img src="./assets/frieren/frieren-05.jpg" alt="OpenMausBot：给每个 AI 机器人配一台独立虚拟机的本地多智能体桌面" loading="lazy" />
+            <span class="insight-pill">AI项目</span>
+          </div>
+          <div class="insight-title">OpenMausBot：给每个 AI 机器人配一台独立虚拟机的本地多智能体桌面</div>
+          <div class="insight-meta">2026-11-28 · 2 min read</div>
+        </a>
+        
+
+        <a class="insight-card" href="./archives/hyperframes-html-to-mp4-video-engine/">
+          <div class="insight-thumb">
+            <img src="./assets/frieren/frieren-06.jpg" alt="HyperFrames：HeyGen 开源的 HTML 编程式 AI 视频剪辑与渲染引擎" loading="lazy" />
+            <span class="insight-pill">AI项目</span>
+          </div>
+          <div class="insight-title">HyperFrames：HeyGen 开源的 HTML 编程式 AI 视频剪辑与渲染引擎</div>
+          <div class="insight-meta">2026-11-27 · 3 min read</div>
+        </a>
+        
+
+        <a class="insight-card" href="./archives/magpie-unified-agent-gateway-and-privacy-masking/">
+          <div class="insight-thumb">
+            <img src="./assets/frieren/frieren-07.jpg" alt="Magpie：把所有编码订阅池化为一处本地网关，并附带内存级隐私脱敏" loading="lazy" />
+            <span class="insight-pill">AI项目</span>
+          </div>
+          <div class="insight-title">Magpie：把所有编码订阅池化为一处本地网关，并附带内存级隐私脱敏</div>
+          <div class="insight-meta">2026-11-26 · 3 min read</div>
+        </a>
+        
+
+        <a class="insight-card" href="./archives/deeptutor-agent-native-learning-workspace/">
+          <div class="insight-thumb">
+            <img src="./assets/frieren/frieren-08.jpg" alt="DeepTutor：面向终身学习的 Agent-Native 多模态辅导工作台架构" loading="lazy" />
+            <span class="insight-pill">AI项目</span>
+          </div>
+          <div class="insight-title">DeepTutor：面向终身学习的 Agent-Native 多模态辅导工作台架构</div>
+          <div class="insight-meta">2026-11-25 · 3 min read</div>
+        </a>
+        
+            </div>
+            <div class="carousel-controls">
+              <div class="carousel-progress">
+                <div class="carousel-progress-bar" id="railBar"></div>
+              </div>
+              <div class="square-btns">
+                <button class="sq-btn" id="railPrev" type="button" aria-label="向左滚动">←</button>
+                <button class="sq-btn" id="railNext" type="button" aria-label="向右滚动">→</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 过渡动画 3：午夜精选 -> 文章归档 (双峰谐波呼吸弦线 + 双向星轨扫光) -->
+    <div class="sec-trans" aria-hidden="true">
+      <svg class="harmonic-breath" viewBox="0 0 1440 76" preserveAspectRatio="none">
+        <path d="M0,42 C240,10 480,72 720,38 C960,4 1200,66 1440,34 L1440,0 L0,0 Z" fill="rgba(24, 29, 59, 0.90)" />
+        <path d="M0,42 C240,10 480,72 720,38 C960,4 1200,66 1440,34 L1440,76 L0,76 Z" fill="rgba(236, 231, 227, 0.82)" />
+        <path d="M0,42 C240,10 480,72 720,38 C960,4 1200,66 1440,34" fill="none" stroke="rgba(75, 62, 54, 0.24)" stroke-width="1.2" />
+        <path class="harmonic-beam-a" d="M0,42 C240,10 480,72 720,38 C960,4 1200,66 1440,34" />
+        <path class="harmonic-beam-b" d="M0,42 C240,10 480,72 720,38 C960,4 1200,66 1440,34" />
+      </svg>
+    </div>
+
+    <!-- 4. 精选横幅 + 完整文章目录 (#journal) -->
+    <section class="parchment-band" id="journal">
+      <div class="wrap">
+        <div class="leaf-rule">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          <span>The Journal · 全部文章归档</span>
+        </div>
+
+        <a class="featured-banner" href="./archives/t3code-coding-agent-control-plane/">
+          <div class="featured-banner-bg" style="background-image:url('./assets/frieren/frieren-03.jpg');"></div>
+          <div class="featured-top">
+            <span class="featured-tag">最新置顶 · AI项目</span>
+          </div>
+          <div class="featured-body">
+            <h2 class="featured-title">T3 Code：把 Claude Code、Codex 与本地编码 Agent 装进跨端统一控制面</h2>
+            <p class="featured-excerpt">当开发者同时在终端里跑着 Claude Code、Codex CLI 和 OpenCode 时，痛点很快从“模型够不够聪明”转移到“上下文与审批太割裂”：电脑前启动的长任务一走开就卡在命令行授权提示，不同 Agent 之间的线程与 Git Worktree 无法互通。</p>
+          </div>
+          <div class="featured-foot">
+            <span class="cta-pill ivory-solid">
+              <span>阅读这篇长文</span>
+              <span class="cta-circle" aria-hidden="true">
+                <span class="cta-arrow first">↗</span>
+                <span class="cta-arrow second">↗</span>
+              </span>
+            </span>
+            <div class="featured-meta">2026-12-02 · 3 min read · 约 1306 字</div>
+          </div>
+        </a>
+
+        <div class="filter-toolbar">
+          <div class="cat-radio-row" id="catChips">
+            <button type="button" class="cat-chip active" data-cat="ALL">全部文章 (39)</button><button type="button" class="cat-chip" data-cat="AI项目">AI项目 (20)</button>
+<button type="button" class="cat-chip" data-cat="AI应用">AI应用 (8)</button>
+<button type="button" class="cat-chip" data-cat="AI原理">AI原理 (6)</button>
+<button type="button" class="cat-chip" data-cat="AI安全">AI安全 (5)</button>
+          </div>
+          <input class="search-box" id="journalSearch" type="text" placeholder="搜索文章标题或摘要..." autocomplete="off" />
+        </div>
+
+        <div class="journal-list" id="journalList">
+          
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/t3code-coding-agent-control-plane/">T3 Code：把 Claude Code、Codex 与本地编码 Agent 装进跨端统一控制面</a>
+            <p class="journal-excerpt">当开发者同时在终端里跑着 Claude Code、Codex CLI 和 OpenCode 时，痛点很快从“模型够不够聪明”转移到“上下文与审批太割裂”：电脑前启动的长任务一走开就卡在命令行授权提示，不同 Agent 之间的线程与 Git Worktree 无法互通。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>3 min read</span>
+                <span>·</span>
+                <span>2026-12-02</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/t3code-coding-agent-control-plane/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/t3code-coding-agent-control-plane/">
+            <img src="./assets/frieren/frieren-01.jpg" alt="T3 Code：把 Claude Code、Codex 与本地编码 Agent 装进跨端统一控制面" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI安全">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/claude-bughunter-85-redteam-skills/">Claude-BugHunter：85 个红队与漏洞挖掘技能如何把 Agent 变成安全研究员</a>
+            <p class="journal-excerpt">通用大模型直接拿来做渗透测试或代码安全审计，往往存在三个硬伤：缺实战链条经验（只会泛泛背诵 OWASP Top 10）、报告缺乏证据卫生（截图中暴露 Cookie/PII），以及在长任务里轻易被 WAF 或复杂鉴权劝退。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI安全</span>
+                <span>·</span>
+                <span>3 min read</span>
+                <span>·</span>
+                <span>2026-12-01</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/claude-bughunter-85-redteam-skills/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/claude-bughunter-85-redteam-skills/">
+            <img src="./assets/frieren/frieren-02.jpg" alt="Claude-BugHunter：85 个红队与漏洞挖掘技能如何把 Agent 变成安全研究员" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI应用">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/impeccable-design-vocabulary-and-slop-detector/">Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器</a>
+            <p class="journal-excerpt">只要不给额外约束，几乎所有主流编码 Agent 生成的前端页面都会陷入同一套“AI 审美舒适区”：全站 Inter 字体、紫蓝渐变卡片嵌套卡片、白底配圆角小图标。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI应用</span>
+                <span>·</span>
+                <span>3 min read</span>
+                <span>·</span>
+                <span>2026-11-30</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/impeccable-design-vocabulary-and-slop-detector/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/impeccable-design-vocabulary-and-slop-detector/">
+            <img src="./assets/frieren/frieren-03.jpg" alt="Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI应用">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/hallmark-fifty-themes-anti-ai-slop-skill/">Hallmark：Together AI 开源的 50 套材质主题与三级门禁设计 Skill</a>
+            <p class="journal-excerpt">同样聚焦“去 AI 味（Anti-AI-Slop）”赛道，Together AI 本月开源的 Nutlope/hallmark （总 Star 65,219，月增 +19,575 ）走了一条与词表指令截然不同的架构路线：它把“先画定视觉材质，再逐区施工与冷启动浏览器的像素级复核”固化成了强制工程流水线。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI应用</span>
+                <span>·</span>
+                <span>3 min read</span>
+                <span>·</span>
+                <span>2026-11-29</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/hallmark-fifty-themes-anti-ai-slop-skill/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/hallmark-fifty-themes-anti-ai-slop-skill/">
+            <img src="./assets/frieren/frieren-04.jpg" alt="Hallmark：Together AI 开源的 50 套材质主题与三级门禁设计 Skill" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/openmausbot-local-first-agent-roster-vm/">OpenMausBot：给每个 AI 机器人配一台独立虚拟机的本地多智能体桌面</a>
+            <p class="journal-excerpt">2026 年初夏短短七周内，Grok Bot、Meta Muse、OpenAI dots、Cue by Manus 等多款个人 Agent 产品密集登场，但它们有一个共同前提：模型、桌面环境与个人数据全盘托管在厂商云端。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>2 min read</span>
+                <span>·</span>
+                <span>2026-11-28</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/openmausbot-local-first-agent-roster-vm/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/openmausbot-local-first-agent-roster-vm/">
+            <img src="./assets/frieren/frieren-05.jpg" alt="OpenMausBot：给每个 AI 机器人配一台独立虚拟机的本地多智能体桌面" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/hyperframes-html-to-mp4-video-engine/">HyperFrames：HeyGen 开源的 HTML 编程式 AI 视频剪辑与渲染引擎</a>
+            <p class="journal-excerpt">长久以来，开发者想让编码 Agent 自动生成宣传片、产品 Demo 或动态数据图表视频，往往得绕道 Remotion 编写全套 React JSX 工程并配置繁重的打包器——而大模型最擅长的恰恰是零构建的纯 HTML/CSS/JS。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>3 min read</span>
+                <span>·</span>
+                <span>2026-11-27</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/hyperframes-html-to-mp4-video-engine/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/hyperframes-html-to-mp4-video-engine/">
+            <img src="./assets/frieren/frieren-06.jpg" alt="HyperFrames：HeyGen 开源的 HTML 编程式 AI 视频剪辑与渲染引擎" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/magpie-unified-agent-gateway-and-privacy-masking/">Magpie：把所有编码订阅池化为一处本地网关，并附带内存级隐私脱敏</a>
+            <p class="journal-excerpt">每位多模型重度用户都会遇到同一道窘境：付费订阅按客户端锁死（Claude 订阅只能喂 Claude Code，Codex 只能用 ChatGPT 额度），而一个工位往往装了三四个编码 Agent，每个工具的配置文件格式、Base URL 和环境变量又各不相同。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>3 min read</span>
+                <span>·</span>
+                <span>2026-11-26</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/magpie-unified-agent-gateway-and-privacy-masking/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/magpie-unified-agent-gateway-and-privacy-masking/">
+            <img src="./assets/frieren/frieren-07.jpg" alt="Magpie：把所有编码订阅池化为一处本地网关，并附带内存级隐私脱敏" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/deeptutor-agent-native-learning-workspace/">DeepTutor：面向终身学习的 Agent-Native 多模态辅导工作台架构</a>
+            <p class="journal-excerpt">港大 HKUDS 团队开源的 HKUDS/DeepTutor （总 Star 65,168，本月新增 +11,282 ，对应预印本 arXiv:2604.26962）在 2026 年完成了约 20 万行代码的 Agent-Native 重构并迭代至 v1.7.4 。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>3 min read</span>
+                <span>·</span>
+                <span>2026-11-25</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/deeptutor-agent-native-learning-workspace/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/deeptutor-agent-native-learning-workspace/">
+            <img src="./assets/frieren/frieren-08.jpg" alt="DeepTutor：面向终身学习的 Agent-Native 多模态辅导工作台架构" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI应用">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/ffmpeg-skill-41-tools-and-mcp-contract/">ffmpeg-skill：41 个零云端视频工具与“运行时契约派生”MCP 设计哲学</a>
+            <p class="journal-excerpt">让“懂 FFmpeg”的 Agent 直接拼装复杂命令行往往是一场灾难：它会盲猜帧率、挑错容器不兼容的编码器、把明明可以无损 Stream Copy 的片段强行重编码，或者没确认成品画面就直接汇报“已完成”。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI应用</span>
+                <span>·</span>
+                <span>3 min read</span>
+                <span>·</span>
+                <span>2026-11-24</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/ffmpeg-skill-41-tools-and-mcp-contract/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/ffmpeg-skill-41-tools-and-mcp-contract/">
+            <img src="./assets/frieren/frieren-09.jpg" alt="ffmpeg-skill：41 个零云端视频工具与“运行时契约派生”MCP 设计哲学" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/plannotator-human-in-the-loop-review-surface/">Plannotator：让人类留在环路里的 Agent 计划批注与代码审阅台</a>
+            <p class="journal-excerpt">当编码 Agent 一次性产出几百行实施计划（Plan）或跨十几个文件的 Git Diff 时，在黑底终端里用纯文字敲“第三点改成用 Redis，第 45 行再加个锁”效率极低。本月在 GitHub 新增 +6,417 Star 的 backnotprop/plannotator 为开发者打造了一个本地浏览器端的“人机协同审阅层”。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>3 min read</span>
+                <span>·</span>
+                <span>2026-11-23</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/plannotator-human-in-the-loop-review-surface/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/plannotator-human-in-the-loop-review-surface/">
+            <img src="./assets/frieren/frieren-10.jpg" alt="Plannotator：让人类留在环路里的 Agent 计划批注与代码审阅台" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/minimind-64m-parameter-budget-vocab-kv-heads-ffn/">64M 参数的去向：6400 词表、4 个 KV 头与 2432 的 FFN</a>
+            <p class="journal-excerpt">仓库自报的 64M 参数量可用默认配置逐模块复现： 4,915,200 + 8 × 7,374,528 + 768 = 63,912,192 ，与 README 标注的 64M 相差 0.14%。这个数字由三处非默认取值决定：词表固定 6400、KV 头数取 q 头数的一半、FFN 宽度按 π 取整到 64 的倍数。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>14 min read</span>
+                <span>·</span>
+                <span>2026-11-19</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/minimind-64m-parameter-budget-vocab-kv-heads-ffn/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/minimind-64m-parameter-budget-vocab-kv-heads-ffn/">
+            <img src="./assets/frieren/frieren-11.jpg" alt="64M 参数的去向：6400 词表、4 个 KV 头与 2432 的 FFN" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI应用">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/cross-encoder-rerank-cost-token-budget/">交叉编码器的重排成本：512 token 预算、候选数线性与分块打分</a>
+            <p class="journal-excerpt">重排阶段的推理成本由候选数与每对输入长度之积决定，模型规模只贡献一个常数因子。BGE 系列的官方 transformers 示例把 max_length 写成 512，本机用同一份 tokenizer 实测，1854 字的技术文档在该预算下只有 35.7% 的字符进入编码器；Cohere 的 reran…</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI应用</span>
+                <span>·</span>
+                <span>12 min read</span>
+                <span>·</span>
+                <span>2026-11-18</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/cross-encoder-rerank-cost-token-budget/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/cross-encoder-rerank-cost-token-budget/">
+            <img src="./assets/frieren/frieren-12.jpg" alt="交叉编码器的重排成本：512 token 预算、候选数线性与分块打分" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI原理">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/flashattention-block-size-sram-exp-cycles/">FlashAttention 块大小的来源与失效点：SRAM 账、exp 周期与 256 维降级</a>
+            <p class="journal-excerpt">FlashAttention 的块大小由片上 SRAM 容量与 head_dim 直接决定，FlashAttention 论文 Algorithm 1 把它写成 Bc=⌈M/4d⌉，其中 4 来自每个行块与列块常驻的四块 B×d 数据。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI原理</span>
+                <span>·</span>
+                <span>14 min read</span>
+                <span>·</span>
+                <span>2026-11-17</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/flashattention-block-size-sram-exp-cycles/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/flashattention-block-size-sram-exp-cycles/">
+            <img src="./assets/frieren/frieren-13.jpg" alt="FlashAttention 块大小的来源与失效点：SRAM 账、exp 周期与 256 维降级" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/deepep-sm-qp-analytical-estimation/">DeepEP V2 的 SM 与 QP 解析估计：从 rank 数查表到带宽模型</a>
+            <p class="journal-excerpt">DeepEP 在 V2 中删掉了按 EP 规模查表的通信配置，SM 与 QP 数量改由带宽配比解析计算（ deep_ep/buffers/ep.py::get_theoretical_num_sms ，v2.5，最近提交 2026-10-21）。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>14 min read</span>
+                <span>·</span>
+                <span>2026-11-15</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/deepep-sm-qp-analytical-estimation/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/deepep-sm-qp-analytical-estimation/">
+            <img src="./assets/frieren/frieren-14.jpg" alt="DeepEP V2 的 SM 与 QP 解析估计：从 rank 数查表到带宽模型" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI应用">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/rrf-k-consensus-radius-and-window-truncation/">RRF 融合常数 k 的取值边界：从 60 到 2 的共识半径变化</a>
+            <p class="journal-excerpt">RRF（Reciprocal Rank Fusion）只有一个可调常数 k ，它决定排名多深处仍被计入共识。 k=60 时，同时出现在两个列表第 61 位的文档，得分高于只在单个列表排第 1 的文档； k=2 时该临界值降到第 3 位。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI应用</span>
+                <span>·</span>
+                <span>12 min read</span>
+                <span>·</span>
+                <span>2026-11-14</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/rrf-k-consensus-radius-and-window-truncation/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/rrf-k-consensus-radius-and-window-truncation/">
+            <img src="./assets/frieren/frieren-15.jpg" alt="RRF 融合常数 k 的取值边界：从 60 到 2 的共识半径变化" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI原理">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/yarn-rope-correction-range-and-attention-scaling/">YaRN 外推的三处参数边界：旋转次数阈值、attention scaling 平方项与 factor 退化</a>
+            <p class="journal-excerpt">YaRN 在 transformers 5.22.2 中只做两件事：按原始上下文内完成的旋转次数把逆频率轴切成三段，再给 cos/sin 乘一个标量。三段的边界由 rope_theta 与原始训练长度决定， factor 只改变被插值段的压缩比。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI原理</span>
+                <span>·</span>
+                <span>16 min read</span>
+                <span>·</span>
+                <span>2026-11-13</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/yarn-rope-correction-range-and-attention-scaling/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/yarn-rope-correction-range-and-attention-scaling/">
+            <img src="./assets/frieren/frieren-16.jpg" alt="YaRN 外推的三处参数边界：旋转次数阈值、attention scaling 平方项与 factor 退化" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI安全">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/prefix-cache-cache-salt-hash-chain-isolation/">cache_salt 加在第 0 个块：前缀缓存的租户隔离与哈希碰撞边界</a>
+            <p class="journal-excerpt">vLLM v0.33.0 的 prefix cache 默认开启， CacheConfig.enable_prefix_caching 的默认值为 True ；块哈希由父块哈希、块内 token 与若干额外键组成， cache_salt 只在该请求的第 0 个块参与计算。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI安全</span>
+                <span>·</span>
+                <span>11 min read</span>
+                <span>·</span>
+                <span>2026-11-12</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/prefix-cache-cache-salt-hash-chain-isolation/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/prefix-cache-cache-salt-hash-chain-isolation/">
+            <img src="./assets/frieren/frieren-17.jpg" alt="cache_salt 加在第 0 个块：前缀缓存的租户隔离与哈希碰撞边界" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/codex-security-deep-scan-budget-dedup/">扫描预算即调度参数：Codex Security 的 Deep 批次、96 小时上限与去重合并</a>
+            <p class="journal-excerpt">Codex Security 把仓库漏洞扫描实现为受预算约束的作业调度：Deep 模式的发现期限是强制截止，默认值与上限同为 5760 分钟（96 小时）；批次之间按源码位置、引用代码与弱点描述三项合并；Standard 模式的时间参数只是建议值，默认不设。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>11 min read</span>
+                <span>·</span>
+                <span>2026-11-11</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/codex-security-deep-scan-budget-dedup/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/codex-security-deep-scan-budget-dedup/">
+            <img src="./assets/frieren/frieren-18.jpg" alt="扫描预算即调度参数：Codex Security 的 Deep 批次、96 小时上限与去重合并" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI应用">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/binary-quantization-correction-factor-and-rescore/">二值量化的 0.8 修正因子与 1/√D 误差界：rescore 由间距比决定</a>
+            <p class="journal-excerpt">一比特量化把单位向量每一维压成一个符号位。1024 维向量的检索码为 128 字节，float32 需要 4096 字节，压缩比 32 倍。代价落在内积估计上：误差随维度按 1/√D 收缩，量级可解析。D=1024、采用实测修正因子时，单条内积估计的标准差为 0.024，ε0=1.9 对应的置信半宽为 0.045。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI应用</span>
+                <span>·</span>
+                <span>11 min read</span>
+                <span>·</span>
+                <span>2026-11-10</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/binary-quantization-correction-factor-and-rescore/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/binary-quantization-correction-factor-and-rescore/">
+            <img src="./assets/frieren/frieren-19.jpg" alt="二值量化的 0.8 修正因子与 1/√D 误差界：rescore 由间距比决定" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/harness2-recursive-agent-harnessing/">Harness² 的两层递归：八个可编辑组件与基准闭环</a>
+            <p class="journal-excerpt">项目是什么 google-research/harness2 是 2026-10-06 新建的 Agent harness 优化框架，论文编号 arXiv:2610.14224，约 2.3 万 star。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>7 min read</span>
+                <span>·</span>
+                <span>2026-11-10</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/harness2-recursive-agent-harnessing/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/harness2-recursive-agent-harnessing/">
+            <img src="./assets/frieren/frieren-20.jpg" alt="Harness² 的两层递归：八个可编辑组件与基准闭环" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/indra-ocr-1m-param-cpu-pipeline/">76 MB 的 CPU OCR：Indra 的脚本分路、文本层策略与精度边界</a>
+            <p class="journal-excerpt">项目是什么 datalab-to/indra 是 2026-10-13 新建的 OCR 项目，把 PDF 与图片转成 Markdown、纯文本或带坐标框的 JSON。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>6 min read</span>
+                <span>·</span>
+                <span>2026-11-10</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/indra-ocr-1m-param-cpu-pipeline/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/indra-ocr-1m-param-cpu-pipeline/">
+            <img src="./assets/frieren/frieren-21.jpg" alt="76 MB 的 CPU OCR：Indra 的脚本分路、文本层策略与精度边界" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/deepinfer-offline-inference-env-switches/">DeepInfer 开源了什么：离线推理的环境变量开关与服务化缺口</a>
+            <p class="journal-excerpt">项目是什么 deepseek-ai/DeepInfer 是 DeepSeek 在 2026-10-16 新建并开源的推理框架，仓库说明其用于支撑 DeepSeek 的大规模生产服务，本次开源的是其中的 离线推理 部分，约 2.6 万 star。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>6 min read</span>
+                <span>·</span>
+                <span>2026-11-10</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/deepinfer-offline-inference-env-switches/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/deepinfer-offline-inference-env-switches/">
+            <img src="./assets/frieren/frieren-22.jpg" alt="DeepInfer 开源了什么：离线推理的环境变量开关与服务化缺口" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/claude-mem-hooks-worker-three-step-search/">hook 写入、worker 观察、三段检索：claude-mem 的上下文预算与边界</a>
+            <p class="journal-excerpt">项目是什么 thedotmack/claude-mem 是一个给编码 Agent 做跨会话记忆的插件，2026-11-10 位于 GitHub Trending 周榜第 6、月榜第 6。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>7 min read</span>
+                <span>·</span>
+                <span>2026-11-10</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/claude-mem-hooks-worker-three-step-search/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/claude-mem-hooks-worker-three-step-search/">
+            <img src="./assets/frieren/frieren-23.jpg" alt="hook 写入、worker 观察、三段检索：claude-mem 的上下文预算与边界" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/agent-browser-ref-lifecycle-config-trust/">ref 绑在 DOM 节点上：agent-browser 的快照循环与配置信任边界</a>
+            <p class="journal-excerpt">项目是什么 vercel-labs/agent-browser 是 Vercel Labs 出品的 Rust 命令行浏览器，2026-11-10 位于 GitHub Trending 日榜第 7、周榜第 8。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>8 min read</span>
+                <span>·</span>
+                <span>2026-11-10</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/agent-browser-ref-lifecycle-config-trust/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/agent-browser-ref-lifecycle-config-trust/">
+            <img src="./assets/frieren/frieren-24.jpg" alt="ref 绑在 DOM 节点上：agent-browser 的快照循环与配置信任边界" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/agent-skills-progressive-disclosure-trigger-eval/">description 承担全部触发责任：Agent Skills 的三级加载与触发回归</a>
+            <p class="journal-excerpt">项目是什么 anthropics/skills 是 Anthropic 官方的 Agent Skills 示例库与规范入口，2026-11-10 位居 GitHub Trending 日榜第 1、周榜第 3。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>6 min read</span>
+                <span>·</span>
+                <span>2026-11-10</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/agent-skills-progressive-disclosure-trigger-eval/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/agent-skills-progressive-disclosure-trigger-eval/">
+            <img src="./assets/frieren/frieren-25.jpg" alt="description 承担全部触发责任：Agent Skills 的三级加载与触发回归" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/svdquant-w4a4-low-rank-branch-diffusion/">W4A16 对扩散模型无效：SVDQuant 用 16 位低秩分支吸收离群值</a>
+            <p class="journal-excerpt">SVDQuant 的出发点是一条否定结论：对扩散模型做权重 4-bit、激活 16-bit 的量化，加速为零。12B 的 FLUX.1 上，它把权重与激活同时压到 4 bit（W4A4），显存降到 BF16 版本的 1/3.5，在 16 GB 笔记本 4090 上比 NF4 的 W4A16 基线快 3.0 倍。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>7 min read</span>
+                <span>·</span>
+                <span>2026-11-10</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/svdquant-w4a4-low-rank-branch-diffusion/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/svdquant-w4a4-low-rank-branch-diffusion/">
+            <img src="./assets/frieren/frieren-26.jpg" alt="W4A16 对扩散模型无效：SVDQuant 用 16 位低秩分支吸收离群值" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/sageattention2-int4-qk-fp22-accumulator/">INT4 的 QK^T 与 13 位尾数的 FP8 累加器：SageAttention2 的两个精度陷阱</a>
+            <p class="journal-excerpt">注意力有两个矩阵乘：QK^T 决定分数，PV 决定输出。SageAttention 把前者压到 INT8、后者压到 FP8，在 RTX4090 上峰值 341 TOPS，比 FlashAttention2 快约 2.1 倍；升级到 SageAttention2 后 QK^T 换成 INT4、PV 换成…</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>8 min read</span>
+                <span>·</span>
+                <span>2026-11-10</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/sageattention2-int4-qk-fp22-accumulator/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/sageattention2-int4-qk-fp22-accumulator/">
+            <img src="./assets/frieren/frieren-27.jpg" alt="INT4 的 QK^T 与 13 位尾数的 FP8 累加器：SageAttention2 的两个精度陷阱" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/kimi-k3-single-cpu-mxfp4-expert-cache/">8 GB 内存跑 2.78 万亿参数：MXFP4 直接乘与 0% 命中的专家缓存</a>
+            <p class="journal-excerpt">一个 2.78 万亿参数的 MoE 模型，摊开是 1.56 TB 的 96 个分片；用一份 176 KB 的 C99 代码在单颗 CPU 上跑完，8 GB 内存的机器上每个 token 26.5 秒，峰值常驻 8.24 GB。同一份权重在 128 GB 以上的机器上降到 5.6 秒，输出逐字节一致，只换时钟。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>8 min read</span>
+                <span>·</span>
+                <span>2026-11-10</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/kimi-k3-single-cpu-mxfp4-expert-cache/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/kimi-k3-single-cpu-mxfp4-expert-cache/">
+            <img src="./assets/frieren/frieren-28.jpg" alt="8 GB 内存跑 2.78 万亿参数：MXFP4 直接乘与 0% 命中的专家缓存" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI原理">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/fp8-training-tile-scaling-128-element-accumulation/">FP8 训练的精度来源：1×128 分块缩放与 128 元素累加</a>
+            <p class="journal-excerpt">论文称，Fprop、Dgrad、Wgrad 三个 GEMM 全部以 FP8 执行时，理论算力相对 BF16 翻倍。DeepSeek-V3 在 16B 与 230B 两个 MoE 规模上对比了 FP8 与 BF16 训练，分别跑完 1.33T 与约 0.9T token 后，FP8 模型的损失相对误差始终…</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI原理</span>
+                <span>·</span>
+                <span>10 min read</span>
+                <span>·</span>
+                <span>2026-11-09</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/fp8-training-tile-scaling-128-element-accumulation/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/fp8-training-tile-scaling-128-element-accumulation/">
+            <img src="./assets/frieren/frieren-29.jpg" alt="FP8 训练的精度来源：1×128 分块缩放与 128 元素累加" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI原理">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/moe-routing-balance-aux-loss-floor/">辅助损失的下界是 top-k：MoE 路由均衡的两种作用点</a>
+            <p class="journal-excerpt">辅助损失的返回值下界等于 top-k。transformers 的 Mixtral 实现中， load_balancing_loss_func 在 8 专家、top-2、完全均衡的路由上返回 2.0，在均衡塌陷到两个专家各占一个槽位时返回 8.0，0 不可达。把绝对值当作均衡程度的度量会读错方向，可用的信号只有相对 top_k 的偏离量。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI原理</span>
+                <span>·</span>
+                <span>9 min read</span>
+                <span>·</span>
+                <span>2026-11-08</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/moe-routing-balance-aux-loss-floor/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/moe-routing-balance-aux-loss-floor/">
+            <img src="./assets/frieren/frieren-30.jpg" alt="辅助损失的下界是 top-k：MoE 路由均衡的两种作用点" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI安全">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/control-token-llama3-chat-template-encode/">控制 token 属于词表而非文本：Llama-3 聊天模板的角色边界与 encode 行为</a>
+            <p class="journal-excerpt">Llama-3 的对话结构由 &lt;|start_header_id|&gt; 、 &lt;|end_header_id|&gt; 、 &lt;|eot_id|&gt; 划界，这三个字符串在词表里是独立 id：128006、128007、128009。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI安全</span>
+                <span>·</span>
+                <span>10 min read</span>
+                <span>·</span>
+                <span>2026-11-08</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/control-token-llama3-chat-template-encode/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/control-token-llama3-chat-template-encode/">
+            <img src="./assets/frieren/frieren-01.jpg" alt="控制 token 属于词表而非文本：Llama-3 聊天模板的角色边界与 encode 行为" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/gguf-q4-k-m-superblock-144-bytes/">Q4_K_M 不是 4.5 bit：GGUF 超级块的 144 字节与两级尺度</a>
+            <p class="journal-excerpt">Q4_K_M 在模型文件名里被当成「4.5 bit/权重」。按 llama.cpp 的取型规则逐张量推算，一个 Llama-3-8B 结构的 Q4_K_M 文件落在约 4.89 bpw。 _M 后缀并不指向一种独立的量化格式；它是一组按张量类别与层号分配位宽的规则，作用在 block_q4_K 这个 144 字节的超级块之上。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>9 min read</span>
+                <span>·</span>
+                <span>2026-11-06</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/gguf-q4-k-m-superblock-144-bytes/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/gguf-q4-k-m-superblock-144-bytes/">
+            <img src="./assets/frieren/frieren-02.jpg" alt="Q4_K_M 不是 4.5 bit：GGUF 超级块的 144 字节与两级尺度" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI应用">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/prompt-caching-hit-rate-and-cost/">缓存命中率不是相似度：提示缓存的账，和四种把它打掉的写法</a>
+            <p class="journal-excerpt">缓存命中与否，取决于你能否完整复用某个已经落盘的前缀单元，而不是「前缀有多少重合」。DeepSeek 的上下文缓存默认开启，命中价是未命中价的 1/50，但只要把时间戳这类每次都变的东西放在最前面，命中率就是 0，而且不会有任何报错。 一、命中的单位是「前缀单元」，不是「前缀」 KV cache 只依赖前缀，这一点决定了缓存能成立。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI应用</span>
+                <span>·</span>
+                <span>6 min read</span>
+                <span>·</span>
+                <span>2026-11-06</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/prompt-caching-hit-rate-and-cost/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/prompt-caching-hit-rate-and-cost/">
+            <img src="./assets/frieren/frieren-03.jpg" alt="缓存命中率不是相似度：提示缓存的账，和四种把它打掉的写法" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI原理">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/speculative-decoding-bandwidth-bound-limits/">猜 token 却不改分布：推测解码的收益从哪来，又在哪里归零</a>
+            <p class="journal-excerpt">推测解码（speculative decoding）不改输出分布，它只是把&quot;每步搬一遍权重&quot;换成&quot;每步算 γ+1 个位置&quot;。收益上限由显存带宽决定，不由算法决定。所以大批量场景下装了它基本没有变化，这不是配置错了。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI原理</span>
+                <span>·</span>
+                <span>7 min read</span>
+                <span>·</span>
+                <span>2026-11-05</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/speculative-decoding-bandwidth-bound-limits/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/speculative-decoding-bandwidth-bound-limits/">
+            <img src="./assets/frieren/frieren-04.jpg" alt="猜 token 却不改分布：推测解码的收益从哪来，又在哪里归零" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI安全">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/indirect-prompt-injection-why-filters-fail/">一封没人点开的邮件就够了：间接提示注入为什么过滤不掉</a>
+            <p class="journal-excerpt">提示注入不是&quot;还没修好的 bug&quot;，而是指令和外部数据共用同一个 token 流必然长出来的权限问题。2025 年 10 月 OpenAI、Anthropic、DeepMind 十四位作者合写的一篇论文，把 12 个已发表防御全部打穿，多数破防率超过 90%——而这些防御原本自报的成功率接近 0。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI安全</span>
+                <span>·</span>
+                <span>6 min read</span>
+                <span>·</span>
+                <span>2026-11-05</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/indirect-prompt-injection-why-filters-fail/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/indirect-prompt-injection-why-filters-fail/">
+            <img src="./assets/frieren/frieren-05.jpg" alt="一封没人点开的邮件就够了：间接提示注入为什么过滤不掉" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI应用">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/constrained-decoding-json-mode-tradeoffs/">让模型只输出合法 JSON：约束解码做了什么，代价是什么</a>
+            <p class="journal-excerpt">JSON mode 不是提示词写得好，而是每一步采样之前把非法 token 的概率直接改成 0。它能保证语法合法，但也会改变生成路径——最坏的情况是把链式推理一起切掉。 提示词为什么管不住 JSON 模型每一步只做一件事：从当前分布里采一个 token。提示词只是让合规 token 的概率变高，没有把违规 token 的概率变成 0。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI应用</span>
+                <span>·</span>
+                <span>7 min read</span>
+                <span>·</span>
+                <span>2026-11-04</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/constrained-decoding-json-mode-tradeoffs/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/constrained-decoding-json-mode-tradeoffs/">
+            <img src="./assets/frieren/frieren-06.jpg" alt="让模型只输出合法 JSON：约束解码做了什么，代价是什么" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI原理">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/kv-cache-paged-attention-memory-math/">KV cache 才是显存黑洞：PagedAttention 到底解决了什么</a>
+            <p class="journal-excerpt">8B 模型用 fp16 存权重只有 16 GB，一张 80 GB 的卡却经常只能维持个位数并发。缺口不在权重，在 KV cache，以及推理框架为它预留、却永远用不上的那部分空间。PagedAttention 解决的不是「算得快」，而是让这块缓存不再有虚耗的零头。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI原理</span>
+                <span>·</span>
+                <span>6 min read</span>
+                <span>·</span>
+                <span>2026-11-04</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/kv-cache-paged-attention-memory-math/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/kv-cache-paged-attention-memory-math/">
+            <img src="./assets/frieren/frieren-07.jpg" alt="KV cache 才是显存黑洞：PagedAttention 到底解决了什么" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI安全">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/model-weights-are-code-pickle-safetensors/">加载模型就是执行代码：pickle、safetensors 与扫描器的信任边界</a>
+            <p class="journal-excerpt">torch.load(&quot;model.bin&quot;) 这一行执行的不只是&quot;读文件&quot;。字节被交给 unpickler，而 unpickler 会按文件内容去调用任意函数。真正要防的不是&quot;权重里藏了后门&quot;，而是&quot;这个权重文件已经在你的机器上跑过东西&quot;。safetensors 被推成默认格式，不是因为它校验更严，而是因为它没有反序列化钩子这一层。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI安全</span>
+                <span>·</span>
+                <span>8 min read</span>
+                <span>·</span>
+                <span>2026-11-04</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/model-weights-are-code-pickle-safetensors/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/model-weights-are-code-pickle-safetensors/">
+            <img src="./assets/frieren/frieren-08.jpg" alt="加载模型就是执行代码：pickle、safetensors 与扫描器的信任边界" loading="lazy" />
+          </a>
+        </article>
+        
+
+        <article class="journal-row" data-cat="AI项目">
+          <div class="journal-left">
+            <a class="journal-title" href="./archives/lightpanda-zig-headless-browser-for-ai-agents/">Lightpanda：用 Zig 从零写的无头浏览器，为什么它比 Chrome 更适合 AI Agent</a>
+            <p class="journal-excerpt">Chrome 给 Agent 的是一整台浏览器，而 Agent 通常只需要 DOM 和 JS 执行结果。Lightpanda 用 Zig 重写了一个浏览器，砍掉渲染和多媒体，只留解析与执行。官方基准里抓 933 个页面，它的峰值内存是 123MB，Chrome 是 2GB。</p>
+            <div class="journal-foot">
+              <div class="journal-meta-group">
+                <span>AI项目</span>
+                <span>·</span>
+                <span>3 min read</span>
+                <span>·</span>
+                <span>2026-11-03</span>
+              </div>
+              <a class="cta-pill outline-brown" href="./archives/lightpanda-zig-headless-browser-for-ai-agents/">
+                <span>阅读全文</span>
+                <span class="cta-circle" aria-hidden="true">
+                  <span class="cta-arrow first">↗</span>
+                  <span class="cta-arrow second">↗</span>
+                </span>
+              </a>
+            </div>
+          </div>
+          <a class="journal-thumb" href="./archives/lightpanda-zig-headless-browser-for-ai-agents/">
+            <img src="./assets/frieren/frieren-09.jpg" alt="Lightpanda：用 Zig 从零写的无头浏览器，为什么它比 Chrome 更适合 AI Agent" loading="lazy" />
+          </a>
+        </article>
+</div>
+      </div>
+    </section>
+
+    <!-- 过渡动画 4：文章归档 -> 黄昏页脚 (反向缓移双瓣扇贝柔雾飘带) -->
+    <div class="sec-trans" aria-hidden="true">
+      <div class="flow-track scallop-drift">
+        <svg viewBox="0 0 2880 76" preserveAspectRatio="none">
+          <path d="M0,34 Q360,64 720,34 T1440,34 T2160,34 T2880,34 L2880,0 L0,0 Z" fill="rgba(236, 231, 227, 0.82)" />
+          <path d="M0,34 Q360,64 720,34 T1440,34 T2160,34 T2880,34 L2880,76 L0,76 Z" fill="rgba(26, 21, 16, 0.68)" />
+          <path d="M0,34 Q360,64 720,34 T1440,34 T2160,34 T2880,34" fill="none" stroke="rgba(198, 164, 109, 0.56)" stroke-width="1.5" />
+        </svg>
+      </div>
+    </div>
+
+    
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于人工智能底层原理、推理系统与开源项目解析。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="#topics">专题分类</a>
+              <a href="#insights">近期精选</a>
+              <a href="#journal">全部文章 (39)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="./rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+    
+  </div>
+
+  <script src="./assets/posts.js?v=20261231g"></script>
+<script src="./assets/app.js?v=20261231d"></script>
+</body>
+</html>

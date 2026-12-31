@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>开源趋势雷达 · Aureole Radar</title>
+    <link>https://860608.xyz/860608-radar/</link>
+    <atom:link href="https://860608.xyz/860608-radar/rss.xml" rel="self" type="application/rss+xml" />
+    <description>每日自动同步 GitHub Trending 日榜、周榜、月榜与多维度趋势分析。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Thu, 31 Dec 2026 10:15:22 +0800</lastBuildDate>
+    <item>
+      <title>#01 cursor/plugins (+2,574 ★)</title>
+      <link>https://github.com/cursor/plugins</link>
+      <guid isPermaLink="false">radar-2026-12-31-cursor/plugins</guid>
+      <pubDate>Thu, 31 Dec 2026 10:15:22 +0800</pubDate>
+      <description>[TypeScript] ★ 32,811 (+2,574 today) — Cursor plugin specification and official plugins</description>
+    </item>
+    <item>
+      <title>#02 0x0funky/agent-sprite-forge (+2,326 ★)</title>
+      <link>https://github.com/0x0funky/agent-sprite-forge</link>
+      <guid isPermaLink="false">radar-2026-12-31-0x0funky/agent-sprite-forge</guid>
+      <pubDate>Thu, 31 Dec 2026 10:15:22 +0800</pubDate>
+      <description>[Python] ★ 14,864 (+2,326 today) — Agent skills that turn a request into 2D game art: characters, moves, maps, and now whole games you can play in the browser.</description>
+    </item>
+    <item>
+      <title>#03 mattpocock/skills (+1,689 ★)</title>
+      <link>https://github.com/mattpocock/skills</link>
+      <guid isPermaLink="false">radar-2026-12-31-mattpocock/skills</guid>
+      <pubDate>Thu, 31 Dec 2026 10:15:22 +0800</pubDate>
+      <description>[Shell] ★ 362,489 (+1,689 today) — Skills for Real Engineers. Straight from my .agents directory.</description>
+    </item>
+    <item>
+      <title>#04 OpenBMB/VoxCPM (+495 ★)</title>
+      <link>https://github.com/OpenBMB/VoxCPM</link>
+      <guid isPermaLink="false">radar-2026-12-31-OpenBMB/VoxCPM</guid>
+      <pubDate>Thu, 31 Dec 2026 10:15:22 +0800</pubDate>
+      <description>[Python] ★ 46,769 (+495 today) — VoxCPM2: Tokenizer-Free TTS for Multilingual Speech Generation, Creative Voice Design, and True-to-Life Cloning</description>
+    </item>
+    <item>
+      <title>#05 pbakaus/impeccable (+1,065 ★)</title>
+      <link>https://github.com/pbakaus/impeccable</link>
+      <guid isPermaLink="false">radar-2026-12-31-pbakaus/impeccable</guid>
+      <pubDate>Thu, 31 Dec 2026 10:15:22 +0800</pubDate>
+      <description>[Rust] ★ 134,072 (+1,065 today) — The design vocabulary for your coding agent. Steer with polish and bolder, review with critique and audit, catch AI slop before it ships.</description>
+    </item>
+    <item>
+      <title>#06 BitterSecurity/Decepticon (+2,052 ★)</title>
+      <link>https://github.com/BitterSecurity/Decepticon</link>
+      <guid isPermaLink="false">radar-2026-12-31-BitterSecurity/Decepticon</guid>
+      <pubDate>Thu, 31 Dec 2026 10:15:22 +0800</pubDate>
+      <description>[Python] ★ 32,191 (+2,052 today) — Autonomous Hacking Agent for Red Team</description>
+    </item>
+    <item>
+      <title>#07 infiniflow/ragflow (+635 ★)</title>
+      <link>https://github.com/infiniflow/ragflow</link>
+      <guid isPermaLink="false">radar-2026-12-31-infiniflow/ragflow</guid>
+      <pubDate>Thu, 31 Dec 2026 10:15:22 +0800</pubDate>
+      <description>[Go] ★ 97,245 (+635 today) — RAGFlow is an agent-native database: a Retrieval-Augmented Generation (RAG) engine that grew into context infrastructure.</description>
+    </item>
+    <item>
+      <title>#08 thisnick/agent-wechat (+1,024 ★)</title>
+      <link>https://github.com/thisnick/agent-wechat</link>
+      <guid isPermaLink="false">radar-2026-12-31-thisnick/agent-wechat</guid>
+      <pubDate>Thu, 31 Dec 2026 10:15:22 +0800</pubDate>
+      <description>[HTML] ★ 5,781 (+1,024 today) — Paused. Updates: thisnick.me/updates</description>
+    </item>
+    <item>
+      <title>#09 coreyhaines31/marketingskills (+313 ★)</title>
+      <link>https://github.com/coreyhaines31/marketingskills</link>
+      <guid isPermaLink="false">radar-2026-12-31-coreyhaines31/marketingskills</guid>
+      <pubDate>Thu, 31 Dec 2026 10:15:22 +0800</pubDate>
+      <description>[JavaScript] ★ 69,983 (+313 today) — Marketing skills for Claude Code and AI agents. CRO, copywriting, SEO, analytics, and growth engineering.</description>
+    </item>
+    <item>
+      <title>#10 opendatalab/MinerU (+403 ★)</title>
+      <link>https://github.com/opendatalab/MinerU</link>
+      <guid isPermaLink="false">radar-2026-12-31-opendatalab/MinerU</guid>
+      <pubDate>Thu, 31 Dec 2026 10:15:22 +0800</pubDate>
+      <description>[Python] ★ 89,803 (+403 today) — Transforms complex documents like PDFs and Office docs into LLM-ready markdown/JSON for your Agentic workflows.</description>
+    </item>
+    <item>
+      <title>#11 firecrawl/firecrawl (+515 ★)</title>
+      <link>https://github.com/firecrawl/firecrawl</link>
+      <guid isPermaLink="false">radar-2026-12-31-firecrawl/firecrawl</guid>
+      <pubDate>Thu, 31 Dec 2026 10:15:22 +0800</pubDate>
+      <description>[TypeScript] ★ 226,467 (+515 today) — Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else.</description>
+    </item>
+    <item>
+      <title>#12 obra/superpowers (+541 ★)</title>
+      <link>https://github.com/obra/superpowers</link>
+      <guid isPermaLink="false">radar-2026-12-31-obra/superpowers</guid>
+      <pubDate>Thu, 31 Dec 2026 10:15:22 +0800</pubDate>
+      <description>[Shell] ★ 346,175 (+541 today) — An agentic skills framework &amp;amp; software development methodology that works.</description>
+    </item>
+    <item>
+      <title>#13 physicsdolphin/nv-uefi-unlocker (+1,170 ★)</title>
+      <link>https://github.com/physicsdolphin/nv-uefi-unlocker</link>
+      <guid isPermaLink="false">radar-2026-12-31-physicsdolphin/nv-uefi-unlocker</guid>
+      <pubDate>Thu, 31 Dec 2026 10:15:22 +0800</pubDate>
+      <description>[Rust] ★ 6,011 (+1,170 today) — UEFI pre-driver NVIDIA GPU unlocker ( SS+rebar+GPC/TPC etc.) for Windows Linux Hackintosh and all EFI-bootable system (Rust): SEC2 scrubber -&amp;gt; FWSEC/WPR2 -&amp;gt; signed Booter -&amp;gt; general-purpose arbitrary-PLM-attack falcgen-payload. Verified on most RTX 20 30 40 &amp;</description>
+    </item>
+    <item>
+      <title>#14 yushui2022/Moltskin-Browser (+520 ★)</title>
+      <link>https://github.com/yushui2022/Moltskin-Browser</link>
+      <guid isPermaLink="false">radar-2026-12-31-yushui2022/Moltskin-Browser</guid>
+      <pubDate>Thu, 31 Dec 2026 10:15:22 +0800</pubDate>
+      <description>[Python] ★ 2,840 (+520 today) — Open-source anti-detect fingerprint browser built on patched Chromium — isolated profiles, proxies &amp;amp; local runtime for AI agents (Claude, GPT/Codex, Antigravity &amp;amp; MCP).</description>
+    </item>
+    <item>
+      <title>#15 NousResearch/hermes-agent (+776 ★)</title>
+      <link>https://github.com/NousResearch/hermes-agent</link>
+      <guid isPermaLink="false">radar-2026-12-31-NousResearch/hermes-agent</guid>
+      <pubDate>Thu, 31 Dec 2026 10:15:22 +0800</pubDate>
+      <description>[Python] ★ 278,263 (+776 today) — The agent that grows with you</description>
+    </item>
+    <item>
+      <title>#16 togg53192-cmd/jailbreaks (+1,164 ★)</title>
+      <link>https://github.com/togg53192-cmd/jailbreaks</link>
+      <guid isPermaLink="false">radar-2026-12-31-togg53192-cmd/jailbreaks</guid>
+      <pubDate>Thu, 31 Dec 2026 10:15:22 +0800</pubDate>
+      <description>[] ★ 33,045 (+1,164 today) — LIST OF ALL MY JAILBREAKS</description>
+    </item>
+  </channel>
+</rss>

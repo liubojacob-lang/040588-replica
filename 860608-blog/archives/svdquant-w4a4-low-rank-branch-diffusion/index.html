@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>W4A16 对扩散模型无效：SVDQuant 用 16 位低秩分支吸收离群值 · Aureole Journal</title>
+  <meta name="description" content="SVDQuant 的出发点是一条否定结论：对扩散模型做权重 4-bit、激活 16-bit 的量化，加速为零。12B 的 FLUX.1 上，它把权重与激活同时压到 4 bit（W4A4），显存降到 BF16 版本的 1/3.5，在 16 GB 笔记本 4090 上比 NF4 的 W4A16 基线快 3.0 倍。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/svdquant-w4a4-low-rank-branch-diffusion/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="W4A16 对扩散模型无效：SVDQuant 用 16 位低秩分支吸收离群值" />
+  <meta property="og:description" content="SVDQuant 的出发点是一条否定结论：对扩散模型做权重 4-bit、激活 16-bit 的量化，加速为零。12B 的 FLUX.1 上，它把权重与激活同时压到 4 bit（W4A4），显存降到 BF16 版本的 1/3.5，在 16 GB 笔记本 4090 上比 NF4 的 W4A16 基线快 3.0 倍。" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/svdquant-w4a4-low-rank-branch-diffusion/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-26.jpg" />
+  <meta property="article:published_time" content="2026-11-10" />
+  <meta property="article:section" content="AI项目" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="W4A16 对扩散模型无效：SVDQuant 用 16 位低秩分支吸收离群值" />
+  <meta name="twitter:description" content="SVDQuant 的出发点是一条否定结论：对扩散模型做权重 4-bit、激活 16-bit 的量化，加速为零。12B 的 FLUX.1 上，它把权重与激活同时压到 4 bit（W4A4），显存降到 BF16 版本的 1/3.5，在 16 GB 笔记本 4090 上比 NF4 的 W4A16 基线快 3.0 倍。" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-26.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../svdquant-w4a4-low-rank-branch-diffusion/"},"headline":"W4A16 对扩散模型无效：SVDQuant 用 16 位低秩分支吸收离群值","description":"SVDQuant 的出发点是一条否定结论：对扩散模型做权重 4-bit、激活 16-bit 的量化，加速为零。12B 的 FLUX.1 上，它把权重与激活同时压到 4 bit（W4A4），显存降到 BF16 版本的 1/3.5，在 16 GB 笔记本 4090 上比 NF4 的 W4A16 基线快 3.0 倍。","image":"../../assets/frieren/frieren-26.jpg","datePublished":"2026-11-10","dateModified":"2026-11-10","inLanguage":"zh-CN","articleSection":"AI项目","keywords":"AI, 大模型, 开源项目","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI项目","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"W4A16 对扩散模型无效：SVDQuant 用 16 位低秩分支吸收离群值","item":"../svdquant-w4a4-low-rank-branch-diffusion/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231a" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+    
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
+          <path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="20" cy="20" r="2.2" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+    
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI项目</a>
+          <span>/</span>
+          <span>W4A16 对扩散模型无效：SVDQuant 用 16 位低秩分支吸收离群值</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">W4A16 对扩散模型无效：SVDQuant 用 16 位低秩分支吸收离群值</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI项目</span>
+            <span>Published 2026-11-10</span>
+            <span>·</span>
+            <span>约 3072 字</span>
+            <span>·</span>
+            <span>7 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-26.jpg" alt="W4A16 对扩散模型无效：SVDQuant 用 16 位低秩分支吸收离群值" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+              <a class="toc-link " href="#w4a16">W4A16 在扩散模型上没有收益</a>
+<a class="toc-link " href="#_1">第一步：把离群值从激活搬到权重</a>
+<a class="toc-link " href="#16">第二步：用 16 位低秩分支吸收难量化的部分</a>
+<a class="toc-link " href="#57">57% 的延迟来自访存</a>
+<a class="toc-link " href="#16_1">参数：组大小、秩、保留 16 位的层</a>
+<a class="toc-link " href="#_2">边界与代价</a>
+<a class="toc-link " href="#_3">相关链接</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+                <p>SVDQuant 的出发点是一条否定结论：对扩散模型做权重 4-bit、激活 16-bit 的量化，加速为零。12B 的 FLUX.1 上，它把权重与激活同时压到 4 bit（W4A4），显存降到 BF16 版本的 1/3.5，在 16 GB 笔记本 4090 上比 NF4 的 W4A16 基线快 3.0 倍。手段分两步：先用平滑把激活的离群值搬到权重，再用 SVD 把权重里最难量化的部分拆到一个 rank 32 的 16 位分支上，残差留给 4 bit。代价是朴素实现的 57% 额外延迟，这部分靠 kernel 融合压回去。</p>
+<h2 id="w4a16">W4A16 在扩散模型上没有收益</h2>
+<p>同样是 4-bit 权重，LLM 与扩散模型的瓶颈不同。LLM 解码在小 batch 下是权重加载受限，把权重压到 4 bit 直接减少显存流量，速度随之上升，激活保持 16 bit 无所谓。扩散模型的单次推理是计算受限：即使 batch 为 1，算力也是瓶颈，参数从 SD 1.4 的 8 亿涨到 FLUX.1 的 120 亿，计算量的增长快于参数量的增长。</p>
+<p>计算受限时，只要一侧仍是 16 bit，硬件就会把低精度一侧上采样到 16 bit 再算，4-bit 权重只省显存、不省时间。因此权重与激活必须同精度，W4A4 是这个方向的唯一选择；而在 4 bit 下，两侧都对离群值极其敏感。</p>
+<h2 id="_1">第一步：把离群值从激活搬到权重</h2>
+<p>标准的平滑变换是给激活乘一个对角缩放、给权重乘其逆：</p>
+<p>X W = (X · diag(s)⁻¹)(diag(s) · W) = X̂ Ŵ</p>
+<p>选 s 时让激活侧的通道最大值被压平，代价是把同样的幅度放大转移到权重对应的输入通道上。迁移之后 X̂ 容易量化，Ŵ 变得难量化。在 8 bit 下这一步通常够用，因为权重还能容纳放大后的动态范围；在 4 bit 下它只是把难题换了个位置——两侧都脆弱，搬来搬去没有出路。</p>
+<p>SVDQuant 的关键动作是承认这一点，然后给权重加一条出口。</p>
+<h2 id="16">第二步：用 16 位低秩分支吸收难量化的部分</h2>
+<p>对迁移后的权重做奇异值分解，取前 r 个奇异值构造低秩分支：</p>
+<p>Ŵ = L₁L₂ + R，其中 L₁ ∈ ℝ^{m×r}，L₂ ∈ ℝ^{r×n}，R 为残差</p>
+<p>L₁L₂ 以 16 bit 运行，承担离群值与大尺度成分；R 经此剥离后幅度与动态范围都显著收缩，可以安全地量化到 4 bit。整体计算变成：</p>
+<p>X̂Ŵ ≈ X̂L₁L₂（16 bit 分支） + Q(X̂)Q(R)（4 bit 残差）</p>
+<p>残差的量化还可以迭代改进：先量化得到 Q(R)，再对 Ŵ − Q(R) 重新做 SVD，更新 R，重复若干轮后取误差最小的一组。这一步把"分解一次"变成"分解与量化交替"，代价是离线量化时间，推理期没有额外开销。</p>
+<pre><code class="language-python">import torch
+
+def svd_split(W, rank):
+    U, S, Vh = torch.linalg.svd(W.float(), full_matrices=False)
+    root = S[:rank].sqrt()
+    return (U[:, :rank] * root), (root.unsqueeze(1) * Vh[:rank, :])
+
+def quant_group_sym(W, group=64):
+    &quot;&quot;&quot;per-group 对称 INT4：group 64，16 bit scale&quot;&quot;&quot;
+    rows, cols = W.shape
+    Wg = W.reshape(rows, cols // group, group)
+    s = Wg.abs().amax(-1, keepdim=True).clamp_min(1e-8) / 7.0
+    return ((Wg / s).round().clamp(-7, 7) * s).reshape(rows, cols)
+
+def svdquant(W, rank=32, iters=3):
+    L1, L2 = svd_split(W, rank)
+    for _ in range(iters):
+        R = W - L1 @ L2
+        L1, L2 = svd_split(W - quant_group_sym(R), rank)
+    return L1, L2, quant_group_sym(W - L1 @ L2)
+</code></pre>
+<h2 id="57">57% 的延迟来自访存</h2>
+<p>低秩分支的算力可以忽略：r 为 32 时，两个小矩阵乘加起来远小于主矩阵乘。但朴素地把它当独立分支跑，会带来约 57% 的延迟（README 图 6a）。原因在数据量：下投影要读 16 bit 的输入激活，上投影要写 16 bit 的输出激活，而激活的尺寸与主分支完全相同，瓶颈从计算转到访存；当激活放不进 L2 时，情况进一步恶化。</p>
+<p>Nunchaku 引擎的处理是把两对 kernel 各自融合：下投影与量化共用同一份输入，融合成一个 kernel；上投影与 4-bit 计算共用同一份输出，融合成另一个。省掉的是中间结果的往返搬运，低秩分支的计算本身没有减少。</p>
+<h2 id="16_1">参数：组大小、秩、保留 16 位的层</h2>
+<p>4-bit 配置为两侧 per-group 对称量化，低秩分支 rank 32。INT4 用 group 64 配 16 bit scale；FP4 用 group 32 配 FP8 scale。8-bit 配置则是激活 per-token 动态量化、权重 per-channel，低秩分支降到 rank 16。</p>
+<p>并非所有层都量化。FLUX.1 的 adaptive normalization 中线性层输入保持 16 bit（W4A16）；其他模型的 cross-attention 里 K、V 投影保持 16 bit，理由是这两处的延迟占比不足总运行时间的 5%，量化收益抵不上精度风险。</p>
+<pre><code class="language-python"># INT4 路径（20 系及以上）：group 64 + 16 bit scale，rank 32
+# FP4 路径（Blackwell / RTX 5090）：group 32 + FP8 scale，rank 32
+# 8 bit 路径：per-token 激活 + per-channel 权重，rank 16
+</code></pre>
+<h2 id="_2">边界与代价</h2>
+<p>3.5 倍显存与 3.0 倍加速的对照基线是 NF4 W4A16，测量环境是 16 GB 笔记本 4090。README 中另一个更大的数字——相对 16 bit 模型 10.1 倍——来自消除 CPU offload，属于显存不足场景的连带收益，不能当作量化的加速比。</p>
+<p>验证范围是 SDXL、PixArt-Σ、FLUX.1 三个扩散模型，覆盖 UNet 与 DiT 两种骨干；换成视频 DiT 或非扩散架构时，rank 与"哪些层保留 16 bit"需要重新搜索，论文没有给出迁移规则（待验证）。</p>
+<p>显存下限还有另一条路径：仓库在 v1.0.0 起为部分模型提供异步 offload，把 Qwen-Image 的显存占用压到 3 GiB 且不损失速度，这条路径与量化叠加，与"权重更小所以更快"是两回事。</p>
+<p>rank 是双刃的：太小则残差里仍留着离群值，4 bit 装不下；太大则 16 位分支的访存开销压不住 4 bit 省下的带宽，融合后的净收益下降。FP4 路径依赖 Blackwell 一代的 NVFP4 支持，INT4 路径覆盖 20 系及以上的显卡，两条路径的组大小与 scale 精度都不同。</p>
+<p>最后是集成成本。4-bit 计算依赖随仓库发布的定制 kernel，不是把 PyTorch 的 <code>Linear</code> 换掉就能跑；已有的 LoRA 可以直接挂载，不需要重新量化，这一点降低了微调工作流的迁移成本。</p>
+<h2 id="_3">相关链接</h2>
+<ul>
+<li>Nunchaku 推理引擎：<a href="https://github.com/nunchux-ai/nunchaku">https://github.com/nunchux-ai/nunchaku</a></li>
+<li>SVDQuant 论文（ICLR 2025 Spotlight）：<a href="https://arxiv.org/abs/2411.05007">https://arxiv.org/abs/2411.05007</a></li>
+<li>量化库 DeepCompressor：<a href="https://github.com/nunchux-ai/deepcompressor">https://github.com/nunchux-ai/deepcompressor</a></li>
+</ul>
+<p>SVDQuant 的取舍可以概括成一句话：4 bit 装不下的东西，交给一条 rank 32 的 16 位通路；这条通路的算力成本可以忽略，真正的成本在访存，必须靠融合消掉，否则 57% 的延迟会把 4 bit 省下的时间全部吃回去。</p>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>SVDQuant 的出发点是一条否定结论：对扩散模型做权重 4-bit、激活 16-bit 的量化，加速为零。12B 的 FLUX.1 上，它把权重与激活同时压到 4 bit（W4A4），显存降到 BF16 版本的 1/3.5，在 16 GB 笔记本 4090 上比 NF4 的 W4A16 基线快 3.0 倍。</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+                
+            <a class="continue-card" href="../../archives/t3code-coding-agent-control-plane/">
+              <img src="../../assets/frieren/frieren-01.jpg" alt="T3 Code：把 Claude Code、Codex 与本地编码 Agent 装进跨端统一控制面" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-12-02</div>
+                <div class="continue-card-title">T3 Code：把 Claude Code、Codex 与本地编码 Agent 装进跨端统一控制面</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/openmausbot-local-first-agent-roster-vm/">
+              <img src="../../assets/frieren/frieren-05.jpg" alt="OpenMausBot：给每个 AI 机器人配一台独立虚拟机的本地多智能体桌面" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-11-28</div>
+                <div class="continue-card-title">OpenMausBot：给每个 AI 机器人配一台独立虚拟机的本地多智能体桌面</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/hyperframes-html-to-mp4-video-engine/">
+              <img src="../../assets/frieren/frieren-06.jpg" alt="HyperFrames：HeyGen 开源的 HTML 编程式 AI 视频剪辑与渲染引擎" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-11-27</div>
+                <div class="continue-card-title">HyperFrames：HeyGen 开源的 HTML 编程式 AI 视频剪辑与渲染引擎</div>
+              </div>
+            </a>
+            
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于人工智能底层原理、推理系统与开源项目解析。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (39)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+    
+  </div>
+
+  <script src="../../assets/article.js?v=20261231d"></script>
+</body>
+</html>

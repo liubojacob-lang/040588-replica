@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YaRN 外推的三处参数边界：旋转次数阈值、attention scaling 平方项与 factor 退化 · Aureole Journal</title>
+  <meta name="description" content="YaRN 在 transformers 5.22.2 中只做两件事：按原始上下文内完成的旋转次数把逆频率轴切成三段，再给 cos/sin 乘一个标量。三段的边界由 rope_theta 与原始训练长度决定， factor 只改变被插值段的压缩比。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/yarn-rope-correction-range-and-attention-scaling/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="YaRN 外推的三处参数边界：旋转次数阈值、attention scaling 平方项与 factor 退化" />
+  <meta property="og:description" content="YaRN 在 transformers 5.22.2 中只做两件事：按原始上下文内完成的旋转次数把逆频率轴切成三段，再给 cos/sin 乘一个标量。三段的边界由 rope_theta 与原始训练长度决定， factor 只改变被插值段的压缩比。" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/yarn-rope-correction-range-and-attention-scaling/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-16.jpg" />
+  <meta property="article:published_time" content="2026-11-13" />
+  <meta property="article:section" content="AI原理" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="YaRN 外推的三处参数边界：旋转次数阈值、attention scaling 平方项与 factor 退化" />
+  <meta name="twitter:description" content="YaRN 在 transformers 5.22.2 中只做两件事：按原始上下文内完成的旋转次数把逆频率轴切成三段，再给 cos/sin 乘一个标量。三段的边界由 rope_theta 与原始训练长度决定， factor 只改变被插值段的压缩比。" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-16.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../yarn-rope-correction-range-and-attention-scaling/"},"headline":"YaRN 外推的三处参数边界：旋转次数阈值、attention scaling 平方项与 factor 退化","description":"YaRN 在 transformers 5.22.2 中只做两件事：按原始上下文内完成的旋转次数把逆频率轴切成三段，再给 cos/sin 乘一个标量。三段的边界由 rope_theta 与原始训练长度决定， factor 只改变被插值段的压缩比。","image":"../../assets/frieren/frieren-16.jpg","datePublished":"2026-11-13","dateModified":"2026-11-13","inLanguage":"zh-CN","articleSection":"AI原理","keywords":"AI, 大模型, 开源项目","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI原理","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"YaRN 外推的三处参数边界：旋转次数阈值、attention scaling 平方项与 factor 退化","item":"../yarn-rope-correction-range-and-attention-scaling/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231a" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+    
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
+          <path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="20" cy="20" r="2.2" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+    
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI原理</a>
+          <span>/</span>
+          <span>YaRN 外推的三处参数边界：旋转次数阈值、attention scaling 平方项与 factor 退化</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">YaRN 外推的三处参数边界：旋转次数阈值、attention scaling 平方项与 factor 退化</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI原理</span>
+            <span>Published 2026-11-13</span>
+            <span>·</span>
+            <span>约 6657 字</span>
+            <span>·</span>
+            <span>16 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-16.jpg" alt="YaRN 外推的三处参数边界：旋转次数阈值、attention scaling 平方项与 factor 退化" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+              <a class="toc-link " href="#_1">频率轴按旋转次数切三段</a>
+<a class="toc-link " href="#base-factor">边界由 base 与原始长度决定，与 factor 无关</a>
+<a class="toc-link " href="#attention-scaling">attention scaling 是平方项</a>
+<a class="toc-link " href="#_2">三种错配都不阻断加载</a>
+<a class="toc-link " href="#rope_scaling-rope_parameters">版本变更：rope_scaling 并入 rope_parameters</a>
+<a class="toc-link " href="#_3">边界与代价</a>
+<a class="toc-link " href="#_4">相关链接</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+                <p>YaRN 在 transformers 5.22.2 中只做两件事：按原始上下文内完成的旋转次数把逆频率轴切成三段，再给 cos/sin 乘一个标量。三段的边界由 <code>rope_theta</code> 与原始训练长度决定，<code>factor</code> 只改变被插值段的压缩比。三类参数错配——<code>original_max_position_embeddings</code> 缺省、<code>factor</code> 缺省、β/α 互换——都不抛异常，前两者把缩放静默降级为恒等或半程，第三者把策略整体倒置。</p>
+<h2 id="_1">频率轴按旋转次数切三段</h2>
+<p>RoPE 第 d 维的波长为 λ_d = 2π·b^(2d/|D|)（<a href="https://arxiv.org/abs/2309.00071">arXiv:2309.00071</a> Eq.8），在原始长度 L 内完成的旋转次数 r(d) = L/λ_d（Eq.10）。YaRN 的分段判据落在 r(d) 上，维度索引只是它的因变量：</p>
+<ul>
+<li>r(d) &gt; β：不插值，保留原频率</li>
+<li>r(d) &lt; α：除以 s，完全插值</li>
+<li>区间内：按 γ(r) 做线性斜坡</li>
+</ul>
+<p>论文对 Llama 系给出的取值为 α=1、β=32（§3.2）。把 r(d)=n 反解为维度索引，得到闭式 d = |D|·ln(L/(2πn)) / (2·ln b)，transformers 的 <code>find_correction_dim</code> 即此式，<code>find_correction_range</code> 再做 floor/ceil 截断（<code>modeling_rope_utils.py</code> L447–458）。</p>
+<p>代入 Llama-3-8B 的参数（|D|=128、b=500000、L=8192、s=4）：r(0)=1300、r(18)=32.5、r(35)=1.00、r(63)=0.0032，解得 low=18.08、high=34.98，截断后区间为 [18, 35]。索引 0–17 保持原频率（18 维），18–35 线性混合（18 维），36–63 全部除以 4（28 维）。64 个逆频率对里只有 28 对获得完整的 4 倍拉伸。</p>
+<p>波段 [18, 35] 对应的波长约为 250 至 8200 token，即「在原始长度内转 1 到 32 圈」的那批维度。4 倍外推后它们的转速变为 4 至 128 圈，是相位失配的主体。索引 0 的波长 6.3 token，在 32768 长度下转 5215 圈，属于纯外推段。</p>
+<p>PI（<code>rope_type: linear</code>）省略这套分段：全部维度除以 s，<code>attention_factor</code> 固定为 1.0（L181、L189–190）。同一基座下最高频维的波长由 6.3 token 变为 25.1 token，相邻 token 在该维上的相位差缩到四分之一，局部位置分辨率按 s 倍损失。YaRN 保留前 18 个维度，代价换取的正是这部分分辨率。</p>
+<h2 id="base-factor">边界由 base 与原始长度决定，与 factor 无关</h2>
+<p>固定 factor=4，换基座与原始长度，三段的维数分布随之改变：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>基座</th>
+<th>b</th>
+<th>L</th>
+<th>|D|</th>
+<th>low</th>
+<th>high</th>
+<th>外推段</th>
+<th>斜坡段</th>
+<th>插值段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LLaMA-2 7B</td>
+<td>10000</td>
+<td>4096</td>
+<td>128</td>
+<td>20</td>
+<td>46</td>
+<td>20</td>
+<td>27</td>
+<td>17</td>
+</tr>
+<tr>
+<td>Llama-3-8B</td>
+<td>500000</td>
+<td>8192</td>
+<td>128</td>
+<td>18</td>
+<td>35</td>
+<td>18</td>
+<td>18</td>
+<td>28</td>
+</tr>
+<tr>
+<td>Qwen2.5-7B-Instruct</td>
+<td>1000000</td>
+<td>32768</td>
+<td>128</td>
+<td>23</td>
+<td>40</td>
+<td>23</td>
+<td>18</td>
+<td>23</td>
+</tr>
+</tbody>
+</table></div>
+<p>三行取自三个基座的实际配置，b 与 L 同时变化：b 抬高使波长变长、旋转次数下降，斜坡带左移，被完整插值的维数增加；L 增大则旋转次数上升，斜坡带右移，被插值的维数减少。表中第一行到第二行是前一种效应占优（17→28），第二行到第三行是后一种效应占优（28→23）。表中没有 factor 这一列，因为它只作用于插值段的乘数，不参与边界求解。调参时容易把方向弄反：加大 factor 不扩大覆盖范围，只加大低频段的压缩比。</p>
+<p>第三行的 L=32768 取自该 checkpoint 自身的 <code>max_position_embeddings</code>。同系列的 1M 变体换成另一条路线：<code>rope_theta</code>=10⁷、<code>max_position_embeddings</code>=1010000、config 中不含任何 <code>rope_scaling</code> 字段。θ 抬高后，同一维度在 8192 内完成的旋转次数改变，α/β 阈值对应的维度索引随之平移，YaRN 的分段表需要重算。长度由继续训练获得时，推理期公式不参与。</p>
+<p><code>partial_rotary_factor</code> 整体缩放这条轴。dim 取 head_dim 与该系数的乘积，边界索引随 dim 线性移动：head_dim=128、<code>partial_rotary_factor</code>=0.25 时 dim=32，同样的 b 与 L 下区间收缩到 [4, 9]，16 个频率对中 4 个保持原值、6 个进入斜坡、6 个全插值。部分旋转模型的分段表与全旋转模型不通用，从全旋转 checkpoint 抄来的 <code>beta_fast</code> / <code>beta_slow</code> 在新维度上对应另一批频率。</p>
+<p>factor 与边界无关这一点在公开配置里有直接证据：DeepSeek-V3 的 b=10⁴、L=4096、dim=128 与 LLaMA-2 7B 相同，前者 factor=40、后者 factor=4，两套配置的分段都是 20/27/17。倍数差十倍，被处理的维度集合一致，只是插值段被多压了十倍。</p>
+<h2 id="attention-scaling">attention scaling 是平方项</h2>
+<p>YaRN 在 softmax 之前对 logits 除以温度 t，等价于把 1/√t 同时乘到 q 与 k 上；论文 Eq.15 拟合出 1/√t = 0.1·ln s + 1。transformers 把这个系数命名为 <code>attention_scaling</code>，直接乘在 cos/sin 上（<code>modeling_llama.py</code> L113–114），q 与 k 各乘一次，q·k 因此被放大 s²：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>s</th>
+<th>attention_scaling</th>
+<th>q·k 倍数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>1.0693</td>
+<td>1.1434</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1.1386</td>
+<td>1.2965</td>
+</tr>
+<tr>
+<td>8</td>
+<td>1.2079</td>
+<td>1.4591</td>
+</tr>
+<tr>
+<td>16</td>
+<td>1.2773</td>
+<td>1.6314</td>
+</tr>
+<tr>
+<td>32</td>
+<td>1.3466</td>
+<td>1.8133</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code>s_attn  = 1 + 0.1 * math.log(factor)
+logit_x = s_attn ** 2      # factor=4 → 1.2965
+</code></pre>
+<p>该项补偿插值后相位跨度缩短造成的注意力分布变平。系数是全局标量，对所有频率、所有层、所有 head 取同一值，无法修复分段边界写错引起的局部相位失配：放大 logit 只让 softmax 更尖锐，被误插值的高频维不会回到原状。</p>
+<p>显式写入 <code>attention_factor</code> 时，<code>mscale</code> 与 <code>mscale_all_dim</code> 被忽略（L418–439），三者不参与连乘。校验要求 float 类型，写整数 1 会触发一条 warning（L985）。</p>
+<p>配置层面存在第二种写法：<code>mscale</code> 与 <code>mscale_all_dim</code> 同时给出时，<code>attention_factor</code> 取两者之比（L436–437）。DeepSeek-V3 的 config 将二者都设为 1.0，DeepSeek-V2-Lite 都设为 0.707，比值恒为 1.0，温度补偿由此关闭。按 Eq.15，s=40 时应为 1+0.1·ln40=1.3689，q·k 倍数 1.8739；实际配置取 1.0。同一份配置中 factor=40、original=4096、<code>max_position_embeddings</code>=163840，implicit factor 与显式值一致，几何关系自洽，偏差只落在温度这一项，且由两个相等参数显式抵消。</p>
+<h2 id="_2">三种错配都不阻断加载</h2>
+<p><strong>original 缺省导致 factor 退化为 1。</strong> <code>standardize_rope_params</code> 在配置未提供 <code>original_max_position_embeddings</code> 时，把它 setdefault 为 <code>max_position_embeddings</code>（L834–842）；<code>_compute_yarn_parameters</code> 在 <code>factor</code> 为 None 时用 <code>max_position_embeddings / original_max_position_embeddings</code> 反推 factor（L426–427）。两条路径相接后 factor=1，<code>inv_freq_interpolation</code> 与 <code>inv_freq_extrapolation</code> 逐元素相等，blend 结果与基线完全相同（按源码复算，allclose 为 True），<code>attention_factor</code> 回落到 <code>get_mscale(1)</code>=1.0。整条 YaRN 路径等价于空操作，日志无输出：L1005 的 implicit_factor 校验显式放过 implicit_factor==1 的情形。</p>
+<p><strong>original 写错但 factor 显式给出。</strong> 把 L 由 8192 写成 32768、factor 保持 4：区间右移到 [24, 42]，被处理维数 40，索引 35 的缩放比由 4.000 降为 1.846，索引 36 由 4.000 降为 2.000。低频谱只压缩一半，32768 长度下尾部维度仍处于训练分布之外。这一情形会触发 <code>warning_once</code>（L1005–1013），提示修正 original 字段。</p>
+<p><strong>β/α 互换。</strong> 取 <code>beta_fast</code>=1、<code>beta_slow</code>=32 时 low &gt; high，ramp 的分母为负，γ 反号：索引 0 的逆频率被除以 4（1.0 → 0.25），索引 63 保持原值。承担局部位置分辨率的高频段被整体压缩，低频段转为外推。校验只输出一行 <code>beta_fast must be greater than beta_slow</code>（L994–999），加载继续。</p>
+<p>三条路径的共同点在于几何关系没有被校验到能阻断加载的程度：默认值的方向与直觉相反（未提供即等于目标长度），显式写错只得到一次 warning_once，参数顺序写反只得到一行日志。排查长度外推效果不达预期时，先看这三处，再谈微调数据。</p>
+<h2 id="rope_scaling-rope_parameters">版本变更：rope_scaling 并入 rope_parameters</h2>
+<p>transformers 5.x 将 <code>rope_scaling</code> 更名为 <code>rope_parameters</code>，并把 <code>rope_theta</code> 与 <code>partial_rotary_factor</code> 并入同一字典。旧名保留为 property，赋值触发 FutureWarning 后转发（<code>configuration_utils.py</code> L718–731）。读取旧 checkpoint 时，<code>standardize_rope_params</code> 用 setdefault 把旧键 <code>type</code> 映射为 <code>rope_type</code>（L824），并为 yarn、llama3、longrope 三种类型补 <code>original_max_position_embeddings</code>（L835–842）。</p>
+<p>工程后果有两处：<code>cfg.rope_scaling</code> 读出的对象就是 <code>rope_parameters</code>，对返回值做 in-place 修改会直接改到规范化后的参数；<code>cfg.rope_scaling = {...}</code> 会重跑 standardize，缺省的 original 被填成 <code>max_position_embeddings</code>，即上文第一条退化路径的入口。</p>
+<pre><code class="language-json">{
+  &quot;max_position_embeddings&quot;: 32768,
+  &quot;rope_parameters&quot;: {
+    &quot;rope_type&quot;: &quot;yarn&quot;,
+    &quot;rope_theta&quot;: 500000.0,
+    &quot;factor&quot;: 4.0,
+    &quot;original_max_position_embeddings&quot;: 8192,
+    &quot;beta_fast&quot;: 32.0,
+    &quot;beta_slow&quot;: 1.0,
+    &quot;truncate&quot;: true
+  }
+}
+</code></pre>
+<p><code>attention_factor</code> 留空即可，由 factor 推出的 1.1386 与论文 Eq.15 一致；显式写入时须给 float。</p>
+<p>改动配置前先用同一套公式把三段打印出来，比对比模型卡里的 <code>max_position_embeddings</code> 更快暴露错配：</p>
+<pre><code class="language-python">import math
+
+def bands(dim, base, L, s, beta_fast=32.0, beta_slow=1.0):
+    f = lambda n: dim * math.log(L / (n * 2 * math.pi)) / (2 * math.log(base))
+    lo, hi = math.floor(f(beta_fast)), math.ceil(f(beta_slow))
+    lo, hi = max(lo, 0), min(hi, dim - 1)
+    return dict(extrap=lo, ramp=hi - lo + 1, scaled=dim // 2 - hi - 1,
+                attn=round(1 + 0.1 * math.log(s), 4))
+
+# Llama-3-8B: head_dim=128, rope_theta=5e5, 原始长度 8192, 目标 32768
+print(bands(128, 500000, 8192, 32768 / 8192))
+# {'extrap': 18, 'ramp': 18, 'scaled': 28, 'attn': 1.1386}
+</code></pre>
+<p>三项之和等于 <code>dim // 2</code>（此处 18+18+28=64），说明全部频率对被覆盖；任一项为负，说明边界解落在轴外，配置需要重核。</p>
+<h2 id="_3">边界与代价</h2>
+<ul>
+<li>三段划分以 <code>rope_theta</code> 与原始训练长度准确为前提。经过继续训练、θ 被抬高的 checkpoint 不适用外推公式：Qwen2.5-7B-Instruct-1M 的 config 为 <code>rope_theta</code>=10⁷、<code>max_position_embeddings</code>=1010000、<code>rope_scaling</code> 缺省。</li>
+<li>Llama-3.1-8B 是第三条路线：<code>rope_type</code>=llama3、<code>factor</code>=8、<code>low_freq_factor</code>=1、<code>high_freq_factor</code>=4、<code>original_max_position_embeddings</code>=8192，配 <code>rope_theta</code>=5×10⁵ 支撑 131072。它以波长为阈值做平滑过渡（L649–660），不含 attention scaling 项，温度补偿完全依赖训练。</li>
+<li>YaRN 论文的 128k 结果建立在微调之上：s=16 训练 400 步、global batch 64、lr 2×10⁻⁵、PG19 切 64k 段；s=32 从 s=16 权重再训 200 步，训练数据仍为 64k，靠外推覆盖 128k（§4.1）。同口径下 400 步微调的 LLaMA-7B 在 4k×16 上 ARC-c 52.3、MMLU 42.5，相对基线 53.1、43.8 各降 0.8 与 1.3 分（Table 2）。</li>
+<li>dynamic 类型另有约束：s 随序列长度变化，KV cache 中的 k 已带旋转，s 改变后旧 k 必须重算，否则同一序列内前后 token 处于不同 s（§3.4）。transformers 的 <code>dynamic_rope_update</code> 在长度回落后重置为原始频率（L110–117），缓存生命周期的处理留给框架层。</li>
+<li>校验覆盖面按类型分级。implicit factor 与显式 factor 的一致性检查只写在 yarn 分支（L1005），llama3 的校验函数（L1067–1090）只核对必填键。同一组数值（factor=8、original=8192、<code>max_position_embeddings</code>=131072，implicit factor 为 16）在 yarn 下会得到 warning，在 llama3 下不会输出任何提示。</li>
+<li>推理期成本可忽略：分段与逆频率在初始化时计算一次，解码阶段只有 cos/sin 查表。代价落在位置分辨率上：被插值的低频谱把 8192 内的相位分布铺到 32768，同一距离的角度差缩小 4 倍，近邻位置的区分依赖 attention scaling 与训练数据。</li>
+</ul>
+<p>YaRN 的参数表没有自由项：α/β 由「多少次旋转算高频」定义，attention scaling 由 factor 的拟合式给出，original 由基座的训练长度固定；改动任何一项，都要重新核对三段边界是否仍与该基座匹配。</p>
+<h2 id="_4">相关链接</h2>
+<ul>
+<li>YaRN 论文：<a href="https://arxiv.org/abs/2309.00071">https://arxiv.org/abs/2309.00071</a></li>
+<li>官方实现：<a href="https://github.com/jquesnelle/yarn">https://github.com/jquesnelle/yarn</a></li>
+<li>transformers <code>modeling_rope_utils.py</code>：<a href="https://github.com/huggingface/transformers/blob/main/src/transformers/modeling_rope_utils.py">https://github.com/huggingface/transformers/blob/main/src/transformers/modeling_rope_utils.py</a></li>
+<li>Llama-3.1-8B-Instruct 配置：<a href="https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct">https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct</a></li>
+<li>Qwen2.5-7B-Instruct-1M 配置：<a href="https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-1M">https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-1M</a></li>
+<li>DeepSeek-V3 配置（<code>mscale</code> 双 1.0）：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V3">https://huggingface.co/deepseek-ai/DeepSeek-V3</a></li>
+</ul>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>YaRN 在 transformers 5.22.2 中只做两件事：按原始上下文内完成的旋转次数把逆频率轴切成三段，再给 cos/sin 乘一个标量。三段的边界由 rope_theta 与原始训练长度决定， factor 只改变被插值段的压缩比。</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+                
+            <a class="continue-card" href="../../archives/flashattention-block-size-sram-exp-cycles/">
+              <img src="../../assets/frieren/frieren-13.jpg" alt="FlashAttention 块大小的来源与失效点：SRAM 账、exp 周期与 256 维降级" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI原理 · 2026-11-17</div>
+                <div class="continue-card-title">FlashAttention 块大小的来源与失效点：SRAM 账、exp 周期与 256 维降级</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/fp8-training-tile-scaling-128-element-accumulation/">
+              <img src="../../assets/frieren/frieren-29.jpg" alt="FP8 训练的精度来源：1×128 分块缩放与 128 元素累加" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI原理 · 2026-11-09</div>
+                <div class="continue-card-title">FP8 训练的精度来源：1×128 分块缩放与 128 元素累加</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/moe-routing-balance-aux-loss-floor/">
+              <img src="../../assets/frieren/frieren-30.jpg" alt="辅助损失的下界是 top-k：MoE 路由均衡的两种作用点" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI原理 · 2026-11-08</div>
+                <div class="continue-card-title">辅助损失的下界是 top-k：MoE 路由均衡的两种作用点</div>
+              </div>
+            </a>
+            
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于人工智能底层原理、推理系统与开源项目解析。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (39)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+    
+  </div>
+
+  <script src="../../assets/article.js?v=20261231d"></script>
+</body>
+</html>

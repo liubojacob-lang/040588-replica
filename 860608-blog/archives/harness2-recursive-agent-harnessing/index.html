@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harness² 的两层递归：八个可编辑组件与基准闭环 · Aureole Journal</title>
+  <meta name="description" content="项目是什么 google-research/harness2 是 2026-10-06 新建的 Agent harness 优化框架，论文编号 arXiv:2610.14224，约 2.3 万 star。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/harness2-recursive-agent-harnessing/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="Harness² 的两层递归：八个可编辑组件与基准闭环" />
+  <meta property="og:description" content="项目是什么 google-research/harness2 是 2026-10-06 新建的 Agent harness 优化框架，论文编号 arXiv:2610.14224，约 2.3 万 star。" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/harness2-recursive-agent-harnessing/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-20.jpg" />
+  <meta property="article:published_time" content="2026-11-10" />
+  <meta property="article:section" content="AI项目" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Harness² 的两层递归：八个可编辑组件与基准闭环" />
+  <meta name="twitter:description" content="项目是什么 google-research/harness2 是 2026-10-06 新建的 Agent harness 优化框架，论文编号 arXiv:2610.14224，约 2.3 万 star。" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-20.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../harness2-recursive-agent-harnessing/"},"headline":"Harness² 的两层递归：八个可编辑组件与基准闭环","description":"项目是什么 google-research/harness2 是 2026-10-06 新建的 Agent harness 优化框架，论文编号 arXiv:2610.14224，约 2.3 万 star。","image":"../../assets/frieren/frieren-20.jpg","datePublished":"2026-11-10","dateModified":"2026-11-10","inLanguage":"zh-CN","articleSection":"AI项目","keywords":"AI, 大模型, 开源项目","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI项目","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"Harness² 的两层递归：八个可编辑组件与基准闭环","item":"../harness2-recursive-agent-harnessing/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231a" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+    
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
+          <path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="20" cy="20" r="2.2" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+    
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI项目</a>
+          <span>/</span>
+          <span>Harness² 的两层递归：八个可编辑组件与基准闭环</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">Harness² 的两层递归：八个可编辑组件与基准闭环</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI项目</span>
+            <span>Published 2026-11-10</span>
+            <span>·</span>
+            <span>约 2754 字</span>
+            <span>·</span>
+            <span>7 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-20.jpg" alt="Harness² 的两层递归：八个可编辑组件与基准闭环" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+              <a class="toc-link " href="#_1">项目是什么</a>
+<a class="toc-link " href="#_2">关键功能如何实现</a>
+<a class="toc-link " href="#_3">如何使用与部署</a>
+<a class="toc-link " href="#_4">与同类项目的区别</a>
+<a class="toc-link " href="#_5">弊端</a>
+<a class="toc-link " href="#_6">相关链接</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+                <h2 id="_1">项目是什么</h2>
+<p>google-research/harness2 是 2026-10-06 新建的 Agent harness 优化框架，论文编号 arXiv:2610.14224，约 2.3 万 star。项目把"harness"定义为模型之外让它能当 Agent 用的那一整套东西：提示词、工具、记忆、技能、编排；把"harnessing"定义为优化这套东西的过程。仓库声明其不属于 Google 官方支持的产品。</p>
+<p>它要解决的是开放环境里遇到设计期没见过的任务时，如何在<strong>不改动模型权重</strong>的前提下，自动改出更适合当前任务的 harness。README 报告在三个职业类基准、四组模型–harness 配置上，单步 Harness² 相对基线最高提升 11.5 分（WorkBuddy-Bench）、4.5 分（JobBench）、11.8 个百分点（LAB 部分通过率），增加任务级递归预算还能继续提升。</p>
+<h2 id="_2">关键功能如何实现</h2>
+<p>框架暴露八个可编辑组件：系统提示、guardrails、memory、tool guidance、subagents、skills、scripts、plugins。前四者构造上下文，tool guidance 与 scripts 定义工具接口，subagents 负责委派，plugins 控制中间件。</p>
+<p>两层递归是核心：</p>
+<ul>
+<li><strong>任务级递归</strong>走 Propose–Probe–Compose：harness editor 提出不变量与领域两类修改，candidate probes 在<strong>同一个任务</strong>上实跑这些候选，composer 依据多次执行之间的行为差异合成 refined harness。整个过程不需要 ground-truth 反馈。</li>
+<li><strong>harnessing 级递归</strong>把被采纳的 harness 与有证据支撑的经验写入持久的 improvement harness，供后续任务使用。</li>
+</ul>
+<p><code>--k</code> 控制任务级递归预算：<code>--k 1</code> 是一轮 Propose–Probe–Compose；<code>--mode parallel</code> 会并行探测 K 个通用候选与 K 个领域候选再合成 K 个组合；<code>--mode sequential</code> 则把 refined harness 与累积证据带入连续 K 轮。执行器默认 OpenCode，<code>--substrate cx</code> 切到 Codex。结果保存在 <code>runs/</code> 下，包含任务摘要、交付物、采纳的 harness、反思记录与评测结果；重复同一命令可续跑。</p>
+<h2 id="_3">如何使用与部署</h2>
+<p>基础环境是 Linux、Python 3.12 与 uv：</p>
+<pre><code class="language-bash">uv venv --python 3.12 .venv
+source .venv/bin/activate
+uv pip install -e '.[render]'
+harness2-demo --output runs/demo --k 2     # 确定性编辑器 + 真实 Python 执行，无需模型凭据
+</code></pre>
+<p>真实模型跑基准还需要 Node.js 20+、Google Cloud CLI 与对应基准依赖：LAB 要 Pandoc 和 Poppler，WorkBuddy-Bench 要 Docker。配置方式是复制 <code>.env.example</code> 为 <code>.env</code> 并填入 Vertex AI 项目与模型 ID，再执行 <code>gcloud auth application-default login</code>。</p>
+<pre><code class="language-bash">harness2-setup lab
+harness2-check --bench lab
+harness2 --bench lab --k 1 --mode parallel \
+  --only-domains antitrust-competition --max-tasks 1
+harness2-judge --bench lab --k 1 --mode parallel
+harness2-report --bench lab --k 1 --mode parallel
+</code></pre>
+<p>三个基准对应 <code>harness2-setup jb</code>（JobBench）、<code>lab</code>（LAB）、<code>wb</code>（WorkBuddy-Bench）；WorkBuddy 还可用 <code>--subset office|web|code</code>。<code>harness2 --dry-run</code> 可在不调用模型的情况下预览任务选择。judge 与 report 必须沿用与 refine 相同的基准、执行器、子集、<code>--k</code>、<code>--mode</code> 与 seed，换模型或换任务集时要用新的 <code>HARNESS2_RUNS_DIR</code>。许可证 Apache 2.0。</p>
+<h2 id="_4">与同类项目的区别</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>对照</th>
+<th>优化对象</th>
+<th>与 Harness² 的差别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DSPy</td>
+<td>把 LM 程序写成模块化 Python，用算法优化 prompts 与 weights</td>
+<td>Harness² 固定权重，优化的是 Agent 外围八个组件，且以实跑行为对比而非标注反馈</td>
+</tr>
+<tr>
+<td>TextGrad</td>
+<td>用文本梯度回传优化提示与变量</td>
+<td>Harness² 的编辑目标是工具接口、子 Agent、脚本、插件等运行时结构，并带持久的 improvement harness</td>
+</tr>
+<tr>
+<td>手工调 Agent 提示 / 技能</td>
+<td>人工迭代 system prompt、skills</td>
+<td>Harness² 用 Propose–Probe–Compose 在同一任务上自动探测与合成，可跨任务积累经验</td>
+</tr>
+<tr>
+<td>OpenCode / Codex 等执行框架</td>
+<td>提供 Agent 执行循环</td>
+<td>在 Harness² 里它们是被切换的 substrate，框架本身负责改 harness 并跑基准评测</td>
+</tr>
+</tbody>
+</table></div>
+<p>与纯提示优化相比，最明显的差别是<strong>评测闭环内置</strong>：安装、run、judge、report 是同一套命令，结果落到 <code>runs/</code>，支持续跑与 <code>--dry-run</code> 预检。</p>
+<h2 id="_5">弊端</h2>
+<p>真实模型跑基准会产生 API 费用，README 建议先用小任务子集；递归预算 <code>--k</code> 增大意味着更多候选执行与更多调用。依赖链偏重：Linux + Python 3.12 + uv 起步，模型基准再加 Node.js 20+、gcloud、Pandoc、Poppler、Docker，Windows 未列入支持范围。</p>
+<p>安全边界需要自行配置：执行器的网络访问默认不受限，Codex 还以关闭 sandbox 的方式运行，公开基准的评分细则可能从网上取到；README 明确要求在评测前配置网络限制，否则存在答案与评分标准泄漏风险。</p>
+<p>收益口径有限：11.5 / 4.5 / 11.8 这些数字来自三个职业类基准与四组模型–harness 配置，README 没有给出跨模型、跨任务域的泛化数据（待验证）。任务级递归依赖"同一任务上的行为对比"，若缺少可对比的执行痕迹或 judge 口径不稳，合成质量会受影响。仓库还声明不属于 Google 官方支持的产品，也不在 Google 开源漏洞奖励计划范围内。</p>
+<h2 id="_6">相关链接</h2>
+<ul>
+<li>项目仓库：<a href="https://github.com/google-research/harness2">https://github.com/google-research/harness2</a></li>
+<li>论文：<a href="https://arxiv.org/abs/2610.14224">https://arxiv.org/abs/2610.14224</a></li>
+<li>DSPy：<a href="https://github.com/stanfordnlp/dspy">https://github.com/stanfordnlp/dspy</a></li>
+<li>TextGrad：<a href="https://github.com/zou-group/TextGrad">https://github.com/zou-group/TextGrad</a></li>
+</ul>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>项目是什么 google-research/harness2 是 2026-10-06 新建的 Agent harness 优化框架，论文编号 arXiv:2610.14224，约 2.3 万 star。</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+                
+            <a class="continue-card" href="../../archives/t3code-coding-agent-control-plane/">
+              <img src="../../assets/frieren/frieren-01.jpg" alt="T3 Code：把 Claude Code、Codex 与本地编码 Agent 装进跨端统一控制面" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-12-02</div>
+                <div class="continue-card-title">T3 Code：把 Claude Code、Codex 与本地编码 Agent 装进跨端统一控制面</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/openmausbot-local-first-agent-roster-vm/">
+              <img src="../../assets/frieren/frieren-05.jpg" alt="OpenMausBot：给每个 AI 机器人配一台独立虚拟机的本地多智能体桌面" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-11-28</div>
+                <div class="continue-card-title">OpenMausBot：给每个 AI 机器人配一台独立虚拟机的本地多智能体桌面</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/hyperframes-html-to-mp4-video-engine/">
+              <img src="../../assets/frieren/frieren-06.jpg" alt="HyperFrames：HeyGen 开源的 HTML 编程式 AI 视频剪辑与渲染引擎" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-11-27</div>
+                <div class="continue-card-title">HyperFrames：HeyGen 开源的 HTML 编程式 AI 视频剪辑与渲染引擎</div>
+              </div>
+            </a>
+            
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于人工智能底层原理、推理系统与开源项目解析。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (39)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+    
+  </div>
+
+  <script src="../../assets/article.js?v=20261231d"></script>
+</body>
+</html>

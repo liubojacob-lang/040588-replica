@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8 GB 内存跑 2.78 万亿参数：MXFP4 直接乘与 0% 命中的专家缓存 · Aureole Journal</title>
+  <meta name="description" content="一个 2.78 万亿参数的 MoE 模型，摊开是 1.56 TB 的 96 个分片；用一份 176 KB 的 C99 代码在单颗 CPU 上跑完，8 GB 内存的机器上每个 token 26.5 秒，峰值常驻 8.24 GB。同一份权重在 128 GB 以上的机器上降到 5.6 秒，输出逐字节一致，只换时钟。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/kimi-k3-single-cpu-mxfp4-expert-cache/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="8 GB 内存跑 2.78 万亿参数：MXFP4 直接乘与 0% 命中的专家缓存" />
+  <meta property="og:description" content="一个 2.78 万亿参数的 MoE 模型，摊开是 1.56 TB 的 96 个分片；用一份 176 KB 的 C99 代码在单颗 CPU 上跑完，8 GB 内存的机器上每个 token 26.5 秒，峰值常驻 8.24 GB。同一份权重在 128 GB 以上的机器上降到 5.6 秒，输出逐字节一致，只换时钟。" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/kimi-k3-single-cpu-mxfp4-expert-cache/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-28.jpg" />
+  <meta property="article:published_time" content="2026-11-10" />
+  <meta property="article:section" content="AI项目" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="8 GB 内存跑 2.78 万亿参数：MXFP4 直接乘与 0% 命中的专家缓存" />
+  <meta name="twitter:description" content="一个 2.78 万亿参数的 MoE 模型，摊开是 1.56 TB 的 96 个分片；用一份 176 KB 的 C99 代码在单颗 CPU 上跑完，8 GB 内存的机器上每个 token 26.5 秒，峰值常驻 8.24 GB。同一份权重在 128 GB 以上的机器上降到 5.6 秒，输出逐字节一致，只换时钟。" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-28.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../kimi-k3-single-cpu-mxfp4-expert-cache/"},"headline":"8 GB 内存跑 2.78 万亿参数：MXFP4 直接乘与 0% 命中的专家缓存","description":"一个 2.78 万亿参数的 MoE 模型，摊开是 1.56 TB 的 96 个分片；用一份 176 KB 的 C99 代码在单颗 CPU 上跑完，8 GB 内存的机器上每个 token 26.5 秒，峰值常驻 8.24 GB。同一份权重在 128 GB 以上的机器上降到 5.6 秒，输出逐字节一致，只换时钟。","image":"../../assets/frieren/frieren-28.jpg","datePublished":"2026-11-10","dateModified":"2026-11-10","inLanguage":"zh-CN","articleSection":"AI项目","keywords":"AI, 大模型, 开源项目","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI项目","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"8 GB 内存跑 2.78 万亿参数：MXFP4 直接乘与 0% 命中的专家缓存","item":"../kimi-k3-single-cpu-mxfp4-expert-cache/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231a" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+    
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
+          <path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="20" cy="20" r="2.2" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+    
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI项目</a>
+          <span>/</span>
+          <span>8 GB 内存跑 2.78 万亿参数：MXFP4 直接乘与 0% 命中的专家缓存</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">8 GB 内存跑 2.78 万亿参数：MXFP4 直接乘与 0% 命中的专家缓存</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI项目</span>
+            <span>Published 2026-11-10</span>
+            <span>·</span>
+            <span>约 3202 字</span>
+            <span>·</span>
+            <span>8 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-28.jpg" alt="8 GB 内存跑 2.78 万亿参数：MXFP4 直接乘与 0% 命中的专家缓存" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+              <a class="toc-link " href="#053125">0.53125 字节/权重之后，主要开销变成反量化</a>
+<a class="toc-link " href="#lru">主干是循环扫描，LRU 的命中率按定义就是零</a>
+<a class="toc-link " href="#_1">专家缓存：三种槽状态与三阶段加载</a>
+<a class="toc-link " href="#100-0">命中率 100% 与 0% 可以同时成立</a>
+<a class="toc-link " href="#_2">固定预算下，内存该给主干</a>
+<a class="toc-link " href="#_3">边界与代价</a>
+<a class="toc-link " href="#_4">相关链接</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+                <p>一个 2.78 万亿参数的 MoE 模型，摊开是 1.56 TB 的 96 个分片；用一份 176 KB 的 C99 代码在单颗 CPU 上跑完，8 GB 内存的机器上每个 token 26.5 秒，峰值常驻 8.24 GB。同一份权重在 128 GB 以上的机器上降到 5.6 秒，输出逐字节一致，只换时钟。这是 FareedKhan-dev 的 kimi-k3-in-c 给出的实测表。</p>
+<p>值得看的是它为什么能跑起来，以及它在哪一步判断错了。</p>
+<h2 id="053125">0.53125 字节/权重之后，主要开销变成反量化</h2>
+<p>Kimi K3 的路由专家以 MXFP4 存储：每个权重是 4 bit 的 E2M1 查表索引，每 32 个连续权重共享一个 8 位的 E8M0 指数。折算下来每权重 0.53125 字节（0.5 + 1/32），一个专家 33,030,144 个参数，正好 17,547,264 字节，与 checkpoint 里 <code>w1</code> 张量的 <code>rows=64, packed_cols=1792, scale_cols=112</code> 对得上。</p>
+<p>每 token 选中 16 个专家、走 92 层，共 1,472 次专家读取，即 25.83 GB 权重流量。这个数字决定了整个引擎的形态。若先把专家反量化成 fp32 再乘，一个专家从 17.55 MB 涨到 132 MB，1,472 次就是 194 GB 的纯格式转换，还没开始乘加。于是内核直接读打包的 nibble：</p>
+<pre><code class="language-c">/* 低位 nibble 是偶数下标的权重，高位是奇数下标 */
+static const float K3_E2M1[16] = {
+    0.0f,  0.5f,  1.0f,  1.5f,  2.0f,  3.0f,  4.0f,  6.0f,
+   -0.0f, -0.5f, -1.0f, -1.5f, -2.0f, -3.0f, -4.0f, -6.0f
+};
+static float K3_E2M1_PAIR[256][2];
+static float K3_E8M0[256];
+
+static void k3_pair_init(void) {          /* 一次查表得到两个权重 */
+    for (int b = 0; b &lt; 256; b++) {
+        K3_E2M1_PAIR[b][0] = K3_E2M1[b &amp; 0x0F];
+        K3_E2M1_PAIR[b][1] = K3_E2M1[b &gt;&gt; 4];
+    }
+}
+static void k3_e8m0_init(void) {          /* 255 按规范是 NaN，映射为 0 */
+    for (int b = 0; b &lt; 256; b++)
+        K3_E8M0[b] = (b == 255) ? 0.0f : ldexpf(1.0f, b - 127);
+}
+</code></pre>
+<p><code>255 → 0</code> 这一行是防扩散设计：一个损坏的 scale 字节只让 32 个权重归零，不会把整行变成 NaN 再污染下游。累加全程用 double，这是它能与 PyTorch 参考实现逐位对齐的前提之一。</p>
+<h2 id="lru">主干是循环扫描，LRU 的命中率按定义就是零</h2>
+<p>专家之外还有 93 层稠密主干，108.81 GB，每个 token 全量读一遍，没有稀疏性可利用。作者把这份主干重排成一个按层偏移索引的大文件，用"固定前缀 + 一个环形槽位"读取：装得下的层永久钉住，剩下的在单个槽位里轮转。</p>
+<p>这个结构按前缀工作，不做通用缓存那种按访问时序的淘汰。因为引擎每个 token 都按 0 到 92 的顺序走一遍，这是一种循环扫描，而循环扫描是 LRU 的最坏输入：轮到第 0 层时，它恰好是缓存里最久未使用的东西。90 个槽位的 LRU 跑 93 层循环，命中率是 0；改成钉住前 90 层，命中率是确定的 96.8%。数据结构选错方向时，代价在这里是 0 与 96.8% 的差距。</p>
+<p>读取本身还有一个隐性成本：<code>O_DIRECT</code> 会固定目标页。一个 2.37 GB 的槽位按 4 KB 页算是约 57.8 万页，每 token 固定再解绑 93 次，接近 5,400 万次纯记账操作。实现改用 2 MB 大页分配 arena，把这项开销压掉。</p>
+<h2 id="_1">专家缓存：三种槽状态与三阶段加载</h2>
+<p>专家缓存的槽位有三态：空闲、驻留、<code>INFLIGHT</code>（正在被读入）。<code>INFLIGHT</code> 不参与淘汰候选，避免同一个槽被两次认领；空闲槽优先返回，因为白拿一个空槽永远比驱逐活槽便宜。</p>
+<p>加载分三段。第一段串行预留槽位，保证同一批里的多个专家不会抢同一个槽；第二段按磁盘偏移排序后并行 <code>pread</code>，让设备队列保持饱满；第三段只发布真正读到的槽，读失败的标回空闲。一个专家 17,547,264 字节，恰好等于 4,284 × 4,096，对齐要求在发布的权重上"碰巧"成立，缓存测试夹具因此专门构造了一个不对齐的专家尺寸，因为真实权重无法覆盖这条路径。</p>
+<h2 id="100-0">命中率 100% 与 0% 可以同时成立</h2>
+<p>引擎在不同预算下的读数出现了一段反常的平台：</p>
+<pre><code class="language-text">8  GB 预算 -&gt; 每 token 读 25.83 GB
+16 GB 预算 -&gt; 每 token 读 25.83 GB
+32 GB 预算 -&gt; 每 token 读 25.83 GB
+64 GB 预算 -&gt; 每 token 读 25.83 GB
+</code></pre>
+<p>这段时间里缓存槽从 28 个涨到 1,344 个，涨了 48 倍，字节数一位小数都没变。缓存没有低效工作，它根本没有参与。</p>
+<p>同一份报告里还能看到 1,472 次请求命中 1,472 次、命中率 100%，紧挨着一行真实驻留命中 0%。差别在计数口径：批预取在几微秒前才把专家从磁盘读进 arena，随后这次请求在 arena 里"命中"了它。三个口径里只有按字节算的那个能反映被省掉的 IO。</p>
+<p>根因在模型侧。Kimi K3 训练时用的 Quantile Balancing 专门压平专家使用分布，让没有一小撮专家主导流量，而均匀分布正是 LRU 最不擅长的输入：没有热子集，几个 GB 的 arena 留不住任何值得留的东西。这一点与实现质量无关。</p>
+<h2 id="_2">固定预算下，内存该给主干</h2>
+<p>主干每 token 重读 108.81 GB，专家只抽样 25.83 GB，前者是后者的 4.2 倍字节、2.9 倍时间。把 128 GB 预算按不同比例切开，只改分配：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>trunk</th>
+<th>专家缓存</th>
+<th>s/token</th>
+<th>命中率</th>
+<th>每 token 读取</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12.3 GB</td>
+<td>110.7 GB</td>
+<td>28.38</td>
+<td>44.0%</td>
+<td>14.46 GB</td>
+</tr>
+<tr>
+<td>30.8 GB</td>
+<td>92.2 GB</td>
+<td>25.20</td>
+<td>42.9%</td>
+<td>14.74 GB</td>
+</tr>
+<tr>
+<td>49.2 GB</td>
+<td>73.8 GB</td>
+<td>25.69</td>
+<td>34.0%</td>
+<td>17.06 GB</td>
+</tr>
+<tr>
+<td>73.8 GB</td>
+<td>49.2 GB</td>
+<td>18.37</td>
+<td>32.2%</td>
+<td>17.51 GB</td>
+</tr>
+<tr>
+<td>98.4 GB</td>
+<td>24.6 GB</td>
+<td>19.46</td>
+<td>0.0%</td>
+<td>25.83 GB</td>
+</tr>
+<tr>
+<td>110.0 GB</td>
+<td>13.0 GB</td>
+<td>16.80</td>
+<td>0.0%</td>
+<td>25.83 GB</td>
+</tr>
+</tbody>
+</table></div>
+<p>最快的一档命中率是 0%，读取量比最慢的一档多 79%，耗时少 41%。一 GB 给主干，等于多钉住约一层，从必然发生的流量里减掉约 1.17 GB/token；一 GB 给缓存，在拐点以下是零。规则因此是：先把主干钉满，剩下的才给专家缓存。</p>
+<h2 id="_3">边界与代价</h2>
+<p>这是一份单请求推理实现，不是服务框架，没有批处理调度，也不解决并发。8 GB 机器上 26.5 s/token、32 GB 上 24.2 s、64 GB 上 19.8 s、128 GB 以上 5.6 s；第一个 token 还要额外付一次约 108 GB 的钉住层加载，属于每进程一次而非每 token 一次。预设 <code>max</code>（224 GB 峰值）并不比 <code>server</code>（约 128 GB）快，多出的 96 GB 落在噪声范围内。</p>
+<p>前置条件是 1.56 TB checkpoint（96 分片，1,560,936,091,448 字节）与一次约四分钟的主干重排，产物 109 GB，必须放在最快的盘上。下载不完整不会报错，只会产出错误的 token，因此脚本按分片校验字节数，而不只校验总量。运行期若有一次专家读取失败，该 token 的路由和就少了十六分之一，输出看起来依然通顺，引擎的做法是全局计数并在结束时以退出码 4 拒绝成功。</p>
+<p>逐字节一致这一条也有前提：所有 kernel 的累加顺序与精度被固定（double 累加、查表、显式契约），换编译器或换 CPU 不保证仍然一致。</p>
+<h2 id="_4">相关链接</h2>
+<ul>
+<li>kimi-k3-in-c：<a href="https://github.com/FareedKhan-dev/kimi-k3-in-c">https://github.com/FareedKhan-dev/kimi-k3-in-c</a></li>
+</ul>
+<p>三处设计把模型从 5.45 TB 的专家权重压到 1.447 TB，把反量化的 194 GB/token 变成 0，把主干的显存需求从"必须装下"变成"可以切"；真正决定速度的最后一刀，是把内存分给必然重读的主干，而不是分给命中率看起来很漂亮的专家缓存。</p>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>一个 2.78 万亿参数的 MoE 模型，摊开是 1.56 TB 的 96 个分片；用一份 176 KB 的 C99 代码在单颗 CPU 上跑完，8 GB 内存的机器上每个 token 26.5 秒，峰值常驻 8.24 GB。同一份权重在 128 GB 以上的机器上降到 5.6 秒，输出逐字节一致，只换时钟。</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+                
+            <a class="continue-card" href="../../archives/t3code-coding-agent-control-plane/">
+              <img src="../../assets/frieren/frieren-01.jpg" alt="T3 Code：把 Claude Code、Codex 与本地编码 Agent 装进跨端统一控制面" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-12-02</div>
+                <div class="continue-card-title">T3 Code：把 Claude Code、Codex 与本地编码 Agent 装进跨端统一控制面</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/openmausbot-local-first-agent-roster-vm/">
+              <img src="../../assets/frieren/frieren-05.jpg" alt="OpenMausBot：给每个 AI 机器人配一台独立虚拟机的本地多智能体桌面" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-11-28</div>
+                <div class="continue-card-title">OpenMausBot：给每个 AI 机器人配一台独立虚拟机的本地多智能体桌面</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/hyperframes-html-to-mp4-video-engine/">
+              <img src="../../assets/frieren/frieren-06.jpg" alt="HyperFrames：HeyGen 开源的 HTML 编程式 AI 视频剪辑与渲染引擎" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-11-27</div>
+                <div class="continue-card-title">HyperFrames：HeyGen 开源的 HTML 编程式 AI 视频剪辑与渲染引擎</div>
+              </div>
+            </a>
+            
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于人工智能底层原理、推理系统与开源项目解析。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (39)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+    
+  </div>
+
+  <script src="../../assets/article.js?v=20261231d"></script>
+</body>
+</html>

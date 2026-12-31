@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 安全与 CVE 雷达</title>
+  <meta name="description" content="AI 安全与 CVE 雷达（860608.xyz/sec）— 每日聚合 CISA KEV、GHSA AI 生态漏洞、NVD 高危通告、FIRST EPSS 概率与 arXiv AI 安全论文，纯静态防御侧预警。" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/sec/" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="AI 安全与 CVE 雷达 RSS" href="./rss.xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="AI 安全与 CVE 雷达" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="AI 安全与 CVE 雷达" />
+  <meta property="og:description" content="每日聚合 CISA KEV、GHSA AI 生态漏洞、NVD 高危通告、FIRST EPSS 概率与 arXiv 安全论文，提供中英双语防御排查参考。" />
+  <meta property="og:url" content="https://860608.xyz/sec/" />
+  <meta property="og:image" content="https://860608.xyz/assets/frieren/bluemoon-hill.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AI 安全与 CVE 雷达" />
+  <meta name="twitter:description" content="每日聚合 CISA KEV、AI 生态漏洞、EPSS 利用概率与 arXiv AI 安全论文。" />
+  <meta name="twitter:image" content="https://860608.xyz/assets/frieren/bluemoon-hill.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://860608.xyz/sec/#webpage","url":"https://860608.xyz/sec/","name":"AI 安全与 CVE 雷达","description":"每日聚合 CISA KEV、GHSA AI 生态漏洞、NVD 高危通告、FIRST EPSS 概率与 arXiv 安全论文，纯静态防御侧预警。","inLanguage":"zh-CN","author":{"@id":"../#author"}},{"@type":"Person","@id":"../#author","name":"liubojacob","url":"../","email":"mailto:liubojacob@gmail.com","sameAs":["../","../860608-blog/","../860608-radar/","../ai-radar/","https://860608.xyz/sec/"]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20261231a" />
+</head>
+<body>
+  <!-- 水彩雾境固定背景舞台 -->
+  <div class="watercolor-stage" aria-hidden="true">
+    <div class="watercolor-wash"></div>
+    <div class="watercolor-horizon" id="watercolorHorizon"></div>
+  </div>
+
+  <!-- 极简无框顶部导航 -->
+  <header class="dw-header">
+    <a class="dw-brand" href="#top">
+      <strong>Aureole</strong>
+      <span>AI 安全与 CVE 雷达 · 葬送のフリーレン</span>
+    </a>
+
+    <nav class="dw-nav" aria-label="站点导航">
+      <a href="#archive" class="keep-mobile">情报目录</a>
+      <a href="../" class="keep-mobile">主导航</a>
+      <a href="../860608-blog/">博客</a>
+      <a href="../860608-radar/">GitHub 雷达</a>
+      <a href="../ai-radar/">AI 论文</a>
+      <div class="lang-inline" role="group" aria-label="语言切换">
+        <button type="button" data-lang="bi" aria-pressed="true">双语</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 展开水彩原野画卷 -->
+  <button type="button" class="landscape-trigger" id="landscapeBtn" aria-pressed="false">
+    <span class="landscape-dot" aria-hidden="true"></span>
+    <span id="landscapeLabel">Open the landscape</span>
+  </button>
+
+  <div class="page-content" id="top">
+    <!-- 1. 雾中诗意开篇 -->
+    <section class="wrap mist-hero" aria-label="诗意开篇">
+      <div class="poem-block">
+        <h1 style="margin:0;font-weight:300;">
+          <span class="poem-line mist-reveal">You begin</span>
+          <span class="poem-line mist-reveal">with a quiet watch</span>
+          <span class="poem-line mist-reveal">tracing faint fractures</span>
+          <span class="poem-line mist-reveal"><em>across a northern</em></span>
+          <span class="poem-line mist-reveal"><em>horizon of remembrance.</em></span>
+        </h1>
+
+        <div class="hero-scroll-cue mist-reveal">
+          <a class="scroll-link" href="#archive">Scroll to explore · 进入今日防卫档案</a>
+          <span class="hero-sync-meta" id="heroSyncMeta">正在同步数据...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 留白中轴三象概览 + 细线 KEV 急报条 -->
+    <section class="wrap contemplation-band" aria-label="情报维度概览">
+      <div class="centered-column">
+        <div class="pillar-item mist-reveal">
+          <span class="pillar-kicker">01 · AI &amp; AGENT ECOSYSTEM</span>
+          <h2 class="pillar-title"><span class="num-accent" id="pAi">--</span>AI 生态与智能体漏洞</h2>
+          <p class="pillar-desc">持续守望 vLLM、MCP、LangChain、Ollama、ComfyUI 与 Gradio 等核心组件，第一时间标注受影响版本与官方补丁。</p>
+        </div>
+
+        <div class="pillar-item mist-reveal">
+          <span class="pillar-kicker">02 · CISA KEV &amp; EPSS</span>
+          <h2 class="pillar-title"><span class="num-accent" id="pKev">--</span>在野利用与概率加权</h2>
+          <p class="pillar-desc">结合 CISA 在野利用清单与 FIRST EPSS 未来 30 天利用概率（今日最高 <span id="pEpss" style="color:var(--terracotta);font-weight:500;">--</span>），把真正紧迫的风险浮出水面。</p>
+        </div>
+
+        <div class="pillar-item mist-reveal">
+          <span class="pillar-kicker">03 · ARXIV SECURITY PAPERS</span>
+          <h2 class="pillar-title"><span class="num-accent" id="pPapers">--</span>前沿攻防与论文手记</h2>
+          <p class="pillar-desc">从 arXiv cs.CR 与 cs.AI 中筛出提示注入防御、MCP 权限沙箱、权重审计与推理侧信道研究，附中英双语速览。</p>
+        </div>
+
+        <div class="hairline-callout mist-reveal" role="region" aria-label="今日最高危优先排查">
+          <div class="callout-text">
+            <span class="callout-kicker" id="calloutKicker">今日最高危 · --</span>
+            <span class="callout-title" id="calloutTitle">正在载入优先防卫通告...</span>
+          </div>
+          <button type="button" class="dw-white-btn" id="calloutBtn">检视修复详单</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Companion Archive 细线两栏台账 -->
+    <section class="wrap archive-section" id="archive" aria-label="每日防卫档案目录">
+      <div class="archive-intro">
+        <div>
+          <h2 class="archive-h2">Companion Archive</h2>
+          <p class="archive-sub">零内存纯静态直出 · 按 <code>/</code> 快速检索，点击 <u>View</u> 查看防御排查建议与官方修复通告</p>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="tablist" role="tablist" aria-label="情报分类">
+          <button type="button" class="tab-btn" role="tab" id="tab-ai" data-tab="ai_vulns" aria-selected="true">
+            <span>AI 生态漏洞</span><span class="tab-cnt" id="cnt-ai">0</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" id="tab-kev" data-tab="kev_items" aria-selected="false">
+            <span>CISA KEV 在野</span><span class="tab-cnt" id="cnt-kev">0</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" id="tab-high" data-tab="high_cves" aria-selected="false">
+            <span>全网高危 CVE</span><span class="tab-cnt" id="cnt-high">0</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" id="tab-papers" data-tab="sec_papers" aria-selected="false">
+            <span>AI 安全论文</span><span class="tab-cnt" id="cnt-papers">0</span>
+          </button>
+        </div>
+
+        <div class="search-and-menus">
+          <div class="search-wrap">
+            <input class="dw-search" id="searchInput" type="search" placeholder="筛选 CVE、组件名或关键词..." autocomplete="off" />
+            <button type="button" class="archive-all-btn" id="allDatesBtn" aria-pressed="false" title="跨全部已归档历史日期检索">全期</button>
+          </div>
+
+          <!-- 定制排序 Popover 菜单 -->
+          <button type="button" class="dw-menu-trigger" id="sortTrigger" aria-haspopup="menu" aria-expanded="false">
+            <span id="sortLabel">综合风险</span>
+            <span class="dw-menu-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="dw-popover-menu" id="sortMenu" popover="auto">
+            <div class="dw-menu-list" role="menu" aria-labelledby="sortTrigger" id="sortMenuList">
+              <button type="button" class="dw-menu-item" role="menuitemradio" data-sort="risk" aria-checked="true">
+                <span>综合风险优先</span><span class="dw-menu-hint">默认</span>
+              </button>
+              <button type="button" class="dw-menu-item" role="menuitemradio" data-sort="epss" aria-checked="false">
+                <span>EPSS 利用概率</span><span class="dw-menu-hint">↓</span>
+              </button>
+              <button type="button" class="dw-menu-item" role="menuitemradio" data-sort="cvss" aria-checked="false">
+                <span>CVSS 严重度</span><span class="dw-menu-hint">↓</span>
+              </button>
+              <button type="button" class="dw-menu-item" role="menuitemradio" data-sort="date" aria-checked="false">
+                <span>最新发布时间</span><span class="dw-menu-hint">↓</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 定制归档日期 Popover 菜单（彻底替换原生蓝色 select） -->
+          <button type="button" class="dw-menu-trigger" id="dateTrigger" aria-haspopup="menu" aria-expanded="false">
+            <span id="dateLabel">加载中...</span>
+            <span class="dw-menu-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="dw-popover-menu" id="dateMenu" popover="auto">
+            <div class="dw-menu-list" role="menu" aria-labelledby="dateTrigger" id="dateMenuList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 二级静谧过滤条：严重度 / 领域 + 结果计数 -->
+      <div class="subfilter-row">
+        <div class="subfilter-group" id="subFilters" role="group" aria-label="细分过滤"></div>
+        <span class="result-summary" id="resultSummary">--</span>
+      </div>
+
+      <div class="poetic-list" id="poeticList" role="tabpanel" aria-labelledby="tab-ai">
+        <div style="padding:56px 0;text-align:center;color:var(--ink-3);font-family:var(--font-serif);font-size:22px;">正在从晨雾中载入情报档案...</div>
+      </div>
+    </section>
+
+    <!-- 4. 水彩大字署名页脚 -->
+    <footer class="wrap dw-footer">
+      <div class="footer-signature-row">
+        <div class="footer-left-links">
+          <span>站群互联</span>
+          <a href="../">主导航</a>
+          <a href="../860608-blog/">博客</a>
+          <a href="../860608-radar/">GitHub</a>
+          <a href="../ai-radar/">AI 论文</a>
+          <a href="./rss.xml">RSS</a>
+        </div>
+        <span class="footer-companion">Security Companion</span>
+        <span class="footer-wordmark">Aureole</span>
+      </div>
+
+      <div class="footer-bottom">
+        <a href="#top">Restart the experience</a>
+        <span>仅提供防御侧漏洞预警与官方修复指引，不含攻击利用代码 · Made By liubojacob</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- SSR 爬虫快照注入点（由 fetch_sec_radar.py 自动维护） -->
+  <!-- SSR_SEC_SNAPSHOT_START -->
+  <section class="sr-only" id="ssr-sec-snapshot" aria-hidden="true"><h2>AI 安全与 CVE 雷达快照 (2026-12-31)</h2><ul><li><a href="https://github.com/advisories/GHSA-cpqq-22v3-2wfm">CVE-2026-15978: sglang: SGLang: Unauthenticated model weight exfiltration and tampering through distributed weight-transfer endpoints (CVE-2026-15978)</a></li><li><a href="https://github.com/advisories/GHSA-xv5j-cwgj-22r4">CVE-2026-95858: @circleci/mcp-server-circleci: CircleCI MCP Server: Remote transport serves to unauthenticated non-browser clients when request auth is disabled (Host/Origin bypass)</a></li><li><a href="https://github.com/advisories/GHSA-r7g8-78wq-m666">CVE-2026-63631: github.com/kubeflow/hub: Kubeflow Model Registry allows cross-tenant access through an overly broad Istio authorization policy</a></li><li><a href="https://github.com/advisories/GHSA-7h2h-f5h3-mjg5">CVE-2026-129311: @enclave-vm/core: Enclave: Sandbox escape through host-realm functions behind the membrane in @enclave-vm/core</a></li><li><a href="https://github.com/advisories/GHSA-m9x7-h9px-p447">CVE-2026-95856: @circleci/mcp-server-circleci: CircleCI MCP Server: Unauthenticated command injection in run_evaluation_tests leads to RCE in the CircleCI runner</a></li><li><a href="https://github.com/advisories/GHSA-jwj7-74jh-p5c4">CVE-2026-95855: @circleci/mcp-server-circleci: CircleCI MCP Server: DNS rebinding allows invocation of MCP tools using the server-held PAT</a></li><li><a href="https://github.com/advisories/GHSA-r2vf-x7cg-3g52">CVE-2026-103934: @enclave-vm/core: Enclave: Protection Mechanism Failure in @enclave-vm/core</a></li><li><a href="https://github.com/advisories/GHSA-6mpw-63xj-mghh">CVE-2026-85283: enclave-vm: Enclave: Sandbox Escape - return-value sanitizer leaks host callback via Proxy .map()</a></li><li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-107105">CVE-2026-107105: Trellix HX Console Authentication Bypass Using an Alternate Path or Channel Vulnerability</a></li><li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-149566">CVE-2026-149566: Broadcom VMware vCenter OS Command Injection Vulnerability</a></li><li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-13403">CVE-2026-13403: Trellix HX Console Server-Side Request Forgery Vulnerability</a></li><li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-107101">CVE-2026-107101: Trellix HX Console Authentication Bypass by Spoofing Vulnerability</a></li><li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-94182">CVE-2026-94182: PaperCut NG/MF Weak Authentication Vulnerability</a></li><li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-160616">CVE-2026-160616: PaperCut NG/MF Insufficient Granularity of Access Control Vulnerability</a></li><li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-160618">CVE-2026-160618: PaperCut MF External Control of File Name or Path Vulnerability</a></li><li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-160619">CVE-2026-160619: PaperCut MF Deserialization of Untrusted Data Vulnerability</a></li><li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-160777">CVE-2026-160777: HaloPSA prior to 2</a></li><li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-160619">CVE-2026-160619: Under some circumstances, a PaperCut MF device integration will deserialize untrusted data</a></li><li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-157741">CVE-2026-157741: In the Linux kernel, the following vulnerability has been resolved:
+
+xdp: Size zero-copy skbs from the data, not the fra</a></li><li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-157840">CVE-2026-157840: In the Linux kernel, the following vulnerability has been resolved:
+
+ipv4: ignore ICMP errors for IPv6 sockets that neve</a></li><li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-162065">CVE-2026-162065: jiuwenswarm through 0</a></li><li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-161531">CVE-2026-161531: A vulnerability was determined in TRENDnet TEW-673GRU 1</a></li><li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-161538">CVE-2026-161538: A flaw has been found in Star Micronics TSP100 up to 20261202</a></li><li><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-161581">CVE-2026-161581: A vulnerability was identified in Mercury B360G 1</a></li><li><a href="https://arxiv.org/abs/2612.47320v1">arXiv:2612.47320v1: Peeling-Based Recovery of Planted Cliques in Vertex-Partitioned Secure Multiparty Computation</a></li><li><a href="https://arxiv.org/abs/2612.47746v1">arXiv:2612.47746v1: PATCH: Patch Attacks, Transfer, Controls, and Hardening</a></li><li><a href="https://arxiv.org/abs/2612.47713v1">arXiv:2612.47713v1: When Agents Don&#x27;t Take &quot;No&quot;: Curbing Guardrail Evasion while Keeping Utility</a></li><li><a href="https://arxiv.org/abs/2612.47676v1">arXiv:2612.47676v1: VEIL: Visual-State Early-Anchor Stabilization for Identity Leakage Suppression</a></li><li><a href="https://arxiv.org/abs/2612.47498v1">arXiv:2612.47498v1: Near-Optimal One-Way Functions, Direct Product Hardness and Hash Functions from iO and NP versus coNP</a></li><li><a href="https://arxiv.org/abs/2612.47482v1">arXiv:2612.47482v1: DefCode: Defensive Decoy Code Injections Against Autonomous Binary Exploitation Systems</a></li><li><a href="https://arxiv.org/abs/2612.47473v1">arXiv:2612.47473v1: Perspectives of Teachers and Parents on Cyber Security Education for Children in England</a></li><li><a href="https://arxiv.org/abs/2612.47454v1">arXiv:2612.47454v1: Same Hardware, New Trust: Towards Post-Quantum Secure Boot with U-Boot</a></li></ul></section>
+  <!-- SSR_SEC_SNAPSHOT_END -->
+
+  <!-- 原生 Light-Dismiss 羊皮纸雾境详情弹窗 -->
+  <dialog class="dw-dialog" id="dwDialog" closedby="any" aria-labelledby="dlgTitle">
+    <div class="dlg-inner">
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:16px;">
+        <div>
+          <div id="dlgTags" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-family:var(--font-mono);font-size:11.5px;"></div>
+          <h2 id="dlgTitle" style="margin:0;font-family:var(--font-serif);font-size:28px;font-weight:400;line-height:1.25;"></h2>
+        </div>
+        <button type="button" class="view-action" id="dlgClose" aria-label="关闭弹窗">Close</button>
+      </div>
+      <div id="dlgEn" style="font-family:var(--font-serif);font-style:italic;font-size:16px;color:var(--ink-3);"></div>
+      <p id="dlgSummary" style="margin:0;font-size:14.5px;color:var(--ink-2);line-height:1.8;"></p>
+      <div id="dlgMeta" style="font-family:var(--font-mono);font-size:12px;color:var(--ink-3);display:grid;gap:5px;"></div>
+      <div class="dlg-remediation" id="dlgRemBox">
+        <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;">DEFENSIVE REMEDIATION · 防御与修复建议</div>
+        <span id="dlgRem"></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;gap:12px;flex-wrap:wrap;">
+        <button type="button" class="view-action subtle" id="dlgCopyBtn">复制编号</button>
+        <a id="dlgExt" class="view-action" target="_blank" rel="noopener noreferrer">阅读官方通告 ↗</a>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./assets/app.js?v=20261231d"></script>
+</body>
+</html>

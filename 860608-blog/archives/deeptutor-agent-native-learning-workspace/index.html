@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeepTutor：面向终身学习的 Agent-Native 多模态辅导工作台架构 · Aureole Journal</title>
+  <meta name="description" content="港大 HKUDS 团队开源的 HKUDS/DeepTutor （总 Star 65,168，本月新增 +11,282 ，对应预印本 arXiv:2604.26962）在 2026 年完成了约 20 万行代码的 Agent-Native 重构并迭代至 v1.7.4 。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/deeptutor-agent-native-learning-workspace/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="DeepTutor：面向终身学习的 Agent-Native 多模态辅导工作台架构" />
+  <meta property="og:description" content="港大 HKUDS 团队开源的 HKUDS/DeepTutor （总 Star 65,168，本月新增 +11,282 ，对应预印本 arXiv:2604.26962）在 2026 年完成了约 20 万行代码的 Agent-Native 重构并迭代至 v1.7.4 。" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/deeptutor-agent-native-learning-workspace/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-08.jpg" />
+  <meta property="article:published_time" content="2026-11-25" />
+  <meta property="article:section" content="AI项目" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="DeepTutor：面向终身学习的 Agent-Native 多模态辅导工作台架构" />
+  <meta name="twitter:description" content="港大 HKUDS 团队开源的 HKUDS/DeepTutor （总 Star 65,168，本月新增 +11,282 ，对应预印本 arXiv:2604.26962）在 2026 年完成了约 20 万行代码的 Agent-Native 重构并迭代至 v1.7.4 。" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-08.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../deeptutor-agent-native-learning-workspace/"},"headline":"DeepTutor：面向终身学习的 Agent-Native 多模态辅导工作台架构","description":"港大 HKUDS 团队开源的 HKUDS/DeepTutor （总 Star 65,168，本月新增 +11,282 ，对应预印本 arXiv:2604.26962）在 2026 年完成了约 20 万行代码的 Agent-Native 重构并迭代至 v1.7.4 。","image":"../../assets/frieren/frieren-08.jpg","datePublished":"2026-11-25","dateModified":"2026-11-25","inLanguage":"zh-CN","articleSection":"AI项目","keywords":"多智能体, RAG, AI 教育","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI项目","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"DeepTutor：面向终身学习的 Agent-Native 多模态辅导工作台架构","item":"../deeptutor-agent-native-learning-workspace/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231a" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+    
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
+          <path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="20" cy="20" r="2.2" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+    
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI项目</a>
+          <span>/</span>
+          <span>DeepTutor：面向终身学习的 Agent-Native 多模态辅导工作台架构</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">DeepTutor：面向终身学习的 Agent-Native 多模态辅导工作台架构</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI项目</span>
+            <span>Published 2026-11-25</span>
+            <span>·</span>
+            <span>约 1236 字</span>
+            <span>·</span>
+            <span>3 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-08.jpg" alt="DeepTutor：面向终身学习的 Agent-Native 多模态辅导工作台架构" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+              <a class="toc-link " href="#sec-1">统一执行引擎之上的 Workspace + 多引擎知识库</a>
+<a class="toc-link " href="#sec-2">Partners 生态：连同 Claude Code 与 Codex 一起助教</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+                <p>港大 HKUDS 团队开源的 <a href="https://github.com/HKUDS/DeepTutor" target="_blank" rel="noopener noreferrer">HKUDS/DeepTutor</a>（总 Star 65,168，本月新增 <strong>+11,282</strong>，对应预印本 arXiv:2604.26962）在 2026 年完成了约 20 万行代码的 Agent-Native 重构并迭代至 <code>v1.7.4</code>。它已经从早期的解题问答工具，成长为一个覆盖研究、阅读、出题、可视化与长期记忆的个人学习操作系统。</p>
+
+<figure class="prose-figure">
+  <img src="../../assets/projects/deeptutor-overview.png" alt="DeepTutor Web 工作台主界面与多学习模式入口" loading="lazy" />
+  <figcaption>DeepTutor Workspace 首页：整合 Explain、Solve、Practice、Plan、Research 五大原生学习模式（来源：HKUDS/DeepTutor）</figcaption>
+</figure>
+
+<h2 id="sec-1">统一执行引擎之上的 Workspace + 多引擎知识库</h2>
+<p>DeepTutor 将所有学习功能（Chat、Quiz、Deep Research、Visualize、Solve、Mastery Path、Book Engine 与 Immersive Reading）收敛到同一套持久化 Turn 运行时上，按学习主题划分为独立 Workspace，让问答历史、日程、任务看板与错题本共享同一语境：</p>
+<ul>
+  <li><strong>多模态与多范式检索：</strong>知识中心同时支持 <strong>LlamaIndex</strong>、<strong>PageIndex OSS</strong>（基于 Agent 工具调用的推理式文档检索）、<strong>GraphRAG</strong> 与第一方 <strong>LightRAG</strong>（搭配 FAISS、MinerU 与 PyMuPDF4LLM 解析），阅读界面支持逐页可点击溯源引用。</li>
+  <li><strong>L1–L3 三层可审查记忆：</strong>把个性化用户画像拆为 L1 交互轨迹、L2 事实陈述与 L3 综合洞察，并在 Memory Graph 中保留证据链链接，允许学习者直接审核、编辑甚至导出学习日记。</li>
+  <li><strong>Living Book 编译与动画讲解：</strong>可根据资料与成本预算实时流式编译整本 Markdown 教材，配合 Math Animator 渲染公式与 SVG/Chart.js 交互图解。</li>
+</ul>
+
+<figure class="prose-figure">
+  <img src="../../assets/projects/deeptutor-arch.svg" alt="DeepTutor Turn 持久化执行边界与双层插件架构图" loading="lazy" />
+  <figcaption>DeepTutor Turn 运行时边界、共享执行引擎与双层插件扩展架构（来源：system-architecture.svg）</figcaption>
+</figure>
+
+<h2 id="sec-2">Partners 生态：连同 Claude Code 与 Codex 一起助教</h2>
+<p>在 <code>v1.5+</code> 之后，DeepTutor 的 Partners 与 My Agents 能力把外部编码 Agent 也纳入了教学环路：你可以在辅导对话中实时咨询本机登录的 Claude Code、Codex、Antigravity CLI 或 101 个系统 CLI 应用，甚至把带独立知识库与人设的持久化 Partner 接入飞书、微信等 15 个即时通讯频道。本地部署仅需 PyPI 或一条 Docker 命令：</p>
+<pre><code># Docker 一键启动完整 Web 工作台（默认监听 127.0.0.1:3782）
+docker run --rm --name deeptutor -p 127.0.0.1:3782:3782 -v deeptutor-data:/app/data ghcr.io/hkuds/deeptutor:latest
+
+# 或通过 PyPI 安装完整版
+python -m pip install -U "deeptutor[full]" &amp;&amp; deeptutor init &amp;&amp; deeptutor start</code></pre>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>港大 HKUDS 团队开源的 HKUDS/DeepTutor （总 Star 65,168，本月新增 +11,282 ，对应预印本 arXiv:2604.26962）在 2026 年完成了约 20 万行代码的 Agent-Native 重构并迭代至 v1.7.4 。</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+                
+            <a class="continue-card" href="../../archives/t3code-coding-agent-control-plane/">
+              <img src="../../assets/frieren/frieren-01.jpg" alt="T3 Code：把 Claude Code、Codex 与本地编码 Agent 装进跨端统一控制面" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-12-02</div>
+                <div class="continue-card-title">T3 Code：把 Claude Code、Codex 与本地编码 Agent 装进跨端统一控制面</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/openmausbot-local-first-agent-roster-vm/">
+              <img src="../../assets/frieren/frieren-05.jpg" alt="OpenMausBot：给每个 AI 机器人配一台独立虚拟机的本地多智能体桌面" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-11-28</div>
+                <div class="continue-card-title">OpenMausBot：给每个 AI 机器人配一台独立虚拟机的本地多智能体桌面</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/hyperframes-html-to-mp4-video-engine/">
+              <img src="../../assets/frieren/frieren-06.jpg" alt="HyperFrames：HeyGen 开源的 HTML 编程式 AI 视频剪辑与渲染引擎" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-11-27</div>
+                <div class="continue-card-title">HyperFrames：HeyGen 开源的 HTML 编程式 AI 视频剪辑与渲染引擎</div>
+              </div>
+            </a>
+            
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于人工智能底层原理、推理系统与开源项目解析。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (39)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+    
+  </div>
+
+  <script src="../../assets/article.js?v=20261231d"></script>
+</body>
+</html>

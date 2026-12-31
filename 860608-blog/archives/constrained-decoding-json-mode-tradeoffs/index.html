@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>让模型只输出合法 JSON：约束解码做了什么，代价是什么 · Aureole Journal</title>
+  <meta name="description" content="JSON mode 不是提示词写得好，而是每一步采样之前把非法 token 的概率直接改成 0。它能保证语法合法，但也会改变生成路径——最坏的情况是把链式推理一起切掉。 提示词为什么管不住 JSON 模型每一步只做一件事：从当前分布里采一个 token。提示词只是让合规 token 的概率变高，没有把违规 token " />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/constrained-decoding-json-mode-tradeoffs/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="让模型只输出合法 JSON：约束解码做了什么，代价是什么" />
+  <meta property="og:description" content="JSON mode 不是提示词写得好，而是每一步采样之前把非法 token 的概率直接改成 0。它能保证语法合法，但也会改变生成路径——最坏的情况是把链式推理一起切掉。 提示词为什么管不住 JSON 模型每一步只做一件事：从当前分布里采一个 token。提示词只是让合规 token 的概率变高，没有把违规 token " />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/constrained-decoding-json-mode-tradeoffs/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-06.jpg" />
+  <meta property="article:published_time" content="2026-11-04" />
+  <meta property="article:section" content="AI应用" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="让模型只输出合法 JSON：约束解码做了什么，代价是什么" />
+  <meta name="twitter:description" content="JSON mode 不是提示词写得好，而是每一步采样之前把非法 token 的概率直接改成 0。它能保证语法合法，但也会改变生成路径——最坏的情况是把链式推理一起切掉。 提示词为什么管不住 JSON 模型每一步只做一件事：从当前分布里采一个 token。提示词只是让合规 token 的概率变高，没有把违规 token " />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-06.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../constrained-decoding-json-mode-tradeoffs/"},"headline":"让模型只输出合法 JSON：约束解码做了什么，代价是什么","description":"JSON mode 不是提示词写得好，而是每一步采样之前把非法 token 的概率直接改成 0。它能保证语法合法，但也会改变生成路径——最坏的情况是把链式推理一起切掉。 提示词为什么管不住 JSON 模型每一步只做一件事：从当前分布里采一个 token。提示词只是让合规 token 的概率变高，没有把违规 token ","image":"../../assets/frieren/frieren-06.jpg","datePublished":"2026-11-04","dateModified":"2026-11-04","inLanguage":"zh-CN","articleSection":"AI应用","keywords":"AI, 大模型","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI应用","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"让模型只输出合法 JSON：约束解码做了什么，代价是什么","item":"../constrained-decoding-json-mode-tradeoffs/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231a" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+    
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
+          <path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="20" cy="20" r="2.2" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+    
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI应用</a>
+          <span>/</span>
+          <span>让模型只输出合法 JSON：约束解码做了什么，代价是什么</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">让模型只输出合法 JSON：约束解码做了什么，代价是什么</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI应用</span>
+            <span>Published 2026-11-04</span>
+            <span>·</span>
+            <span>约 2821 字</span>
+            <span>·</span>
+            <span>7 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-06.jpg" alt="让模型只输出合法 JSON：约束解码做了什么，代价是什么" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+              <a class="toc-link " href="#json">提示词为什么管不住 JSON</a>
+<a class="toc-link " href="#_1">在采样之前动手</a>
+<a class="toc-link " href="#cpu">每步重算一遍，CPU 会先撑不住</a>
+<a class="toc-link " href="#_2">代价：约束越紧，分数越低</a>
+<a class="toc-link " href="#_3">落地时的几个坑</a>
+<a class="toc-link " href="#_4">一句话</a>
+<a class="toc-link " href="#_5">相关链接</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+                <p>JSON mode 不是提示词写得好，而是每一步采样之前把非法 token 的概率直接改成 0。它能保证语法合法，但也会改变生成路径——最坏的情况是把链式推理一起切掉。</p>
+<h2 id="json">提示词为什么管不住 JSON</h2>
+<p>模型每一步只做一件事：从当前分布里采一个 token。提示词只是让合规 token 的概率变高，没有把违规 token 的概率变成 0。</p>
+<p>温度大于 0 时，一份 200 token 的 JSON 要全对，需要每一步都对。单步 99.5% 看着不低，连乘 200 次是 0.995^200 ≈ 37%。结构越长，越接近抽奖。</p>
+<p>所以靠提示词做结构化输出，本质上是在做"事后补救加重试"。重试一次就是一次额外的完整前向，代价最后都落在延迟上。</p>
+<h2 id="_1">在采样之前动手</h2>
+<p>约束解码维护一个 grammar 的内部状态：站在当前位置，下一个字符允许是什么。</p>
+<p>模型吐出 logits 之后，按当前状态生成一张 mask，把不允许的 token 置为 -inf，再 softmax、再采样。违规 token 的概率是严格的 0，不是"很小"。</p>
+<p>边界要讲清楚：<strong>它约束的是形状，不是内容</strong>。<code>{"age": 999999}</code> 和 <code>{"city": "火星"}</code> 都是合法 JSON。schema 里没写 <code>minimum</code>，模型给什么都不违反约束。别把"输出能 parse"当成"输出是对的"。</p>
+<h2 id="cpu">每步重算一遍，CPU 会先撑不住</h2>
+<p>朴素实现是拿整个词表的每个 token 去自动机里走一遍。单序列还能接受，大 batch 下 CPU 直接成为瓶颈，GPU 在前面等 mask。</p>
+<p>Outlines（Willard &amp; Louf，arXiv:2307.09702）的做法是把正则或 JSON Schema 编成有限状态机，然后预计算一张 <code>(状态, token) → 下一状态</code> 的索引。编译一次，之后每步只查表。</p>
+<p>但 JSON Schema 不是正则语言。任意深度的嵌套、括号配对、递归 <code>$ref</code>，有限状态机表达不了，得换成上下文无关文法加下推自动机。</p>
+<p>XGrammar（arXiv:2411.15100，MLSys'25）在这里做了一个关键切分：把词表分成"上下文无关 token"（只看当前字符级状态就能判定，占绝大多数）和"上下文相关 token"（要看栈深度，比如闭合括号此刻该不该出现）。前者离线预计算成 bitmask 缓存，后者用持久化栈快速校验，再把 mask 计算放到 CPU 上与 GPU 前向重叠。</p>
+<p>它技术报告里的消融很说明问题：未优化基线 65.8ms/token，节点合并后 38.3ms，加上自适应 mask 缓存 0.154ms，全部优化约 0.018ms。前两档是百分点级的工程量，真正的分水岭是"能提前算的全部提前算掉"。</p>
+<h2 id="_2">代价：约束越紧，分数越低</h2>
+<p>"Let Me Speak Freely?"（arXiv:2408.02442）测了三种强度的结构化生成：constrained decoding（即 JSON mode）、格式限制提示词、NL-to-Format（先自由作答再转格式）。结论是严格约束下推理分数下降，而且越严降得越多。</p>
+<p>更有价值的是它对机制的解释：GPT-3.5-turbo 在 JSON mode 下，<strong>100% 的响应把 <code>answer</code> 键排在 <code>reason</code> 之前</strong>，于是模型直接给答案，链式推理根本没发生。</p>
+<p>问题不在 JSON，在于 <strong>schema 的字段顺序就是 token 的生成顺序</strong>。模型只能顺着你写的顺序吐字。把它设计成"先结论后过程"，等于禁止它先想再答。</p>
+<p>这也解释了另一个数字：同一篇论文里，LLaMA 3 8B 在 Last Letter 任务上 JSON 格式的解析错误率只有 0.148%，但分数差了 38.15%。差三十多个点不是 parse 失败，是生成过程本身变了。</p>
+<p>反直觉的是，<strong>分类任务在约束下反而变好</strong>。把输出空间压到几个候选，对"从 N 个里挑一个"是净收益，对"要先想几步"是净损失。同一套配置，换个任务方向结论就反了。</p>
+<p>补救有两条：把 <code>reasoning</code> 或 <code>analysis</code> 字段放到 schema 第一位，或者改用 NL-to-Format 分两步走——先自由推理，再二次转格式。后者多一次调用，但把内容和格式解耦了。</p>
+<h2 id="_3">落地时的几个坑</h2>
+<p>vLLM 在 v0.12.0 移除了 <code>guided_json</code>、<code>guided_regex</code>、<code>guided_choice</code>、<code>guided_grammar</code>，统一收进 <code>structured_outputs</code>。按老文档写的代码升级后会直接失效。</p>
+<pre><code class="language-python"># 旧写法，v0.12.0 起移除
+# extra_body={&quot;guided_json&quot;: json_schema}
+
+# 新写法
+completion = client.chat.completions.create(
+    model=model,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;...&quot;}],
+    extra_body={&quot;structured_outputs&quot;: {&quot;json&quot;: json_schema}},
+)
+</code></pre>
+<p>三个容易忽略的点：</p>
+<ul>
+<li><strong>regex 方言不同</strong>。xgrammar、guidance、outlines 走 Rust 风格正则，lm-format-enforcer 走 Python <code>re</code>。换 backend 会改变哪些 token 被允许，输出也跟着变。lm-format-enforcer 从 v0.33.0 起弃用，v0.35.0 移除。</li>
+<li><strong>推理模型默认可能不约束思考段</strong>。Qwen3 Coder 在 reasoning 内容没有被单独解析出来时，结构化输出可能被关掉（v0.11.2+），需要显式打开 <code>--structured-outputs-config.enable_in_reasoning=True</code>。</li>
+<li><strong>grammar 写错会走进死胡同</strong>。一旦到达没有任何合法后继 token 的状态，引擎只能强制 EOS，你拿到的是一段被截断的 JSON。schema 上线前拿边界样本压一遍。</li>
+</ul>
+<h2 id="_4">一句话</h2>
+<p>约束解码把"格式正确"从概率问题变成了确定性问题，代价是输出空间被压窄，窄到有可能连推理路径一起切掉。</p>
+<h2 id="_5">相关链接</h2>
+<ul>
+<li>Outlines：<a href="https://github.com/dottxt-ai/outlines">https://github.com/dottxt-ai/outlines</a>；方法论文《Efficient Guided Generation for Large Language Models》<a href="https://arxiv.org/abs/2307.09702">https://arxiv.org/abs/2307.09702</a></li>
+<li>XGrammar：<a href="https://github.com/mlc-ai/xgrammar">https://github.com/mlc-ai/xgrammar</a>；技术报告 <a href="https://arxiv.org/abs/2411.15100">https://arxiv.org/abs/2411.15100</a></li>
+<li>vLLM：<a href="https://github.com/vllm-project/vllm">https://github.com/vllm-project/vllm</a>；结构化输出文档 <a href="https://docs.vllm.ai/en/latest/features/structured_outputs.html">https://docs.vllm.ai/en/latest/features/structured_outputs.html</a></li>
+<li>《Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models》<a href="https://arxiv.org/abs/2408.02442">https://arxiv.org/abs/2408.02442</a></li>
+</ul>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>JSON mode 不是提示词写得好，而是每一步采样之前把非法 token 的概率直接改成 0。它能保证语法合法，但也会改变生成路径——最坏的情况是把链式推理一起切掉。 提示词为什么管不住 JSON 模型每一步只做一件事：从当前分布里采一个 token。提示词只是让合规 token 的概率变高，没有把违规 token 的概率变成 0。</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+                
+            <a class="continue-card" href="../../archives/impeccable-design-vocabulary-and-slop-detector/">
+              <img src="../../assets/frieren/frieren-03.jpg" alt="Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI应用 · 2026-11-30</div>
+                <div class="continue-card-title">Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/hallmark-fifty-themes-anti-ai-slop-skill/">
+              <img src="../../assets/frieren/frieren-04.jpg" alt="Hallmark：Together AI 开源的 50 套材质主题与三级门禁设计 Skill" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI应用 · 2026-11-29</div>
+                <div class="continue-card-title">Hallmark：Together AI 开源的 50 套材质主题与三级门禁设计 Skill</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/ffmpeg-skill-41-tools-and-mcp-contract/">
+              <img src="../../assets/frieren/frieren-09.jpg" alt="ffmpeg-skill：41 个零云端视频工具与“运行时契约派生”MCP 设计哲学" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI应用 · 2026-11-24</div>
+                <div class="continue-card-title">ffmpeg-skill：41 个零云端视频工具与“运行时契约派生”MCP 设计哲学</div>
+              </div>
+            </a>
+            
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于人工智能底层原理、推理系统与开源项目解析。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (39)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+    
+  </div>
+
+  <script src="../../assets/article.js?v=20261231d"></script>
+</body>
+</html>

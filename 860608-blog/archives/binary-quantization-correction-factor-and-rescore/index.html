@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>二值量化的 0.8 修正因子与 1/√D 误差界：rescore 由间距比决定 · Aureole Journal</title>
+  <meta name="description" content="一比特量化把单位向量每一维压成一个符号位。1024 维向量的检索码为 128 字节，float32 需要 4096 字节，压缩比 32 倍。代价落在内积估计上：误差随维度按 1/√D 收缩，量级可解析。D=1024、采用实测修正因子时，单条内积估计的标准差为 0.024，ε0=1.9 对应的置信半宽为 0.045。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/binary-quantization-correction-factor-and-rescore/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="二值量化的 0.8 修正因子与 1/√D 误差界：rescore 由间距比决定" />
+  <meta property="og:description" content="一比特量化把单位向量每一维压成一个符号位。1024 维向量的检索码为 128 字节，float32 需要 4096 字节，压缩比 32 倍。代价落在内积估计上：误差随维度按 1/√D 收缩，量级可解析。D=1024、采用实测修正因子时，单条内积估计的标准差为 0.024，ε0=1.9 对应的置信半宽为 0.045。" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/binary-quantization-correction-factor-and-rescore/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-19.jpg" />
+  <meta property="article:published_time" content="2026-11-10" />
+  <meta property="article:section" content="AI应用" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="二值量化的 0.8 修正因子与 1/√D 误差界：rescore 由间距比决定" />
+  <meta name="twitter:description" content="一比特量化把单位向量每一维压成一个符号位。1024 维向量的检索码为 128 字节，float32 需要 4096 字节，压缩比 32 倍。代价落在内积估计上：误差随维度按 1/√D 收缩，量级可解析。D=1024、采用实测修正因子时，单条内积估计的标准差为 0.024，ε0=1.9 对应的置信半宽为 0.045。" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-19.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../binary-quantization-correction-factor-and-rescore/"},"headline":"二值量化的 0.8 修正因子与 1/√D 误差界：rescore 由间距比决定","description":"一比特量化把单位向量每一维压成一个符号位。1024 维向量的检索码为 128 字节，float32 需要 4096 字节，压缩比 32 倍。代价落在内积估计上：误差随维度按 1/√D 收缩，量级可解析。D=1024、采用实测修正因子时，单条内积估计的标准差为 0.024，ε0=1.9 对应的置信半宽为 0.045。","image":"../../assets/frieren/frieren-19.jpg","datePublished":"2026-11-10","dateModified":"2026-11-10","inLanguage":"zh-CN","articleSection":"AI应用","keywords":"AI, 大模型","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI应用","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"二值量化的 0.8 修正因子与 1/√D 误差界：rescore 由间距比决定","item":"../binary-quantization-correction-factor-and-rescore/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231a" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+    
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
+          <path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="20" cy="20" r="2.2" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+    
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI应用</a>
+          <span>/</span>
+          <span>二值量化的 0.8 修正因子与 1/√D 误差界：rescore 由间距比决定</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">二值量化的 0.8 修正因子与 1/√D 误差界：rescore 由间距比决定</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI应用</span>
+            <span>Published 2026-11-10</span>
+            <span>·</span>
+            <span>约 4568 字</span>
+            <span>·</span>
+            <span>11 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-19.jpg" alt="二值量化的 0.8 修正因子与 1/√D 误差界：rescore 由间距比决定" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+              <a class="toc-link " href="#_1">符号码需要一次随机正交变换</a>
+<a class="toc-link " href="#08">0.8 这个因子：分母存在的原因与代价</a>
+<a class="toc-link " href="#019-1d">误差界是绝对的：ε0=1.9 与 1/√D</a>
+<a class="toc-link " href="#_2">排序可用性由间距比决定</a>
+<a class="toc-link " href="#4">重排判据是下界，查询侧保留 4 位</a>
+<a class="toc-link " href="#_3">边界与代价</a>
+<a class="toc-link " href="#_4">相关链接</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+                <p>一比特量化把单位向量每一维压成一个符号位。1024 维向量的检索码为 128 字节，float32 需要 4096 字节，压缩比 32 倍。代价落在内积估计上：误差随维度按 1/√D 收缩，量级可解析。D=1024、采用实测修正因子时，单条内积估计的标准差为 0.024，ε0=1.9 对应的置信半宽为 0.045。这组数字本身不决定可用性，决定可用性的是 top-k 边界处的真实间距与误差之比。间距与误差同按 1/√D 缩放，该比值不随维度提升而改善，rescore 因此难以省略。</p>
+<h2 id="_1">符号码需要一次随机正交变换</h2>
+<p>取单位向量 x，量化码为 x̄ = sign(Px)/√D，每个分量取 ±1/√D（RaBitQ，SIGMOD'24，§3.1）。设 ō 为对应的单位化码向量，真实内积 ⟨o,q⟩ 与估计内积 ⟨ō,q⟩ 之间的几何关系为</p>
+<pre><code>⟨ō,q⟩ = ⟨ō,o⟩·⟨o,q⟩ + ⟨ō,e₁⟩·√(1-⟨o,q⟩²)
+</code></pre>
+<p>其中 e₁ 是 q 在 o 正交补方向上的单位向量（该文 Lemma 3.1）。第二项是误差来源：e₁ 依赖查询向量，索引阶段无法预计算，查询阶段不读取原向量也无法精算。</p>
+<p>正交矩阵 P 的作用在此处显现。ō 取自随机化后的码本，⟨ō,e₁⟩ 的期望恰为 0，偏离量以 1/√D 的概率界收敛（§3.2.1）。没有这层随机性，误差项既不零均值也不可界，任何修正都失去依据。P 在索引阶段生成一次，查询向量按同一矩阵旋转，因为 P 正交，⟨ō,q⟩ 等价于 ⟨Px̄, Pq⟩，旋转本身不增加查询开销。</p>
+<p>旋转带来的收益集中在误差可分析性上，不在精度本身。同一批各向同性数据、D=1024，带旋转与不带旋转的 recall@10 分别为 0.293 与 0.243，差异有限；而未旋转时 ⟨ō,e₁⟩ 的分布退化为依赖坐标轴的形式，0.8 这个因子与 1/√D 的界均无法成立。</p>
+<h2 id="08">0.8 这个因子：分母存在的原因与代价</h2>
+<p>把上式两边除以 ⟨ō,o⟩，得到估计量 ⟨ō,q⟩/⟨ō,o⟩，其误差项均值为 0，估计无偏（Theorem 3.2）。分母是码向量与原向量的内积，索引阶段可算，逐条存储。</p>
+<p>论文给出该期望在 D∈[10²,10⁶] 区间为 0.798–0.800，几乎与数据分布无关。本机对各向同性高斯数据实测（D 取 256 至 3072，每档 4000 条数据、30 条查询，numpy 随机种子 20261110）：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>维度 D</th>
+<th>实测 ⟨ō,o⟩</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>256</td>
+<td>0.7994</td>
+</tr>
+<tr>
+<td>512</td>
+<td>0.7989</td>
+</tr>
+<tr>
+<td>1024</td>
+<td>0.7983</td>
+</tr>
+<tr>
+<td>1536</td>
+<td>0.7982</td>
+</tr>
+<tr>
+<td>3072</td>
+<td>0.7978</td>
+</tr>
+</tbody>
+</table></div>
+<p>直接使用 ⟨ō,q⟩ 会把内积系统性压低约 20%。压低比例并不恒定，它随向量自身与码的夹角变化，因此修正因子须逐条存储，不能替换为常数 0.8。代价是每向量多 4 字节：1024 维时检索码从 128 B 增至 132 B，相对 float32 仍是 32 倍量级。放到 100 万条向量的规模上，float32 原始向量占 4.1 GB，1 位码加因子占 132 MB，压缩比 31 倍；修正因子占用的 3% 换取的是全部估计值的无偏性。</p>
+<h2 id="019-1d">误差界是绝对的：ε0=1.9 与 1/√D</h2>
+<p>估计量的置信区间为</p>
+<pre><code>|est − ⟨o,q⟩| ≤ √((1−a²)/a²) · ε0/√(D−1),  a = ⟨ō,o⟩
+</code></pre>
+<p>失败概率为 2exp(−c₀ε0²)，随 ε0 的平方指数衰减（Eq.14）。实测取 ε0=1.9。代入 a=0.798、D=1024，半宽为 0.0448；D=3072 时 0.0259；D=256 时 0.0894。该界是加性的，与数据分布无关，只在向量已归一化的前提下成立。</p>
+<p>实测误差随维度的下降速度与理论一致。同一批各向同性数据上，误差的均方根与 √D 的乘积在五档维度间稳定在 0.752–0.755：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>D</th>
+<th>gap(第 10 与第 11 名)</th>
+<th>RMSE</th>
+<th>gap·√D</th>
+<th>RMSE·√D</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>256</td>
+<td>0.002089</td>
+<td>0.04703</td>
+<td>0.0334</td>
+<td>0.7525</td>
+</tr>
+<tr>
+<td>512</td>
+<td>0.001489</td>
+<td>0.03331</td>
+<td>0.0337</td>
+<td>0.7538</td>
+</tr>
+<tr>
+<td>1024</td>
+<td>0.000955</td>
+<td>0.02361</td>
+<td>0.0306</td>
+<td>0.7554</td>
+</tr>
+<tr>
+<td>1536</td>
+<td>0.000768</td>
+<td>0.01925</td>
+<td>0.0301</td>
+<td>0.7546</td>
+</tr>
+<tr>
+<td>3072</td>
+<td>0.000410</td>
+<td>0.01360</td>
+<td>0.0227</td>
+<td>0.7540</td>
+</tr>
+</tbody>
+</table></div>
+<p>RMSE 约为置信半宽的一半，这与 ε0=1.9 取在分布尾部相一致。</p>
+<p>该界在理论上无法再收紧：已有结果证明，对 D 维向量与 D 位的短码，没有方法能给出比 O(1/√D) 更紧的界（§3.2.2 所引定理），因此 1 位量化的精度上限由码长本身决定。降低误差的唯一途径是增加每维位数，代价直接反映在压缩比上：1.5 位为 21 倍，2 位为 16 倍。Qdrant 文档把这三档列为独立编码选项，正是这条连续的取舍曲线。</p>
+<h2 id="_2">排序可用性由间距比决定</h2>
+<p>上一张表的后两列给出了关键事实：间距与误差同步按 1/√D 下降，比值停在 0.030–0.045。对应 recall@10（4 倍 oversampling 后精排）在 D=256 至 3072 之间落在 0.24–0.33，无单调趋势。对各向同性数据，把维度提高 12 倍不会让 1 位码变得可排序。</p>
+<p>真实 embedding 的可用性来自几何结构的另一侧。其内在维度远小于名义维度，向量分布高度各向异性，top-k 间距的下降速度慢于 1/√D。Qdrant 官方文档记录的一组数据可作对照（DBpedia 100K，100 条查询，1 位量化）：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>模型与维度</th>
+<th>关闭 rescoring</th>
+<th>开启 rescoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>text-embedding-3-large, 3072</td>
+<td>76%–77%</td>
+<td>97%–99%</td>
+</tr>
+<tr>
+<td>text-embedding-3-small, 512</td>
+<td>53%–55%</td>
+<td>71%–91%</td>
+</tr>
+</tbody>
+</table></div>
+<p>同一份文档要求向量分布居中（centered distribution），并把 1 位量化的适用范围限定在高维向量。这两条限制指向同一件事：符号码保留的是方向信息，公共分量会占据符号位，间距比才是决定量。</p>
+<h2 id="4">重排判据是下界，查询侧保留 4 位</h2>
+<p>乘积量化系列方法在查询时设一个固定的重排候选数，该参数按数据集经验调整，同一取值在不同数据集上表现差异很大。RaBitQ 改用误差界剪枝：若某向量的估计距离下界大于当前最近邻的精确距离，直接丢弃；否则读取原向量精算（§4）。重排规模因此随数据分布自动变化，没有需要调的超参数。</p>
+<p>查询向量本身也做量化。q′ 的分量用 Bq 位均匀标量量化，取值范围按 [v_l, v_r] 等分，舍入时以 t/Δ 的概率向上取整、1−t/Δ 的概率向下取整，使量化误差期望为 0（Eq.18）。定理 3.3 给出 Bq=Θ(log log D) 即可让这部分误差与估计量误差同阶，实测 Bq=4 时引入的误差可忽略（§5.2.5）。数据侧 1 位、查询侧 4 位，构成非对称量化。</p>
+<p>应用层按同一分工暴露接口。Qdrant 在 binary 配置内提供 <code>query_encoding</code>（<code>default</code>/<code>binary</code>、<code>scalar8bits</code>、<code>scalar4bits</code>）与 <code>encoding</code>（<code>two_bits</code>、<code>one_and_half_bits</code>），后两组选项在 v1.15 引入，用于压低低维模型的精度损失。查询侧多出的 3 位只作用于单条查询向量，不进入索引存储。</p>
+<h2 id="_3">边界与代价</h2>
+<p>平台侧的两个默认值反映了上述判断。Qdrant 对 1 位与 1.5/2 位量化默认开启 rescore，8 位与 4 位默认关闭；oversampling 建议以 3 起步。Elasticsearch 的 bbq 降低内存 96%（32 倍），索引类型为 <code>bbq_hnsw</code> / <code>bbq_flat</code> / <code>bbq_disk</code>，当前文档中 float 向量的默认类型为 <code>bbq_hnsw</code>（≥384 维）与 <code>int8_hnsw</code>（&lt;384 维），<code>rescore_vector.oversample</code> 为必填字段，取值须在 (1.0, 10.0) 或恰为 0。</p>
+<p>3 倍这个起步值在实测中偏保守。聚类结构数据、D=1024 下逐档测得的 recall@10 为：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>oversample</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>recall@10</td>
+<td>0.347</td>
+<td>0.617</td>
+<td>0.830</td>
+<td>0.970</td>
+<td>1.000</td>
+</tr>
+</tbody>
+</table></div>
+<p>四类失效条件：</p>
+<ol>
+<li>分布未居中。向数据与查询同时叠加共同均值后，4 倍 oversample 下 recall 从 0.544 降至 0.206（均值强度 1.5），无 rescore 时从 0.247 降至 0.091。公共分量占据符号位，有效判别位减少。RaBitQ 的应对方式是把量化对象换成分片质心的残差：索引阶段先用 KMeans 分桶，按各桶质心归一化后再取符号（§4），使残差范数远小于原向量范数，加性界随之可推为相对误差（§3.2.2）。这条改动把"分布须居中"从数据前提变回可执行的索引步骤。</li>
+<li>候选距离近似平局。两条候选的精确距离极近时，任何距离估计器都无法给出正确次序，重排亦无从恢复（§4 明确承认该限制）。</li>
+<li>原向量不可取。原向量仅存磁盘时，rescore 会显著降低搜索速度（Qdrant 文档原话），Elasticsearch 为此保留原始 float 于磁盘，磁盘增量约 3.1%。</li>
+<li>维度或元素类型不满足约束。1 位量化在小于 1000 维时精度损失明显（Qdrant 文档），Elasticsearch 硬性要求维度大于 64，<code>int4</code> 另要求维度为偶数。</li>
+</ol>
+<p>改动时的最小可运行形态：</p>
+<pre><code class="language-python">import numpy as np
+
+P, _ = np.linalg.qr(np.random.randn(D, D))       # 索引阶段一次
+code = np.sign(X @ P.T) / np.sqrt(D)              # X: (N, D) 已归一化
+a = np.einsum('ij,ij-&gt;i', code, X @ P.T)          # &lt;o_bar, o&gt;，与码同存
+score = (code @ (q @ P.T).T) / a[:, None]         # 查询阶段，含修正
+</code></pre>
+<p>Qdrant 侧的等价配置：</p>
+<pre><code class="language-json">PUT /collections/docs
+{&quot;vectors&quot;: {&quot;size&quot;: 1024, &quot;distance&quot;: &quot;Cosine&quot;},
+ &quot;quantization_config&quot;: {&quot;binary&quot;: {&quot;memory&quot;: &quot;pinned&quot;}}}
+</code></pre>
+<pre><code class="language-json">POST /collections/docs/points/query
+{&quot;query&quot;: [0.2, 0.1, 0.9], &quot;limit&quot;: 10,
+ &quot;params&quot;: {&quot;quantization&quot;: {&quot;rescore&quot;: true, &quot;oversampling&quot;: 4.0}}}
+</code></pre>
+<p>Elasticsearch 侧：</p>
+<pre><code class="language-json">PUT docs
+{&quot;mappings&quot;: {&quot;properties&quot;: {&quot;v&quot;: {&quot;type&quot;: &quot;dense_vector&quot;, &quot;dims&quot;: 1024,
+  &quot;index&quot;: true, &quot;index_options&quot;: {&quot;type&quot;: &quot;bbq_hnsw&quot;},
+  &quot;rescore_vector&quot;: {&quot;oversample&quot;: 3.0}}}}}
+</code></pre>
+<p>一比特码省下的 31/32 是存储与带宽，排序正确性仍需从原向量取回；rescore 是否开启、oversample 取多少，由间距比与召回目标共同决定，不由维度数值决定。</p>
+<h2 id="_4">相关链接</h2>
+<ul>
+<li>RaBitQ 论文与开源实现：<a href="https://arxiv.org/abs/2405.12497">https://arxiv.org/abs/2405.12497</a>、<a href="https://github.com/gaoj0017/RaBitQ">https://github.com/gaoj0017/RaBitQ</a></li>
+<li>Qdrant 量化文档：<a href="https://qdrant.tech/documentation/guides/quantization/">https://qdrant.tech/documentation/guides/quantization/</a></li>
+<li>Elasticsearch dense_vector 映射参考：<a href="https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector">https://www.elastic.co/docs/reference/elasticsearch/mapping-reference/dense-vector</a></li>
+</ul>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>一比特量化把单位向量每一维压成一个符号位。1024 维向量的检索码为 128 字节，float32 需要 4096 字节，压缩比 32 倍。代价落在内积估计上：误差随维度按 1/√D 收缩，量级可解析。D=1024、采用实测修正因子时，单条内积估计的标准差为 0.024，ε0=1.9 对应的置信半宽为 0.045。</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+                
+            <a class="continue-card" href="../../archives/impeccable-design-vocabulary-and-slop-detector/">
+              <img src="../../assets/frieren/frieren-03.jpg" alt="Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI应用 · 2026-11-30</div>
+                <div class="continue-card-title">Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/hallmark-fifty-themes-anti-ai-slop-skill/">
+              <img src="../../assets/frieren/frieren-04.jpg" alt="Hallmark：Together AI 开源的 50 套材质主题与三级门禁设计 Skill" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI应用 · 2026-11-29</div>
+                <div class="continue-card-title">Hallmark：Together AI 开源的 50 套材质主题与三级门禁设计 Skill</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/ffmpeg-skill-41-tools-and-mcp-contract/">
+              <img src="../../assets/frieren/frieren-09.jpg" alt="ffmpeg-skill：41 个零云端视频工具与“运行时契约派生”MCP 设计哲学" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI应用 · 2026-11-24</div>
+                <div class="continue-card-title">ffmpeg-skill：41 个零云端视频工具与“运行时契约派生”MCP 设计哲学</div>
+              </div>
+            </a>
+            
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于人工智能底层原理、推理系统与开源项目解析。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (39)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+    
+  </div>
+
+  <script src="../../assets/article.js?v=20261231d"></script>
+</body>
+</html>

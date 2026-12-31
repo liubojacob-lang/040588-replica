@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器 · Aureole Journal</title>
+  <meta name="description" content="只要不给额外约束，几乎所有主流编码 Agent 生成的前端页面都会陷入同一套“AI 审美舒适区”：全站 Inter 字体、紫蓝渐变卡片嵌套卡片、白底配圆角小图标。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/impeccable-design-vocabulary-and-slop-detector/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器" />
+  <meta property="og:description" content="只要不给额外约束，几乎所有主流编码 Agent 生成的前端页面都会陷入同一套“AI 审美舒适区”：全站 Inter 字体、紫蓝渐变卡片嵌套卡片、白底配圆角小图标。" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/impeccable-design-vocabulary-and-slop-detector/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-03.jpg" />
+  <meta property="article:published_time" content="2026-11-30" />
+  <meta property="article:section" content="AI应用" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器" />
+  <meta name="twitter:description" content="只要不给额外约束，几乎所有主流编码 Agent 生成的前端页面都会陷入同一套“AI 审美舒适区”：全站 Inter 字体、紫蓝渐变卡片嵌套卡片、白底配圆角小图标。" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-03.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../impeccable-design-vocabulary-and-slop-detector/"},"headline":"Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器","description":"只要不给额外约束，几乎所有主流编码 Agent 生成的前端页面都会陷入同一套“AI 审美舒适区”：全站 Inter 字体、紫蓝渐变卡片嵌套卡片、白底配圆角小图标。","image":"../../assets/frieren/frieren-03.jpg","datePublished":"2026-11-30","dateModified":"2026-11-30","inLanguage":"zh-CN","articleSection":"AI应用","keywords":"前端设计, Agent Skills, Anti-AI-Slop","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI应用","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器","item":"../impeccable-design-vocabulary-and-slop-detector/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231a" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+    
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
+          <path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="20" cy="20" r="2.2" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+    
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI应用</a>
+          <span>/</span>
+          <span>Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI应用</span>
+            <span>Published 2026-11-30</span>
+            <span>·</span>
+            <span>约 1170 字</span>
+            <span>·</span>
+            <span>3 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-03.jpg" alt="Impeccable：给编码 Agent 装上设计词表与 62 条“AI 味”检测器" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+              <a class="toc-link " href="#sec-1">24 个可执行的设计词汇，替代模糊的“改好看点”</a>
+<a class="toc-link " href="#sec-2">62 条确定性 Slop Detector：不靠模型、不耗 Key</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+                <p>只要不给额外约束，几乎所有主流编码 Agent 生成的前端页面都会陷入同一套“AI 审美舒适区”：全站 <code>Inter</code> 字体、紫蓝渐变卡片嵌套卡片、白底配圆角小图标。曾深度参与 Chrome DevTools 与 AMP 生态的 Paul Bakaus 开源的 <a href="https://github.com/pbakaus/impeccable" target="_blank" rel="noopener noreferrer">pbakaus/impeccable</a>（总 Star 120,964，本月新增 <strong>+21,211</strong>），从 Anthropic 的 <code>frontend-design</code> 技能演化而来，给出了一套完整的“语言词表 + 审查器 + 确定性 Linter”。</p>
+
+<div class="img-compare">
+  <figure class="prose-figure">
+    <img src="../../assets/projects/impeccable-without.webp" alt="未使用 Impeccable 前生成的默认民宿页面" loading="lazy" />
+    <figcaption>未使用 Impeccable：默认奶白底、细衬线与圆角矢量卡片</figcaption>
+  </figure>
+  <figure class="prose-figure">
+    <img src="../../assets/projects/impeccable-with.webp" alt="使用 Impeccable 引导后生成的夜晚海岸悬崖版画风首页" loading="lazy" />
+    <figcaption>使用 Impeccable：围绕海崖夜景版画展开的强视觉叙事构图</figcaption>
+  </figure>
+</div>
+
+<h2 id="sec-1">24 个可执行的设计词汇，替代模糊的“改好看点”</h2>
+<p>人类工程师常对 Agent 说“让页面更有高级感”，这种模糊提示词只会迫使模型猜测常规套路。<code>impeccable</code> 先通过 <code>/impeccable init</code> 读取代码库生成 <code>PRODUCT.md</code> 与 <code>DESIGN.md</code> 上下文锚点，再将视觉修改拆成 24 个单目标精确指令：</p>
+<ul>
+  <li><strong>方向调控（Steer）：</strong><code>bolder</code>（放大对比与张力）、<code>quieter</code>（克制降噪）、<code>distill</code>（剔除冗余视觉元素）、<code>typeset</code>（重排字阶）、<code>overdrive</code>（引入 Shader 与滚动物理动效）。</li>
+  <li><strong>评审审计（Review）：</strong><code>critique</code> 按可用性启发式给出评分与优先改动清单；<code>audit</code> 输出分 P0–P3 级别的工程报告（可访问性、对比度、响应式与主题切换）。</li>
+  <li><strong>浏览器实时迭代（<code>live</code>）：</strong>直接在运行中的 Vite / Next / SvelteKit / Astro 页面叠加浮层，点选某个组件即可原地热切换多种变体并写回源码。</li>
+</ul>
+
+<h2 id="sec-2">62 条确定性 Slop Detector：不靠模型、不耗 Key</h2>
+<p>除了提示词层面的 Skill，<code>impeccable</code> 最具工程含金量的是它自带一套原生二进制规则引擎，不调用任何外部 LLM 或 API Key，即可在三条路径运行 <strong>62 条反“AI 味”检测规则</strong>：</p>
+<pre><code># 1. 在开发机为 Claude Code / Cursor / Codex / Antigravity 等 20 种工具安装 Skill 与 Hook
+npx impeccable install
+
+# 2. 在本地终端或 CI 扫描源码目录与真实渲染后的页面
+npx impeccable detect src/
+npx impeccable detect http://localhost:5173
+npx impeccable detect --sarif src/ &gt; impeccable.sarif</code></pre>
+<p>当发现 <code>overused-font</code>（滥用 Inter）、低对比度白字浅背景或过挤内边距等问题时，CLI 返回退出码 <code>2</code> 并输出 SARIF 2.1.0，可以直接接入 GitHub Code Scanning 在 PR 中卡住低质量 AI 生成界面；编辑 Hook 则会在 Agent 宣称“已完成”之前把问题退回给 Agent 现场修好。</p>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>只要不给额外约束，几乎所有主流编码 Agent 生成的前端页面都会陷入同一套“AI 审美舒适区”：全站 Inter 字体、紫蓝渐变卡片嵌套卡片、白底配圆角小图标。</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+                
+            <a class="continue-card" href="../../archives/hallmark-fifty-themes-anti-ai-slop-skill/">
+              <img src="../../assets/frieren/frieren-04.jpg" alt="Hallmark：Together AI 开源的 50 套材质主题与三级门禁设计 Skill" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI应用 · 2026-11-29</div>
+                <div class="continue-card-title">Hallmark：Together AI 开源的 50 套材质主题与三级门禁设计 Skill</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/ffmpeg-skill-41-tools-and-mcp-contract/">
+              <img src="../../assets/frieren/frieren-09.jpg" alt="ffmpeg-skill：41 个零云端视频工具与“运行时契约派生”MCP 设计哲学" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI应用 · 2026-11-24</div>
+                <div class="continue-card-title">ffmpeg-skill：41 个零云端视频工具与“运行时契约派生”MCP 设计哲学</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/cross-encoder-rerank-cost-token-budget/">
+              <img src="../../assets/frieren/frieren-12.jpg" alt="交叉编码器的重排成本：512 token 预算、候选数线性与分块打分" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI应用 · 2026-11-18</div>
+                <div class="continue-card-title">交叉编码器的重排成本：512 token 预算、候选数线性与分块打分</div>
+              </div>
+            </a>
+            
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于人工智能底层原理、推理系统与开源项目解析。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (39)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+    
+  </div>
+
+  <script src="../../assets/article.js?v=20261231d"></script>
+</body>
+</html>

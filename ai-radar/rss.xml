@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>AI 智讯雷达 · Aureole AI</title>
+    <link>https://860608.xyz/ai-radar/</link>
+    <atom:link href="https://860608.xyz/ai-radar/rss.xml" rel="self" type="application/rss+xml" />
+    <description>每日精选 AI 前沿论文、Agent Skills 与 MCP 生态双语速览。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Thu, 31 Dec 2026 10:14:26 +0800</lastBuildDate>
+    <item>
+      <title>[Paper] MoganOCR-TR 和 TurkishOCR-Bench：一种视觉-语言 OCR 模型和一种用于土耳其语文档解析的页面级基准</title>
+      <link>https://arxiv.org/abs/2612.41708</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.41708</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>多模态与视觉</category>
+      <description>开源 OCR 模型主要在英文和中文文档上进行训练，较小的模型在土耳其语字母、手写和质量较差的扫描件上会出现很多错误。基于编辑距离的指标会平均化这些错误。在一页 2,000 个字符的文本中，</description>
+    </item>
+    <item>
+      <title>[Paper] MnemBound：多租户代理记忆中的片段忠实、事件虚假回忆</title>
+      <link>https://arxiv.org/abs/2612.46914</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.46914</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>Agent 与编排</category>
+      <description>多租户代理内存系统面临的安全属性与跨租户泄露不同：即使实施了访问控制，并且每个检索到的片段都具有真实租户中真实记录的有效出处，代理的</description>
+    </item>
+    <item>
+      <title>[Paper] DesignX：用于基于推荐的视觉设计的编码和生成</title>
+      <link>https://arxiv.org/abs/2612.43775</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.43775</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>多模态与视觉</category>
+      <description>尽管人工智能视觉生成技术近来取得了长足进步，但专业设计仍面临两大挑战：让非专业人士能够创作出专业水准的设计，以及将光栅图像转换为统一且可编辑的光栅表示形式。</description>
+    </item>
+    <item>
+      <title>[Paper] Astreon：用于多波段天文成像的传感器无关型自监督学习</title>
+      <link>https://arxiv.org/abs/2612.45362</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.45362</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>训练与微调</category>
+      <description>天文巡天在不同的波长、空间分辨率和深度下观测天空。这些差异使所学表征在不同仪器之间的转移变得复杂，对于假设存在一组固定</description>
+    </item>
+    <item>
+      <title>[Paper] MapNavBench：在地图与现实世界存在差异的情况下，使用视觉-语言模型诊断导航</title>
+      <link>https://arxiv.org/abs/2612.45578</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.45578</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>大模型与推理</category>
+      <description>机器人是否仅凭游客地图就能在迪士尼乐园中导航，或者使用地震前的地图就能在地震后找到受害者？为人类制作的地图，例如游客地图、平面图和手绘草图，可以让机器人到达指定的</description>
+    </item>
+    <item>
+      <title>[Paper] Omni-Flow：用于复合多模态模型的解耦推理框架</title>
+      <link>https://arxiv.org/abs/2606.31093</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2606.31093</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>多模态与视觉</category>
+      <description>现代大型多模态模型已演变为快速迭代的复合系统，动态组合编码器、语言骨干、扩散/流匹配模块和编解码器。现有框架仍然受到固定阶段的限制</description>
+    </item>
+    <item>
+      <title>[Paper] Cast：具有位置感知的协同定位，用于高效的多智能体大语言模型（LLM）服务</title>
+      <link>https://arxiv.org/abs/2612.46239</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.46239</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>Agent 与编排</category>
+      <description>多智能体系统在不断扩大的上下文中反复调用可识别的智能体，从而为前缀 KV 的重用创造了大量机会。这些机会是否会成为缓存命中取决于哪些代理共享一个服务实例：它们的</description>
+    </item>
+    <item>
+      <title>[Paper] DaCapo：用于分钟级视频的统一实时角色替换</title>
+      <link>https://arxiv.org/abs/2612.41409</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.41409</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>多模态与视觉</category>
+      <description>视频人物替换会将源视频中的人物替换为参考身份，同时保留动作、光线、旁观者和唇形同步。现有方法通常适用于 5-10 秒的短视频片段，并且由于以下原因难以扩展：</description>
+    </item>
+    <item>
+      <title>[Paper] SLALOM：基于视频的流式本地化和长期对象映射</title>
+      <link>https://arxiv.org/abs/2612.42257</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.42257</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>多模态与视觉</category>
+      <description>前馈式3D重建模型根据RGB视频估算摄像机运动和场景几何形状，但通常缺乏对单个对象的持久性表示。我们推出了 SLALOM，这是一个仅使用 RGB 的流式系统，用于联合相机</description>
+    </item>
+    <item>
+      <title>[Paper] FlashLVSM：一种恒定时间视图合成变换器</title>
+      <link>https://arxiv.org/abs/2612.46632</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.46632</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>多模态与视觉</category>
+      <description>潜在场景表示已成为新视图合成的一种有前途的替代方案，它将多视图观测结果编码为所学习的特征，而不依赖于预定义的几何基元或渲染操作。尽管它们</description>
+    </item>
+    <item>
+      <title>[Paper] 对用户有帮助，对他人无害？当“有帮助”与“无害”发生冲突时，用于评估有帮助且无害的 Web 代理的实时服务基准</title>
+      <link>https://arxiv.org/abs/2612.39754</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.39754</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>Agent 与编排</category>
+      <description>如今，Web 代理会在真实网站上为用户预订、购买和发布内容，但如果凡事都照用户要求去做，可能会对其他人造成损害。为只会光顾一家餐厅的用户预订五家餐厅，会导致四张餐桌空着，而只是拒绝该请求</description>
+    </item>
+    <item>
+      <title>[Paper] PointmapVLA：通过以机器人为中心的点图扩展机器人学习</title>
+      <link>https://arxiv.org/abs/2612.43639</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.43639</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>多模态与视觉</category>
+      <description>视觉-语言-行动模型（VLA）在精确操纵方面往往存在困难，因为图像观测结果并不能直接提供物理环境的度量式三维几何信息。我们推出了 PointmapVLA，这是首个在……预训练的 VLA。</description>
+    </item>
+    <item>
+      <title>[Paper] 隐藏在图片中：代理是否可以通过图片秘密沟通？</title>
+      <link>https://arxiv.org/abs/2612.46990</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.46990</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>多模态与视觉</category>
+      <description>基于视觉-语言模型（VLM）构建的智能体可以通过编写图形代码来生成图像，并能够解读其他智能体生成的图像。我们分析了此类智能体是否能够在没有预先商定的编码的情况下通过图像进行秘密通信。</description>
+    </item>
+    <item>
+      <title>[Paper] 深思熟虑，一读即懂：推理模型仍然取决于其输入的大小</title>
+      <link>https://arxiv.org/abs/2612.46915</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.46915</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>训练与微调</category>
+      <description>推理模型在长思维链上消耗大量计算资源，但在预填充后会冻结其输入键值缓存，仅读取一次提示。在四个推理模型中，添加候选事实会将多步推理准确率降低</description>
+    </item>
+    <item>
+      <title>[Paper] 凸台球中正度量熵的密度</title>
+      <link>https://arxiv.org/abs/2612.45986</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.45986</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>大模型与推理</category>
+      <description>我们证明，每个光滑凸平面台球都允许具有正度量熵的任意小的C^infty扰动，适用于刘维尔测度。单个扰动会产生正熵的不相交不变开集。</description>
+    </item>
+    <item>
+      <title>[Paper] HyperCLOVA X OMNI：为现实世界服务协调有帮助且可靠的代理</title>
+      <link>https://arxiv.org/abs/2612.43893</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.43893</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>多模态与视觉</category>
+      <description>我们隆重推出 HyperCLOVA X OMNI，这是一款多模态模型，旨在作为代理在现实世界服务中发挥作用。它可以接收文本、图像、视频和音频，以文本和工具调用方式做出回复，旨在提供实用、经济且可控的体验。</description>
+    </item>
+    <item>
+      <title>[Paper] 通过无偏性自适应分配实现LLM评估中的方差消减</title>
+      <link>https://arxiv.org/abs/2612.43785</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.43785</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>大模型与推理</category>
+      <description>评估大型语言模型（LLM）既涉及响应随机性，也涉及高昂的重复抽样成本，因此在固定预算下降低方差成为一项实际挑战。一种常见的方法是Neyman分配及其变体，</description>
+    </item>
+    <item>
+      <title>[Paper] 从代码世界模型中发现高效公式</title>
+      <link>https://arxiv.org/abs/2612.47064</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.47064</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>多模态与视觉</category>
+      <description>前沿编码代理越来越多地使用 Three.js、WebGL2 和 OpenGL 着色语言 (GLSL) 将交互式三维世界、游戏和程序化视频构建为独立的单文件 HTML 程序。无需外部资产文件或</description>
+    </item>
+    <item>
+      <title>[Paper] ForenEvolve：用于检测 AI 生成图像的假设驱动型程序演化</title>
+      <link>https://arxiv.org/abs/2612.47029</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.47029</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>多模态与视觉</category>
+      <description>开发人工智能生成图像检测器涉及一系列耦合的选择：提取哪些鉴证线索、如何在图像处理过程中保留这些线索，以及如何调整预训练特征，同时避免对已知生成器过度拟合。由于这些</description>
+    </item>
+    <item>
+      <title>[Paper] PwP：无全景的全景：通过仅透视适配从任意视角拍摄相机控制的 360° 视频</title>
+      <link>https://arxiv.org/abs/2612.46997</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.46997</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>多模态与视觉</category>
+      <description>尽管扩散模型可以生成 360° 等距柱面投影 (ERP) 视频，但由于在驾驶场景等特定目标领域中 360° ERP 视频的稀缺性，将这些模型适配到此类领域仍然具有挑战性。</description>
+    </item>
+    <item>
+      <title>[Paper] PixelWorld：通过像素编程实现物理一致性视频生成</title>
+      <link>https://arxiv.org/abs/2612.47147</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.47147</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>多模态与视觉</category>
+      <description>视频生成器可以生成视觉上逼真的视频，但在物理一致性方面仍存在问题。为了更好地建模物理特性，最近的混合方法将 3D 模拟与扩散渲染解耦，但 3D 场景构建可能会扭曲</description>
+    </item>
+    <item>
+      <title>[Paper] MemGist：面向大型语言模型的自主混合内存</title>
+      <link>https://arxiv.org/abs/2612.45943</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.45943</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>训练与微调</category>
+      <description>大型语言模型（LLM）在长期互动和长周期智能体任务中的应用日益增多，这需要高效可靠的记忆机制。最近的研究探索了集成记忆的原生记忆架构。</description>
+    </item>
+    <item>
+      <title>[Paper] Robota-PD：通过特权蒸馏压缩机器人使用代理的推理并加速其训练</title>
+      <link>https://arxiv.org/abs/2612.46308</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.46308</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>多模态与视觉</category>
+      <description>机器人使用的代理将视觉-语言模型 (VLM) 置于控制回路中，在控制回路中，冗长的思维链会拖慢每个步骤，而强化学习 (RL) 的成本很高。我们推出了 Robota-PD，这是一种特权蒸馏方法，可减少</description>
+    </item>
+    <item>
+      <title>[Paper] SWE-Xplorer：通过迭代树搜索扩展编码代理</title>
+      <link>https://arxiv.org/abs/2612.44936</link>
+      <guid isPermaLink="false">ai-paper-2026-12-31-2612.44936</guid>
+      <pubDate>Thu, 31 Dec 2026 10:14:26 +0800</pubDate>
+      <category>Agent 与编排</category>
+      <description>测试时扩展是一种很有前途的改进基于LLM的编码代理的方法。然而，为编码Agent提供更多步骤或分支并不总能改善其修复效果。我们推出了SWE-Xplorer，这是一个树搜索框架，它使用额外的</description>
+    </item>
+  </channel>
+</rss>

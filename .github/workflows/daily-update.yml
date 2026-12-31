@@ -1,0 +1,113 @@
+name: Daily Data Update
+
+on:
+  schedule:
+    # 每天 UTC 00:15（北京时间 08:15）自动抓取更新
+    - cron: "15 0 * * *"
+  workflow_dispatch:
+    inputs:
+      sites:
+        description: "要更新的站点（逗号分隔：ai,radar,sec）"
+        required: false
+        default: "ai,radar,sec"
+        type: string
+      no_translate:
+        description: "跳过中文翻译"
+        required: false
+        default: false
+        type: boolean
+      site_base:
+        description: "站点根 URL（留空则使用仓库变量 SITE_BASE 或默认值）"
+        required: false
+        default: ""
+        type: string
+
+concurrency:
+  group: daily-data-update
+  cancel-in-progress: false
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: read
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+      commit_sha: ${{ steps.commit.outputs.commit_sha }}
+      update_failed: ${{ steps.update.outcome == 'failure' && 'true' || 'false' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Run data pipelines
+        id: update
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+          INPUT_SITES: ${{ github.event_name == 'workflow_dispatch' && inputs.sites || 'ai,radar,sec' }}
+          INPUT_NO_TRANSLATE: ${{ github.event_name == 'workflow_dispatch' && inputs.no_translate || false }}
+          INPUT_SITE_BASE: ${{ github.event_name == 'workflow_dispatch' && inputs.site_base || vars.SITE_BASE || '' }}
+        run: |
+          if [ -z "$INPUT_SITE_BASE" ]; then
+            DETECTED_BASE=$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq '.html_url' 2>/dev/null || true)
+            if [ -n "$DETECTED_BASE" ]; then
+              INPUT_SITE_BASE="${DETECTED_BASE%/}"
+            else
+              INPUT_SITE_BASE="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+            fi
+          fi
+          echo "Using site base: $INPUT_SITE_BASE"
+          args=(--only "$INPUT_SITES")
+          if [ "$INPUT_NO_TRANSLATE" = "true" ]; then
+            args+=(--no-translate)
+          fi
+          if [ -n "$INPUT_SITE_BASE" ]; then
+            args+=(--site-base "$INPUT_SITE_BASE")
+          fi
+          python3 tools/update_all.py "${args[@]}"
+
+      - name: Commit and push updated data
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- ai-radar/data ai-radar/rss.xml 860608-radar/data 860608-radar/rss.xml sec/data sec/rss.xml
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "chore(data): daily update $(TZ=Asia/Shanghai date +%Y-%m-%d)"
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push origin HEAD:"${{ github.ref_name }}"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: update-data
+    if: needs.update-data.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy-pages.yml
+    with:
+      ref: ${{ needs.update-data.outputs.commit_sha }}
+
+  check-status:
+    needs: [update-data, deploy]
+    if: always() && needs.update-data.outputs.update_failed == 'true'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Report partial pipeline failure
+        run: |
+          echo "One or more data pipelines failed (successful updates were still committed and deployed)." >&2
+          exit 1

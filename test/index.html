@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>葬送的芙莉莲 · 连续 3D 完整世界 — Frieren Seamless 3D World</title>
+  <meta name="description" content="全实时无缝连续 3D《葬送的芙莉莲》大陆世界：自由飞跃、WASD 街巷漫步或一镜到底北行穿越圣都斯特拉尔、苍月草丘陵、格拉纳特要塞、魔法都市奥伊萨斯特、黄金乡维伊泽及北方高原恩德奥雷奥尔。" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <script type="module" crossorigin src="./assets/index-CcpfsMQD.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CfgQ8tVW.css?v=20261231a">
+</head>
+<body>
+  <!-- Full-Bleed Continuous Real-Time 3D World Canvas -->
+  <canvas id="world-canvas" aria-label="葬送的芙莉莲 连续 3D 世界画布"></canvas>
+
+  <!-- Soft Parchment Loading Curtain with Live Progress -->
+  <div id="loader" class="loader">
+    <div class="loader-box">
+      <img src="./images/compass_rose.png" alt="罗盘" class="loader-compass" />
+      <p class="loader-jp">葬送のフリーレン · 連続立体世界</p>
+      <p class="loader-sub" id="loader-status">正在流式载入六大城邦实时 3D 建筑与植被…</p>
+      <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- 2.5D Projected Real-Time 3D Region Pins -->
+  <div id="pins-layer" class="pins-layer" aria-label="大陆六大区域 3D 地标"></div>
+
+  <!-- Minimal Floating Top Bar -->
+  <header class="atlas-header hud-el">
+    <div class="header-brand">
+      <img src="./images/compass_rose.png" alt="" class="brand-compass" />
+      <div>
+        <h1 class="brand-title">葬送的芙莉莲 · 连续 3D 世界</h1>
+        <p class="brand-sub">SEAMLESS REAL-TIME 3D CONTINENT · 480m × 760m</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div class="sky-switcher" role="group" aria-label="天色切换">
+        <button class="sky-btn is-active" data-sky="auto" type="button">✦ 随域流转</button>
+        <button class="sky-btn" data-sky="day" type="button">☀ 日光</button>
+        <button class="sky-btn" data-sky="dusk" type="button">🌇 暮色</button>
+        <button class="sky-btn" data-sky="night" type="button">★ 流星夜</button>
+      </div>
+
+      <button class="atlas-pill atlas-pill--primary" id="btn-onetake" type="button">
+        <span id="onetake-ico">▶</span>
+        <span id="onetake-label">一镜到底北行</span>
+      </button>
+
+      <button class="atlas-pill" id="btn-walk" type="button">
+        <span>🚶</span>
+        <span id="walk-label">步入街景 (WASD)</span>
+      </button>
+
+      <button class="atlas-pill" id="btn-overview" type="button">俯瞰全大陆</button>
+
+      <button class="atlas-pill" id="btn-audio" type="button" aria-pressed="false">
+        <span>♪</span>
+        <span id="audio-label">旅途乐章</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Compact Translucent Bottom-Left Live Region Card (No static images — pure live 3D!) -->
+  <aside class="region-hud hud-el" id="region-hud">
+    <div class="region-hud-top">
+      <span class="region-badge" id="hud-region">中央诸国 · Central Lands</span>
+      <span class="region-era" id="hud-era">50 B.H.D. → 勇者欣梅尔死后 01 年</span>
+      <button class="region-toggle-btn" id="btn-toggle-hud" type="button" title="按 H 隐藏界面">−</button>
+    </div>
+    <h2 class="region-title" id="hud-title">圣都斯特拉尔 · 王都</h2>
+    <p class="region-en" id="hud-en">Strahl · Royal Capital</p>
+    <p class="region-arch" id="hud-arch"></p>
+    <p class="region-summary" id="hud-summary"></p>
+    <blockquote class="region-quote" id="hud-quote"></blockquote>
+    <div class="region-actions">
+      <button class="region-btn" id="btn-street-here" type="button">🚶 降落此城街巷</button>
+      <button class="region-btn region-btn--gold" id="btn-next-region" type="button">飞往下一城邦 →</button>
+    </div>
+  </aside>
+
+  <!-- Bottom 6-Region Continuous 3D Flight Dock -->
+  <nav class="route-dock hud-el" id="route-dock" aria-label="六大城邦连续 3D 飞跃导航"></nav>
+
+  <!-- Compact Control Guide -->
+  <div class="control-hint hud-el">
+    拖拽旋转视角 · 滚轮无缝贴地缩放 · W A S D 自由飞跃/漫步（Shift 加速 / Q E 升降）· H 键纯净视角
+  </div>
+
+  <!-- Minimal Restore Pill when Pure Mode (H) is active -->
+  <button class="pure-restore" id="btn-restore-hud" type="button">显示界面 (H)</button>
+
+  <script defer src="./assets/mobile-hud.js?v=20261231d"></script>
+</body>
+</html>

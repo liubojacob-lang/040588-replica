@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>开源趋势雷达 · Aureole Radar | GitHub Trending 每日精选与趋势分析</title>
+  <meta name="description" content="Aureole Radar（860608.xyz/860608-radar）— 每日自动同步 GitHub Trending 日榜、周榜、月榜，提供编程语言占比、星标增速排行、增长象限散点图与近 45 天历史归档回溯。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-radar/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Radar RSS" href="./rss.xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="开源趋势雷达 · Aureole Radar" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="开源趋势雷达 · Aureole Radar | GitHub Trending 每日精选" />
+  <meta property="og:description" content="每日自动同步 GitHub Trending 日榜、周榜、月榜，支持语言分布环形图、增长速度排行与近 45 天历史快照。" />
+  <meta property="og:url" content="https://860608.xyz/860608-radar/" />
+  <meta property="og:image" content="https://860608.xyz/860608-radar/assets/nature/nature-01.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="开源趋势雷达 · Aureole Radar" />
+  <meta name="twitter:description" content="GitHub Trending 每日精选、语言统计与 45 天历史趋势分析。" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-radar/assets/nature/nature-01.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"./#webpage","url":"./","name":"开源趋势雷达 · Aureole Radar","description":"每日自动同步 GitHub Trending 日榜、周榜、月榜，提供多维度图表分析与近 45 天历史归档。","inLanguage":"zh-CN","author":{"@id":"../#author"}},{"@type":"Person","@id":"../#author","name":"liubojacob","url":"../","email":"mailto:liubojacob@gmail.com","sameAs":["../","../860608-blog/","./","../ai-radar/"]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20261231a" />
+</head>
+<body>
+  <!-- 0. 全站 10 张自然风光轮播底图 -->
+  <div class="nature-bg-stage" aria-hidden="true">
+    <div class="nature-bg-layer active" id="bgLayerA"></div>
+    <div class="nature-bg-layer" id="bgLayerB"></div>
+    <div class="nature-bg-veil"></div>
+  </div>
+
+  <!-- 1. 顶部液态白色胶囊导航栏 -->
+  <header class="fl-header" id="flHeader">
+    <div class="hd-left">
+      <a class="fl-wordmark" href="#hero">Radar<sup>®</sup></a>
+      <span class="hd-divider"></span>
+      <div class="search-pill-wrap">
+        <span style="font-size:13px;opacity:.6;">⌕</span>
+        <input id="globalSearch" type="text" placeholder="搜索仓库 / 语言 / 描述..." autocomplete="off" />
+      </div>
+    </div>
+
+    <div class="hd-right">
+      <nav class="pill-nav-cluster" id="pillNav">
+        <div class="pill-nav-slider" id="pillSlider"></div>
+        <a class="pill-nav-link" href="#analytics">图表分析</a>
+        <a class="pill-nav-link" href="#daily">今日热榜</a>
+        <button class="pill-nav-link" id="navLangDrawerBtn" type="button">语言分类</button>
+        <a class="pill-nav-link" href="#weekly">本周飙升</a>
+        <a class="pill-nav-link" href="#monthly">本月巨星</a>
+        <a class="pill-nav-link" href="../">主导航 ↗</a>
+      </nav>
+
+      <a class="mobile-home-link" href="../" aria-label="返回主导航">主站</a>
+
+      <!-- 自定义 Floema 风格历史期数下拉 -->
+      <div class="fl-dropdown" id="archiveDropdown">
+        <button class="fl-dd-btn" type="button">
+          <span id="archiveLabel">加载中...</span>
+          <span class="fl-dd-chevron">⌄</span>
+        </button>
+        <div class="fl-dd-menu" id="archiveMenu"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. HERO: 暖象牙白 + 斑驳植物光影 + 英文主标 + Top 3 圆润白色目录卡 -->
+  <section class="hero-section" id="hero" data-tone="light">
+    <div class="leaf-shadow-layer" aria-hidden="true">
+      <div class="shadow-blob b1"></div>
+      <div class="shadow-blob b2"></div>
+      <div class="shadow-blob b3"></div>
+    </div>
+
+    <div class="wrap">
+      <div class="hero-meta-bar reveal in">
+        <div class="meta-badges">
+          <span class="swatch-pill"><span class="swatch-dot" style="background:var(--coral);"></span>GITHUB 趋势雷达</span>
+          <span class="swatch-pill"><span class="swatch-dot" style="background:var(--celadon);"></span><span id="heroUpdated">正在同步...</span></span>
+          <button class="swatch-pill bg-switch-btn" id="nextBgBtn" type="button" title="点击切换下一张自然风光壁纸">
+            <span class="swatch-dot" style="background:var(--vista);"></span>
+            <span id="bgIndexLabel">风景 01/10 · 换一张 ↻</span>
+          </button>
+        </div>
+        <span class="artist-signature">Made By liubojacob</span>
+      </div>
+
+      <div class="hero-headline-grid reveal in">
+        <h1 class="hero-h1">
+          <span class="inline-visual-chip">DAILY</span>Discover what’s<br />rising across<br />open source today.
+        </h1>
+
+        <div>
+          <p class="hero-lead">
+            每日自动追踪并整理 GitHub 全球飙升开源仓库，按日榜、周榜、月榜与编程语言清晰归档，支持历史期数回看。
+          </p>
+          <a class="liquid-cta" href="#daily">
+            <span class="liquid-pill-label">浏览今日热榜</span>
+            <span class="liquid-pill-orb">↓</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="top3-grid reveal in" id="top3Grid"></div>
+    </div>
+  </section>
+
+  <!-- 3. 4 栏圆润统计卡片 -->
+  <section class="split-stats-band" data-tone="light">
+    <div class="split-stats-grid">
+      <div class="split-cell reveal">
+        <div class="cell-k">榜单日期</div>
+        <div class="cell-v" id="statDate">--</div>
+      </div>
+      <div class="split-cell reveal">
+        <div class="cell-k">今日上榜仓库</div>
+        <div class="cell-v" id="statDailyCount">--</div>
+      </div>
+      <div class="split-cell reveal">
+        <div class="cell-k">今日新增星标</div>
+        <div class="cell-v" id="statDailyStars">--</div>
+      </div>
+      <div class="split-cell reveal">
+        <div class="cell-k">最热编程语言</div>
+        <div class="cell-v" id="statTopLang">--</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 流动曲线过渡：Hero -> Analytics -->
+  <div class="wave-divider" style="background:rgba(235, 231, 223, 0.34);" aria-hidden="true">
+    <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+      <path class="wave-layer-back" d="M0,45 C320,95 640,0 960,52 C1200,88 1340,35 1440,48 L1440,100 L0,100 Z" fill="rgba(245, 242, 236, 0.24)"/>
+      <path class="wave-layer-front" d="M0,64 C360,12 720,96 1080,38 C1260,12 1360,54 1440,44 L1440,100 L0,100 Z" fill="rgba(245, 242, 236, 0.44)"/>
+    </svg>
+  </div>
+
+  <!-- 4. 数据图表分析 (Floema 交互可视化洞察) -->
+  <section class="analytics-band" id="analytics" data-tone="light">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-head-top">
+          <div>
+            <div class="sec-kicker">01 — 趋势可视化洞察</div>
+            <h2 class="sec-title">数据图表分析</h2>
+          </div>
+
+          <div class="analytics-tabs" id="analyticsPeriodTabs" role="tablist" aria-label="图表周期切换">
+            <button class="analytics-tab-btn active" type="button" data-aperiod="daily">今日趋势</button>
+            <button class="analytics-tab-btn" type="button" data-aperiod="weekly">本周趋势</button>
+            <button class="analytics-tab-btn" type="button" data-aperiod="monthly">本月趋势</button>
+          </div>
+        </div>
+        <svg class="sec-wave-line" viewBox="0 0 1320 18" preserveAspectRatio="none" aria-hidden="true">
+          <path class="sec-wave-path" d="M0,9 C220,16 440,2 660,9 C880,16 1100,2 1320,9" fill="none" stroke="rgba(36,31,33,0.22)" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="analytics-grid">
+        <article class="chart-card reveal">
+          <div class="chart-card-head">
+            <div>
+              <h3 class="chart-title">编程语言热度占比</h3>
+              <p class="chart-sub" id="donutSub">点击图例可直接筛选下方榜单语言</p>
+            </div>
+            <div class="mini-seg-tabs" id="donutMetricTabs">
+              <button class="mini-seg-btn active" type="button" data-dmetric="count">按项目数</button>
+              <button class="mini-seg-btn" type="button" data-dmetric="stars">按新增星标</button>
+            </div>
+          </div>
+          <div class="chart-body" id="chartDonutBox"></div>
+        </article>
+
+        <article class="chart-card reveal">
+          <div class="chart-card-head">
+            <div>
+              <h3 class="chart-title">增长速度排行 Top 8</h3>
+              <p class="chart-sub" id="barsSub">按周期内新增 Star 数从高到低排列，点击查看详情</p>
+            </div>
+          </div>
+          <div class="chart-body" id="chartBarsBox"></div>
+        </article>
+
+        <article class="chart-card reveal">
+          <div class="chart-card-head">
+            <div>
+              <h3 class="chart-title">星标体量 × 增长爆发力象限</h3>
+              <p class="chart-sub">横轴为总星标对数规模，纵轴为周期新增星标，气泡大小代表 Fork 数</p>
+            </div>
+          </div>
+          <div class="chart-body" id="chartScatterBox"></div>
+        </article>
+
+        <article class="chart-card reveal">
+          <div class="chart-card-head">
+            <div>
+              <h3 class="chart-title">跨榜单生态对比 &amp; 历史走势</h3>
+              <p class="chart-sub" id="compareSub">对比日榜、周榜、月榜热门语言的分布变化</p>
+            </div>
+            <div class="mini-seg-tabs" id="compareModeTabs">
+              <button class="mini-seg-btn active" type="button" data-cmode="cross">三榜对比</button>
+              <button class="mini-seg-btn" type="button" data-cmode="history">历史趋势</button>
+            </div>
+          </div>
+          <div class="chart-body" id="chartCompareBox"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 流动曲线过渡：Analytics -> Daily -->
+  <div class="wave-divider" style="background:rgba(245, 242, 236, 0.44);" aria-hidden="true">
+    <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+      <path class="wave-layer-back" d="M0,58 C340,12 700,90 1060,36 C1260,8 1360,52 1440,42 L1440,100 L0,100 Z" fill="rgba(242, 239, 234, 0.25)"/>
+      <path class="wave-layer-front" d="M0,44 C360,92 720,10 1080,60 C1260,86 1360,34 1440,48 L1440,100 L0,100 Z" fill="rgba(242, 239, 234, 0.46)"/>
+    </svg>
+  </div>
+
+  <!-- 5. DAILY 完整排名目录 -->
+  <section class="section-ivory" id="daily" data-tone="light">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-head-top">
+          <div>
+            <div class="sec-kicker">02 — 每日实时趋势</div>
+            <h2 class="sec-title">今日热榜</h2>
+          </div>
+
+          <div class="sec-actions">
+            <button class="filter-trigger-pill" id="dailyLangTrigger" type="button">
+              <span>语言筛选：<strong id="activeLangLabel">全部</strong></span>
+              <span>→</span>
+            </button>
+            <button class="filter-reset-pill" id="resetLangBtn" type="button" style="display:none;">
+              <span>重置全部</span>
+              <span>×</span>
+            </button>
+
+            <div class="fl-dropdown" id="dailySortDropdown">
+              <button class="fl-dd-btn" type="button">
+                <span id="dailySortLabel">默认热度排序</span>
+                <span class="fl-dd-chevron">⌄</span>
+              </button>
+              <div class="fl-dd-menu" id="dailySortMenu"></div>
+            </div>
+          </div>
+        </div>
+        <svg class="sec-wave-line" viewBox="0 0 1320 18" preserveAspectRatio="none" aria-hidden="true">
+          <path class="sec-wave-path" d="M0,9 C220,2 440,16 660,9 C880,2 1100,16 1320,9" fill="none" stroke="rgba(36,31,33,0.22)" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="ranking-list" id="dailyList"><!-- SSR_SNAPSHOT_START -->
+<div class="rank-row"><div class="rank-num">01</div><div><a class="rank-repo-link" href="https://github.com/heygen-com/hyperframes" target="_blank" rel="noopener">heygen-com/hyperframes</a><div class="rank-lang-meta"><span class="swatch-dot" style="background:#3178c6;"></span><span>TypeScript</span></div></div><div class="rank-desc-col">Open-source AI video editor: edit your own footage, or create and remake any video with Claude Code, Codex or the free Studio app. Write HTML, render MP4. By HeyGen.</div><div class="rank-stat-col"><span class="gain-highlight">今日 +2,731</span><span style="color:var(--ink-600);">★ 102,634 · ⑂ 9,738</span></div><div class="rank-act-col"><a class="mini-pill-btn" href="https://github.com/heygen-com/hyperframes" target="_blank" rel="noopener">↗</a></div></div>
+<div class="rank-row"><div class="rank-num">02</div><div><a class="rank-repo-link" href="https://github.com/mksglu/context-mode" target="_blank" rel="noopener">mksglu/context-mode</a><div class="rank-lang-meta"><span class="swatch-dot" style="background:#f1e05a;"></span><span>JavaScript</span></div></div><div class="rank-desc-col">Free, local plugin that keeps tool output out of your coding agent&#x27;s context window. Sandbox and SQLite FTS5 search, 99% fewer bytes in context. Works with Claude Code, Codex, Pi, OMP, OpenCode, Gemini CLI, Copilot CLI and 4 more agents. Zero telemetry.</div><div class="rank-stat-col"><span class="gain-highlight">今日 +1,524</span><span style="color:var(--ink-600);">★ 39,866 · ⑂ 2,826</span></div><div class="rank-act-col"><a class="mini-pill-btn" href="https://github.com/mksglu/context-mode" target="_blank" rel="noopener">↗</a></div></div>
+<div class="rank-row"><div class="rank-num">03</div><div><a class="rank-repo-link" href="https://github.com/abhinavxd/libredesk" target="_blank" rel="noopener">abhinavxd/libredesk</a><div class="rank-lang-meta"><span class="swatch-dot" style="background:#00ADD8;"></span><span>Go</span></div></div><div class="rank-desc-col">Open-source, self-hosted customer support desk in a single binary. A lightweight alternative to Intercom, Zendesk, Chatwoot.</div><div class="rank-stat-col"><span class="gain-highlight">今日 +773</span><span style="color:var(--ink-600);">★ 4,601 · ⑂ 613</span></div><div class="rank-act-col"><a class="mini-pill-btn" href="https://github.com/abhinavxd/libredesk" target="_blank" rel="noopener">↗</a></div></div>
+<div class="rank-row"><div class="rank-num">04</div><div><a class="rank-repo-link" href="https://github.com/horizon-rust/horizon" target="_blank" rel="noopener">horizon-rust/horizon</a><div class="rank-lang-meta"><span class="swatch-dot" style="background:#dea584;"></span><span>Rust</span></div></div><div class="rank-desc-col">Minecraft 26.3 rewritten in Rust.</div><div class="rank-stat-col"><span class="gain-highlight">今日 +87</span><span style="color:var(--ink-600);">★ 12,271 · ⑂ 2,424</span></div><div class="rank-act-col"><a class="mini-pill-btn" href="https://github.com/horizon-rust/horizon" target="_blank" rel="noopener">↗</a></div></div>
+<div class="rank-row"><div class="rank-num">05</div><div><a class="rank-repo-link" href="https://github.com/openai/skills" target="_blank" rel="noopener">openai/skills</a><div class="rank-lang-meta"><span class="swatch-dot" style="background:#3572A5;"></span><span>Python</span></div></div><div class="rank-desc-col">Skills Catalog for Codex</div><div class="rank-stat-col"><span class="gain-highlight">今日 +99</span><span style="color:var(--ink-600);">★ 29,635 · ⑂ 2,140</span></div><div class="rank-act-col"><a class="mini-pill-btn" href="https://github.com/openai/skills" target="_blank" rel="noopener">↗</a></div></div>
+<div class="rank-row"><div class="rank-num">06</div><div><a class="rank-repo-link" href="https://github.com/Alishahryar1/free-claude-code" target="_blank" rel="noopener">Alishahryar1/free-claude-code</a><div class="rank-lang-meta"><span class="swatch-dot" style="background:#3572A5;"></span><span>Python</span></div></div><div class="rank-desc-col">Use Claude Code, Codex, Antigravity, VSCode, Pi, and OpenCode (and 6 other harnesses) for free (1.3B+ free tokens) from your terminal, app, IDE, or phone, and now from the browser with native browser sessions (multi-harness + multi-model) like OpenClaw (voice supported + ToS friendly)</div><div class="rank-stat-col"><span class="gain-highlight">今日 +500</span><span style="color:var(--ink-600);">★ 79,618 · ⑂ 12,364</span></div><div class="rank-act-col"><a class="mini-pill-btn" href="https://github.com/Alishahryar1/free-claude-code" target="_blank" rel="noopener">↗</a></div></div>
+<div class="rank-row"><div class="rank-num">07</div><div><a class="rank-repo-link" href="https://github.com/twobirdsfly/Hentai-Park" target="_blank" rel="noopener">twobirdsfly/Hentai-Park</a><div class="rank-lang-meta"><span class="swatch-dot" style="background:#3178c6;"></span><span>TypeScript</span></div></div><div class="rank-desc-col">跨平台成人内容聚合客户端：图集、视频、音声、小说与游戏资源，支持聚合搜索、排行榜、阅读播放、订阅追更、离线下载与隐私保护 | Cross-platform adult content client for images, videos, asmr, novels and game resources; unified search, rankings, reading, playback, subscriptions, offline downloads and privacy controls</div><div class="rank-stat-col"><span class="gain-highlight">今日 +3,388</span><span style="color:var(--ink-600);">★ 13,973 · ⑂ 1,811</span></div><div class="rank-act-col"><a class="mini-pill-btn" href="https://github.com/twobirdsfly/Hentai-Park" target="_blank" rel="noopener">↗</a></div></div>
+<div class="rank-row"><div class="rank-num">08</div><div><a class="rank-repo-link" href="https://github.com/AlexsJones/llmfit" target="_blank" rel="noopener">AlexsJones/llmfit</a><div class="rank-lang-meta"><span class="swatch-dot" style="background:#dea584;"></span><span>Rust</span></div></div><div class="rank-desc-col">Hundreds of models &amp; providers. One command to find what runs on your hardware.</div><div class="rank-stat-col"><span class="gain-highlight">今日 +553</span><span style="color:var(--ink-600);">★ 40,535 · ⑂ 2,844</span></div><div class="rank-act-col"><a class="mini-pill-btn" href="https://github.com/AlexsJones/llmfit" target="_blank" rel="noopener">↗</a></div></div>
+<div class="rank-row"><div class="rank-num">09</div><div><a class="rank-repo-link" href="https://github.com/KeygraphHQ/shannon" target="_blank" rel="noopener">KeygraphHQ/shannon</a><div class="rank-lang-meta"><span class="swatch-dot" style="background:#3178c6;"></span><span>TypeScript</span></div></div><div class="rank-desc-col">Shannon is an AI pentester for web applications and APIs. It analyzes your source code, identifies attack vectors, and executes real exploits to prove vulnerabilities before they reach production.</div><div class="rank-stat-col"><span class="gain-highlight">今日 +672</span><span style="color:var(--ink-600);">★ 53,771 · ⑂ 6,539</span></div><div class="rank-act-col"><a class="mini-pill-btn" href="https://github.com/KeygraphHQ/shannon" target="_blank" rel="noopener">↗</a></div></div>
+<div class="rank-row"><div class="rank-num">10</div><div><a class="rank-repo-link" href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noopener">NousResearch/hermes-agent</a><div class="rank-lang-meta"><span class="swatch-dot" style="background:#3572A5;"></span><span>Python</span></div></div><div class="rank-desc-col">The agent that grows with you</div><div class="rank-stat-col"><span class="gain-highlight">今日 +676</span><span style="color:var(--ink-600);">★ 271,999 · ⑂ 62,535</span></div><div class="rank-act-col"><a class="mini-pill-btn" href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noopener">↗</a></div></div>
+<div class="rank-row"><div class="rank-num">11</div><div><a class="rank-repo-link" href="https://github.com/qbittorrent/qBittorrent" target="_blank" rel="noopener">qbittorrent/qBittorrent</a><div class="rank-lang-meta"><span class="swatch-dot" style="background:#f34b7d;"></span><span>C++</span></div></div><div class="rank-desc-col">qBittorrent BitTorrent client</div><div class="rank-stat-col"><span class="gain-highlight">今日 +40</span><span style="color:var(--ink-600);">★ 42,478 · ⑂ 5,094</span></div><div class="rank-act-col"><a class="mini-pill-btn" href="https://github.com/qbittorrent/qBittorrent" target="_blank" rel="noopener">↗</a></div></div>
+<div class="rank-row"><div class="rank-num">12</div><div><a class="rank-repo-link" href="https://github.com/openai/openai-cookbook" target="_blank" rel="noopener">openai/openai-cookbook</a><div class="rank-lang-meta"><span class="swatch-dot" style="background:#DA5B0B;"></span><span>Jupyter Notebook</span></div></div><div class="rank-desc-col">Examples and guides for using the OpenAI API</div><div class="rank-stat-col"><span class="gain-highlight">今日 +70</span><span style="color:var(--ink-600);">★ 77,936 · ⑂ 13,161</span></div><div class="rank-act-col"><a class="mini-pill-btn" href="https://github.com/openai/openai-cookbook" target="_blank" rel="noopener">↗</a></div></div>
+<div class="rank-row"><div class="rank-num">13</div><div><a class="rank-repo-link" href="https://github.com/Genymobile/scrcpy" target="_blank" rel="noopener">Genymobile/scrcpy</a><div class="rank-lang-meta"><span class="swatch-dot" style="background:#555555;"></span><span>C</span></div></div><div class="rank-desc-col">Display and control your Android device</div><div class="rank-stat-col"><span class="gain-highlight">今日 +165</span><span style="color:var(--ink-600);">★ 157,473 · ⑂ 14,432</span></div><div class="rank-act-col"><a class="mini-pill-btn" href="https://github.com/Genymobile/scrcpy" target="_blank" rel="noopener">↗</a></div></div>
+<!-- SSR_SNAPSHOT_END --></div>
+    </div>
+  </section>
+
+  <!-- 流动曲线过渡：Daily -> Collections -->
+  <div class="wave-divider" style="background:rgba(242, 239, 234, 0.46);" aria-hidden="true">
+    <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+      <path class="wave-layer-back" d="M0,56 C380,10 760,92 1120,34 C1280,10 1380,48 1440,42 L1440,100 L0,100 Z" fill="rgba(235, 231, 223, 0.25)"/>
+      <path class="wave-layer-front" d="M0,42 C340,94 700,8 1060,64 C1260,92 1360,34 1440,54 L1440,100 L0,100 Z" fill="rgba(235, 231, 223, 0.36)"/>
+    </svg>
+  </div>
+
+  <!-- 5. 默认收起的「按编程语言探索」圆润入口卡 -->
+  <section class="collections-compact-strip" id="collections" data-tone="light">
+    <div class="leaf-shadow-layer" aria-hidden="true">
+      <div class="shadow-blob b2"></div>
+      <div class="shadow-blob b3"></div>
+    </div>
+
+    <div class="compact-strip-inner reveal">
+      <div>
+        <div class="sec-kicker">03 — 按语言分类（默认收起）</div>
+        <h2 class="compact-title">按编程语言探索榜单</h2>
+        <p class="compact-sub">涵盖 <span id="langTotalCount">0</span> 种热门语言，点击右侧按钮滑出完整语言目录</p>
+      </div>
+
+      <button class="liquid-cta" id="openLangDrawerBtn" type="button">
+        <span class="liquid-pill-label">展开语言分类</span>
+        <span class="liquid-pill-orb">→</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 流动曲线过渡：Collections -> Weekly -->
+  <div class="wave-divider" style="background:rgba(235, 231, 223, 0.36);" aria-hidden="true">
+    <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+      <path class="wave-layer-back" d="M0,44 C360,92 720,4 1080,58 C1260,84 1360,36 1440,50 L1440,100 L0,100 Z" fill="rgba(249, 248, 246, 0.28)"/>
+      <path class="wave-layer-front" d="M0,62 C320,16 680,92 1040,34 C1240,8 1360,58 1440,44 L1440,100 L0,100 Z" fill="rgba(249, 248, 246, 0.48)"/>
+    </svg>
+  </div>
+
+  <!-- 6. WEEKLY 圆润三栏卡片 -->
+  <section class="section-ivory paper-25" id="weekly" data-tone="light">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-head-top">
+          <div>
+            <div class="sec-kicker">04 — 近七日高潜趋势</div>
+            <h2 class="sec-title">本周飙升榜</h2>
+          </div>
+
+          <div class="fl-dropdown" id="weeklySortDropdown">
+            <button class="fl-dd-btn" type="button">
+              <span id="weeklySortLabel">默认周榜热度</span>
+              <span class="fl-dd-chevron">⌄</span>
+            </button>
+            <div class="fl-dd-menu" id="weeklySortMenu"></div>
+          </div>
+        </div>
+        <svg class="sec-wave-line" viewBox="0 0 1320 18" preserveAspectRatio="none" aria-hidden="true">
+          <path class="sec-wave-path" d="M0,9 C220,16 440,2 660,9 C880,16 1100,2 1320,9" fill="none" stroke="rgba(36,31,33,0.22)" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="triptych-grid reveal" id="weeklyGrid"></div>
+    </div>
+  </section>
+
+  <!-- 流动曲线过渡：Weekly -> Monthly -->
+  <div class="wave-divider" style="background:rgba(249, 248, 246, 0.48);" aria-hidden="true">
+    <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+      <path class="wave-layer-back" d="M0,50 C360,95 720,6 1080,55 C1260,80 1360,34 1440,48 L1440,100 L0,100 Z" fill="rgba(4, 45, 43, 0.35)"/>
+      <path class="wave-layer-front" d="M0,66 C340,14 700,92 1060,36 C1260,10 1360,56 1440,44 L1440,100 L0,100 Z" fill="rgba(4, 45, 43, 0.80)"/>
+    </svg>
+  </div>
+
+  <!-- 7. 森林绿 × 荧光淡黄 MONTHLY LANDMARKS 圆润板块 -->
+  <section class="forest-band" id="monthly" data-tone="forest">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-head-top">
+          <div>
+            <div class="sec-kicker" style="color:rgba(233,231,120,0.72);">05 — 近三十日明星仓库</div>
+            <h2 class="sec-title" style="color:var(--yellow);">本月现象级项目</h2>
+          </div>
+          <a class="liquid-cta light" href="#hero">
+            <span class="liquid-pill-label">返回顶部</span>
+            <span class="liquid-pill-orb">↑</span>
+          </a>
+        </div>
+        <svg class="sec-wave-line" viewBox="0 0 1320 18" preserveAspectRatio="none" aria-hidden="true">
+          <path class="sec-wave-path" d="M0,9 C220,2 440,16 660,9 C880,2 1100,16 1320,9" fill="none" stroke="rgba(233,231,120,0.34)" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div id="monthlyList" class="forest-list reveal"></div>
+    </div>
+  </section>
+
+  <!-- 流动曲线过渡：Monthly -> Footer -->
+  <div class="wave-divider" style="background:rgba(4, 45, 43, 0.80);" aria-hidden="true">
+    <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+      <path class="wave-layer-back" d="M0,48 C340,94 700,8 1060,58 C1260,84 1360,34 1440,48 L1440,100 L0,100 Z" fill="rgba(233, 231, 120, 0.4)"/>
+      <path class="wave-layer-front" d="M0,62 C360,12 720,94 1080,38 C1260,12 1360,54 1440,42 L1440,100 L0,100 Z" fill="rgba(233, 231, 120, 0.84)"/>
+    </svg>
+  </div>
+
+  <!-- 8. FLOEMA 标志性荧光淡黄建筑页脚 (#e9e778) -->
+  <footer class="fl-footer" data-tone="light">
+    <div class="footer-grid">
+      <div>
+        <div class="giant-monogram">R<sup>®</sup></div>
+        <div style="margin-top:22px;">
+          <a class="liquid-cta" id="footerBackToTop" href="#hero" data-scroll-top>
+            <span class="liquid-pill-label">返回顶部</span>
+            <span class="liquid-pill-orb">↑</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-cols">
+        <div class="footer-col-block">
+          <div class="footer-col-title">站点导航</div>
+          <a href="#hero" data-scroll-top>返回顶部 ↑</a>
+          <a href="../">葬送のフリーレン · 主导航站 ↗</a>
+          <a href="../860608-blog/">Aureole 技术博客 ↗</a>
+          <a href="../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+          <a href="#analytics">图表分析</a>
+          <a href="#daily">今日热榜</a>
+          <a href="#weekly">本周飙升榜</a>
+          <a href="#monthly">本月现象级项目</a>
+        </div>
+
+        <div class="footer-col-block">
+          <div class="footer-col-title">数据与联系</div>
+          <div>数据源：GitHub Trending</div>
+          <div>轮换壁纸：10 幅自然风光自动轮播</div>
+          <div>历史归档：自动保留近 45 天</div>
+          <a href="./rss.xml">RSS 每日订阅 ↗</a>
+          <a href="https://github.com/trending" target="_blank" rel="noopener noreferrer">前往 GitHub 源站 ↗</a>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-legal-strip">
+      <span>© Radar® · 860608.xyz</span>
+      <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+      <span class="artist-signature" style="font-size:24px;text-shadow:none;">Made By liubojacob</span>
+    </div>
+  </footer>
+
+  <!-- 右侧丝滑滑出语言抽屉 -->
+  <div class="lang-drawer-backdrop" id="langDrawerBackdrop"></div>
+  <aside class="lang-drawer-panel" id="langDrawerPanel" role="dialog" aria-modal="true" aria-label="按编程语言筛选">
+    <div class="drawer-head">
+      <div>
+        <div class="sec-kicker">语言索引 · 点击筛选今日热榜</div>
+        <h3 class="drawer-title">按语言分类</h3>
+        <p class="drawer-sub">选择任意编程语言，自动筛选并定位到今日热榜</p>
+      </div>
+      <button class="drawer-close" id="closeLangDrawer" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="drawer-list" id="drawerLangList"></div>
+  </aside>
+
+  <!-- 仓库速览弹窗 -->
+  <div class="modal-backdrop" id="repoModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button class="modal-close" id="closeModal" type="button" aria-label="关闭">×</button>
+      <div class="sec-kicker" id="modalMeta">仓库详情</div>
+      <h3 id="modalTitle" style="font-size:24px;font-weight:600;letter-spacing:-0.03em;padding-right:40px;"></h3>
+      <p id="modalDesc" style="margin-top:12px;font-size:14px;line-height:1.65;color:var(--ink-700);"></p>
+      <div id="modalStats" style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;font-family:var(--font-mono);font-size:12px;"></div>
+      <div class="clone-strip">
+        <code id="modalClone"></code>
+        <button class="mini-pill-btn" id="copyBtn" type="button">复制命令</button>
+      </div>
+      <div style="margin-top:22px;display:flex;justify-content:flex-end;">
+        <a class="liquid-cta" id="modalOpenGh" href="#" target="_blank" rel="noopener noreferrer">
+          <span class="liquid-pill-label">前往 GitHub 仓库</span>
+          <span class="liquid-pill-orb">↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-tooltip" id="chartTooltip" aria-hidden="true"></div>
+
+  <script src="./assets/app.js?v=20261231d"></script>
+</body>
+</html>

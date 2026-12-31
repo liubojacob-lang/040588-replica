@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>葬送のフリーレン · 旅の栞 — 个人导航站</title>
+<meta name="description" content="Beyond Journey's End · 个人常用站点导航">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.google.com https://*.gstatic.com https://*.googleusercontent.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+JP:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/styles.css?v=20261231a">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+</head>
+<body>
+
+<!-- 载入序幕 -->
+<div class="preloader" id="preloader" aria-hidden="true">
+  <div class="preloader-frame"></div>
+  <div class="preloader-inner">
+    <svg width="36" height="36" viewBox="0 0 40 40" fill="none" class="preloader-star">
+      <path d="M20 2 C22 14, 26 18, 38 20 C26 22, 22 26, 20 38 C18 26, 14 22, 2 20 C14 18, 18 14, 20 2 Z" stroke="#ffffff" stroke-width="1.2"/>
+    </svg>
+    <div class="preloader-title">葬送のフリーレン</div>
+    <div class="preloader-script">Beyond Journey's End</div>
+  </div>
+</div>
+
+<!-- 飘落苍月草花瓣 Canvas -->
+<canvas class="petals-canvas" id="petalsCanvas" aria-hidden="true"></canvas>
+
+<!-- 顶部极简双角透明导航（随浅/深板块自动反色） -->
+<header class="site-header" id="siteHeader">
+  <a class="brand-emblem-link" href="#hero">
+    <span class="rosette-badge" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 40 40" fill="none">
+        <path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.4"/>
+        <circle cx="20" cy="20" r="2.2" fill="currentColor"/>
+      </svg>
+    </span>
+    <span class="brand-wordmark">
+      <strong id="brandTitle">葬送のフリーレン</strong>
+      <span>Beyond Journey's End · 旅の栞</span>
+    </span>
+  </a>
+
+  <nav class="header-nav" aria-label="站内导航">
+    <button class="nav-primary-cta" id="quickSearchBtn" type="button">OPEN SEARCH</button>
+    <div class="nav-micro-stack">
+      <a class="swap-link" data-site-link="blog" href="./860608-blog/"><span>Blog ↗</span><span>Blog ↗</span></a>
+      <a class="swap-link" data-site-link="radar" href="./860608-radar/"><span>Radar ↗</span><span>Radar ↗</span></a>
+      <a class="swap-link" data-site-link="ai" href="./ai-radar/"><span>AI Papers ↗</span><span>AI Papers ↗</span></a>
+      <a class="swap-link" href="#waypoints"><span>Sanctuary</span><span>Sanctuary</span></a>
+      <a class="swap-link" href="#grimoire"><span>Grimoire Index</span><span>Grimoire Index</span></a>
+      <a class="swap-link" href="#gallery"><span>Wallpaper Gallery</span><span>Wallpaper Gallery</span></a>
+      <a class="swap-link" href="#sitegroup"><span>Site Group</span><span>Site Group</span></a>
+      <button class="swap-link" id="togglePetalsLink" type="button"><span id="petalsStateLabel">Petals: On</span><span>Toggle Petals</span></button>
+    </div>
+  </nav>
+
+  <div class="mobile-nav-controls">
+    <button class="mobile-pill-btn mobile-search-btn" id="mobileSearchBtn" type="button" aria-label="聚焦搜索框">⌕</button>
+    <div class="mobile-nav-dropdown" id="mobileNavDropdown">
+      <button class="mobile-pill-btn" id="mobileNavBtn" type="button" aria-haspopup="true" aria-expanded="false">
+        <span>导航</span>
+        <span class="mobile-nav-chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="mobile-nav-menu" id="mobileNavMenu" role="menu">
+        <a class="mobile-nav-item" data-site-link="blog" href="./860608-blog/" role="menuitem">
+          <span><span>Blog</span><span class="mobile-nav-item-sub">技术博客</span></span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a class="mobile-nav-item" data-site-link="radar" href="./860608-radar/" role="menuitem">
+          <span><span>Radar</span><span class="mobile-nav-item-sub">GitHub 趋势雷达</span></span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a class="mobile-nav-item" data-site-link="ai" href="./ai-radar/" role="menuitem">
+          <span><span>AI Papers</span><span class="mobile-nav-item-sub">AI 论文与 Skills</span></span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a class="mobile-nav-item" data-site-link="sec" href="./sec/" role="menuitem">
+          <span><span>AI Security</span><span class="mobile-nav-item-sub">安全与 CVE 雷达</span></span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a class="mobile-nav-item" data-site-link="test" href="./test/" role="menuitem">
+          <span><span>3D World</span><span class="mobile-nav-item-sub">连续立体世界</span></span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <div class="mobile-nav-divider" role="separator"></div>
+        <a class="mobile-nav-item" href="#waypoints" role="menuitem">
+          <span>Sanctuary</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+        <a class="mobile-nav-item" href="#grimoire" role="menuitem">
+          <span>Grimoire Index</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+        <a class="mobile-nav-item" href="#gallery" role="menuitem">
+          <span>Wallpaper Gallery</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+        <a class="mobile-nav-item" href="#sitegroup" role="menuitem">
+          <span>Site Group</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+        <div class="mobile-nav-divider" role="separator"></div>
+        <button class="mobile-nav-item" id="mobileTogglePetalsBtn" type="button" role="menuitem">
+          <span>苍月草花瓣</span>
+          <span class="mobile-nav-item-inline" id="mobilePetalsState">开启</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- 左侧纵向滚动进度标尺 -->
+<aside class="scroll-rail" id="scrollRail" aria-label="页面进度">
+  <span class="scroll-pct" id="scrollPct">00</span>
+  <div class="scroll-track"><div class="scroll-thumb" id="scrollThumb"></div></div>
+  <span class="scroll-word" id="scrollLabel" role="button" tabindex="0">SCROLL</span>
+</aside>
+
+<!-- HERO 全屏壁纸首屏 -->
+<section class="hero" id="hero" data-header-theme="light">
+  <div class="hero-bg-layers" id="heroBgLayers" aria-hidden="true"></div>
+  <div class="hero-scrim" aria-hidden="true"></div>
+  <div class="hero-pins" id="heroPins" aria-hidden="true"></div>
+
+  <div class="hero-center">
+    <h1 class="hero-masthead" id="heroMasthead">葬送のフリーレン</h1>
+    <div class="hero-script">Beyond Journey's End</div>
+
+    <div class="hero-flank-bar">
+      <div class="flank-text left">A QUIET PLACE</div>
+      <div class="scene-switcher" id="sceneSwitcher">
+        <button class="scene-switch-btn active" data-scene="cottage-meadow" type="button">BY MEADOW</button>
+        <button class="scene-switch-btn" data-scene="hero-dawn" type="button">BY DAWN</button>
+        <button class="scene-switch-btn" data-scene="bluemoon-hill" type="button">BY BLUE MOON</button>
+        <div class="scene-hairline" id="sceneHairline"></div>
+      </div>
+      <div class="flank-text right">TO RETURN TO</div>
+    </div>
+  </div>
+
+  <!-- 首屏极简编辑感搜索区 -->
+  <div class="hero-search-dock">
+    <div class="hero-engine-row" id="heroEngines" role="tablist" aria-label="搜索引擎切换"></div>
+    <form class="editorial-search" id="searchForm" role="search">
+      <input id="searchInput" type="text" autocomplete="off" placeholder="Search the web..." aria-label="搜索">
+      <span class="kbd-pill" aria-hidden="true">/</span>
+      <button class="wipe-btn on-dark" type="submit"><span>EXPLORE</span></button>
+    </form>
+  </div>
+
+  <!-- 流动波浪过渡：Hero → Waypoints -->
+  <div class="band-wave bottom" aria-hidden="true">
+    <div class="wave-track back">
+      <svg viewBox="0 0 2880 96" preserveAspectRatio="none">
+        <path d="M0,52 C360,88 360,88 720,52 C1080,16 1080,16 1440,52 C1800,88 1800,88 2160,52 C2520,16 2520,16 2880,52 L2880,96 L0,96 Z" fill="rgba(195, 212, 226, 0.45)"/>
+      </svg>
+    </div>
+    <div class="wave-track front">
+      <svg viewBox="0 0 2880 96" preserveAspectRatio="none">
+        <path d="M0,48 C360,12 360,12 720,48 C1080,84 1080,84 1440,48 C1800,12 1800,12 2160,48 C2520,84 2520,84 2880,48 L2880,96 L0,96 Z" fill="#C3D4E2"/>
+        <path d="M0,48 C360,12 360,12 720,48 C1080,84 1080,84 1440,48 C1800,12 1800,12 2160,48 C2520,84 2520,84 2880,48" fill="none" stroke="rgba(255, 255, 255, 0.55)" stroke-width="1.5"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- BAND 2（粉雾蓝）：核心节点 + 拱形画框（三栏画册式） -->
+<section class="band band-powder" id="waypoints" data-header-theme="dark">
+  <div class="band-inner">
+    <div class="rosette-wave-divider reveal">
+      <div class="rosette-wave-track">
+        <svg class="magic-wave-rule" viewBox="0 0 240 16" preserveAspectRatio="none" aria-hidden="true">
+          <path class="wave-base-stroke" d="M0,8 C40,2 80,14 120,8 C160,2 200,14 240,8"/>
+          <path class="wave-glow-stroke" d="M0,8 C40,2 80,14 120,8 C160,2 200,14 240,8"/>
+        </svg>
+        <svg class="rosette-star-spin" width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M20 4 C22 14, 26 18, 36 20 C26 22, 22 26, 20 36 C18 26, 14 22, 4 20 C14 18, 18 14, 20 4 Z" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="20" cy="20" r="1.8" fill="currentColor"/>
+        </svg>
+        <svg class="magic-wave-rule" viewBox="0 0 240 16" preserveAspectRatio="none" aria-hidden="true">
+          <path class="wave-base-stroke" d="M0,8 C40,14 80,2 120,8 C160,14 200,2 240,8"/>
+          <path class="wave-glow-stroke gold-stream" d="M0,8 C40,14 80,2 120,8 C160,14 200,2 240,8"/>
+        </svg>
+      </div>
+      <div class="eyebrow">01 — The Waypoints</div>
+    </div>
+
+    <div class="typology-grid">
+      <!-- 左栏：实时时间与旅途纪年指标 -->
+      <div class="spec-column reveal sway-left">
+        <div class="spec-item">
+          <div class="spec-label">Local Chronometer</div>
+          <div class="editorial-clock" id="editorialClock">00:00</div>
+          <div class="editorial-date" id="editorialDate">---- / -- / --</div>
+          <svg class="magic-wave-rule compact" viewBox="0 0 240 16" preserveAspectRatio="none" aria-hidden="true">
+            <path class="wave-base-stroke" d="M0,8 C40,2 80,14 120,8 C160,2 200,14 240,8"/>
+            <path class="wave-glow-stroke" d="M0,8 C40,2 80,14 120,8 C160,2 200,14 240,8"/>
+          </svg>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Grimoire Entries</div>
+          <div class="spec-value" id="bookmarkCount">--</div>
+          <div class="spec-sub">六大篇章 · 魔导书收藏</div>
+          <svg class="magic-wave-rule compact" viewBox="0 0 240 16" preserveAspectRatio="none" aria-hidden="true">
+            <path class="wave-base-stroke" d="M0,8 C40,2 80,14 120,8 C160,2 200,14 240,8"/>
+            <path class="wave-glow-stroke gold-stream" d="M0,8 C40,14 80,2 120,8 C160,14 200,2 240,8"/>
+          </svg>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Destination</div>
+          <div class="spec-value">ENDE</div>
+          <div class="spec-sub">灵魂长眠之地 · 欧雷奥尔</div>
+        </div>
+      </div>
+
+      <!-- 中栏：半圆拱门画框（苍月草与旅人） -->
+      <div class="arch-frame reveal sway-center" id="archFrame" aria-hidden="true">
+        <div class="arch-image" id="archImage"></div>
+        <div class="arch-caption">
+          <span>BLUE MOON WEED</span>
+          <span>蒼月草の花畑</span>
+        </div>
+      </div>
+
+      <!-- 右栏：旅途结语与快捷入口 -->
+      <div class="sanctuary-column reveal sway-right">
+        <div class="eyebrow">Journey Sanctuary</div>
+        <h2 class="section-display">THE SPACE TO</h2>
+        <div class="section-script">Return to</div>
+        <p class="sanctuary-quote">「旅程因有尽头而珍贵——那些沿途拾得的微小魔法，值得被一页一页记进栞里。」</p>
+        <svg class="magic-wave-rule compact" viewBox="0 0 240 16" preserveAspectRatio="none" aria-hidden="true">
+          <path class="wave-base-stroke" d="M0,8 C40,14 80,2 120,8 C160,14 200,2 240,8"/>
+          <path class="wave-glow-stroke gold-stream" d="M0,8 C40,14 80,2 120,8 C160,14 200,2 240,8"/>
+        </svg>
+        <div class="waypoint-list" id="waypointList"></div>
+        <div class="sanctuary-cta">
+          <a class="wipe-btn on-light" data-site-link="blog" href="./860608-blog/"><span>VISIT BLOG ↗</span></a>
+          <a class="wipe-btn on-light" href="#grimoire"><span>OPEN GRIMOIRE ↓</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BAND 3：魔导书目录（浅色磨砂玻璃 · 章节横排堆叠） -->
+<section class="band band-grimoire" id="grimoire" data-header-theme="dark">
+  <div class="grimoire-bg-photo" id="grimoireBgPhoto" aria-hidden="true"></div>
+  <div class="grimoire-bg-veil" aria-hidden="true"></div>
+
+  <!-- 流动波浪过渡：Waypoints → Grimoire -->
+  <div class="band-wave top" aria-hidden="true">
+    <div class="wave-track back">
+      <svg viewBox="0 0 2880 96" preserveAspectRatio="none">
+        <path d="M0,52 C360,88 360,88 720,52 C1080,16 1080,16 1440,52 C1800,88 1800,88 2160,52 C2520,16 2520,16 2880,52 L2880,96 L0,96 Z" fill="rgba(195, 212, 226, 0.48)"/>
+      </svg>
+    </div>
+    <div class="wave-track front">
+      <svg viewBox="0 0 2880 96" preserveAspectRatio="none">
+        <path d="M0,48 C360,12 360,12 720,48 C1080,84 1080,84 1440,48 C1800,12 1800,12 2160,48 C2520,84 2520,84 2880,48 L2880,96 L0,96 Z" fill="#C3D4E2"/>
+        <path d="M0,48 C360,12 360,12 720,48 C1080,84 1080,84 1440,48 C1800,12 1800,12 2160,48 C2520,84 2520,84 2880,48" fill="none" stroke="rgba(255, 255, 255, 0.55)" stroke-width="1.5"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="band-inner">
+    <div class="grimoire-top reveal">
+      <div>
+        <div class="eyebrow">02 — Grimoire Directory</div>
+        <h2 class="section-display">Curated Index</h2>
+        <div class="section-script">Everyday Magic</div>
+      </div>
+      <div class="grimoire-controls">
+        <input class="inline-filter" id="inlineFilter" type="search" placeholder="筛选书签 · Filter bookmarks..." aria-label="筛选书签">
+        <div class="cat-pills" id="catPills"></div>
+      </div>
+    </div>
+
+    <div class="chapter-stack" id="chapterStack"></div>
+  </div>
+
+  <!-- 流动波浪过渡：Grimoire → Gallery -->
+  <div class="band-wave bottom" aria-hidden="true">
+    <div class="wave-track back">
+      <svg viewBox="0 0 2880 96" preserveAspectRatio="none">
+        <path d="M0,52 C360,88 360,88 720,52 C1080,16 1080,16 1440,52 C1800,88 1800,88 2160,52 C2520,16 2520,16 2880,52 L2880,96 L0,96 Z" fill="rgba(195, 212, 226, 0.48)"/>
+      </svg>
+    </div>
+    <div class="wave-track front">
+      <svg viewBox="0 0 2880 96" preserveAspectRatio="none">
+        <path d="M0,48 C360,12 360,12 720,48 C1080,84 1080,84 1440,48 C1800,12 1800,12 2160,48 C2520,84 2520,84 2880,48 L2880,96 L0,96 Z" fill="#C3D4E2"/>
+        <path d="M0,48 C360,12 360,12 720,48 C1080,84 1080,84 1440,48 C1800,12 1800,12 2160,48 C2520,84 2520,84 2880,48" fill="none" stroke="rgba(255, 255, 255, 0.55)" stroke-width="1.5"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- BAND 4（粉雾蓝）：双画框错落壁纸画廊（可一键设为首屏壁纸） -->
+<section class="band band-powder" id="gallery" data-header-theme="dark">
+  <div class="band-inner">
+    <div class="gallery-header reveal">
+      <div class="eyebrow">03 — Scenic Archive</div>
+      <h2 class="section-display">FRIEREN GALLERY</h2>
+      <div class="section-script">Moments Along the Road</div>
+      <p class="gallery-hint">点击任意画框，即可将其设为首页全屏壁纸（自动保存至浏览器）</p>
+      <div class="rosette-wave-track gallery-divider" aria-hidden="true">
+        <svg class="magic-wave-rule" viewBox="0 0 240 16" preserveAspectRatio="none">
+          <path class="wave-base-stroke" d="M0,8 C40,2 80,14 120,8 C160,2 200,14 240,8"/>
+          <path class="wave-glow-stroke" d="M0,8 C40,2 80,14 120,8 C160,2 200,14 240,8"/>
+        </svg>
+        <svg class="rosette-star-spin" width="22" height="22" viewBox="0 0 40 40" fill="none">
+          <path d="M20 4 C22 14, 26 18, 36 20 C26 22, 22 26, 20 36 C18 26, 14 22, 4 20 C14 18, 18 14, 20 4 Z" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="20" cy="20" r="1.8" fill="currentColor"/>
+        </svg>
+        <svg class="magic-wave-rule" viewBox="0 0 240 16" preserveAspectRatio="none">
+          <path class="wave-base-stroke" d="M0,8 C40,14 80,2 120,8 C160,14 200,2 240,8"/>
+          <path class="wave-glow-stroke gold-stream" d="M0,8 C40,14 80,2 120,8 C160,14 200,2 240,8"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="dual-gallery reveal" id="dualGallery"></div>
+
+    <div class="gallery-pager reveal">
+      <button type="button" class="pager-btn" id="prevGallery" aria-label="上一张壁纸">←</button>
+      <span class="pager-index" id="galleryIndex">01 — 05</span>
+      <button type="button" class="pager-btn" id="nextGallery" aria-label="下一张壁纸">→</button>
+    </div>
+  </div>
+</section>
+
+<!-- BAND 4.5（站点群全景 · 磨砂玻璃卡片墙）：存活灯 / 数据新鲜度实时探测，点击跳站 -->
+<section class="band band-sitegroup" id="sitegroup" data-header-theme="dark">
+  <!-- 流动波浪过渡：Gallery → Site Group -->
+  <div class="band-wave top" aria-hidden="true">
+    <div class="wave-track back">
+      <svg viewBox="0 0 2880 96" preserveAspectRatio="none">
+        <path d="M0,52 C360,88 360,88 720,52 C1080,16 1080,16 1440,52 C1800,88 1800,88 2160,52 C2520,16 2520,16 2880,52 L2880,96 L0,96 Z" fill="rgba(195, 212, 226, 0.48)"/>
+      </svg>
+    </div>
+    <div class="wave-track front">
+      <svg viewBox="0 0 2880 96" preserveAspectRatio="none">
+        <path d="M0,48 C360,12 360,12 720,48 C1080,84 1080,84 1440,48 C1800,12 1800,12 2160,48 C2520,84 2520,84 2880,48 L2880,96 L0,96 Z" fill="#C3D4E2"/>
+        <path d="M0,48 C360,12 360,12 720,48 C1080,84 1080,84 1440,48 C1800,12 1800,12 2160,48 C2520,84 2520,84 2880,48" fill="none" stroke="rgba(255, 255, 255, 0.55)" stroke-width="1.5"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="band-inner">
+    <div class="rosette-wave-divider reveal">
+      <div class="rosette-wave-track">
+        <svg class="magic-wave-rule" viewBox="0 0 240 16" preserveAspectRatio="none" aria-hidden="true">
+          <path class="wave-base-stroke" d="M0,8 C40,2 80,14 120,8 C160,2 200,14 240,8"/>
+          <path class="wave-glow-stroke" d="M0,8 C40,2 80,14 120,8 C160,2 200,14 240,8"/>
+        </svg>
+        <svg class="rosette-star-spin" width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M20 4 C22 14, 26 18, 36 20 C26 22, 22 26, 20 36 C18 26, 14 22, 4 20 C14 18, 18 14, 20 4 Z" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="20" cy="20" r="1.8" fill="currentColor"/>
+        </svg>
+        <svg class="magic-wave-rule" viewBox="0 0 240 16" preserveAspectRatio="none" aria-hidden="true">
+          <path class="wave-base-stroke" d="M0,8 C40,14 80,2 120,8 C160,14 200,2 240,8"/>
+          <path class="wave-glow-stroke gold-stream" d="M0,8 C40,14 80,2 120,8 C160,14 200,2 240,8"/>
+        </svg>
+      </div>
+      <div class="eyebrow">04 — Site Group</div>
+    </div>
+
+    <div class="sg-head reveal">
+      <h2 class="section-display">Site Group</h2>
+      <div class="section-script">Six Stations, One Journey</div>
+      <p class="sg-hint">点击任意卡片跳转对应站点 · 状态灯与数据新鲜度为打开页面时实时探测</p>
+    </div>
+
+    <div class="sg-grid" id="sgGrid"></div>
+  </div>
+</section>
+
+<!-- BAND 5（苍月草晨雾毛玻璃 · 浅色页脚） -->
+<footer class="band-mist-footer" id="footer" data-header-theme="dark">
+  <!-- 流动波浪过渡：Gallery → Footer -->
+  <div class="footer-top-wave" aria-hidden="true">
+    <div class="wave-track back">
+      <svg viewBox="0 0 2880 96" preserveAspectRatio="none">
+        <path d="M0,44 C360,82 360,82 720,44 C1080,6 1080,6 1440,44 C1800,82 1800,82 2160,44 C2520,6 2520,6 2880,44 L2880,0 L0,0 Z" fill="rgba(195, 212, 226, 0.48)"/>
+      </svg>
+    </div>
+    <div class="wave-track front">
+      <svg viewBox="0 0 2880 96" preserveAspectRatio="none">
+        <path d="M0,48 C360,12 360,12 720,48 C1080,84 1080,84 1440,48 C1800,12 1800,12 2160,48 C2520,84 2520,84 2880,48 L2880,0 L0,0 Z" fill="#C3D4E2"/>
+        <path d="M0,48 C360,12 360,12 720,48 C1080,84 1080,84 1440,48 C1800,12 1800,12 2160,48 C2520,84 2520,84 2880,48" fill="none" stroke="rgba(255, 255, 255, 0.55)" stroke-width="1.5"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="footer-inner reveal">
+    <div class="eyebrow">A Place Where Souls Rest</div>
+    <div class="footer-big-motto" id="footerMotto">葬送のフリーレン</div>
+    <div class="section-script">Beyond Journey's End</div>
+
+    <a class="footer-ring-cta" href="#hero" aria-label="返回顶部">
+      <svg class="footer-ring-orbit" viewBox="0 0 148 148" aria-hidden="true">
+        <g class="orbit-outer">
+          <circle cx="74" cy="74" r="71" fill="none" stroke-width="0.9" stroke-dasharray="2.5 5.5"/>
+          <path class="orbit-star" d="M74 0.5 L75.5 4 L79 5.5 L75.5 7 L74 10.5 L72.5 7 L69 5.5 L72.5 4 Z"/>
+          <path class="orbit-star" d="M74 137.5 L75.5 141 L79 142.5 L75.5 144 L74 147.5 L72.5 144 L69 142.5 L72.5 141 Z"/>
+          <circle class="orbit-star" cx="3" cy="74" r="1.7"/>
+          <circle class="orbit-star" cx="145" cy="74" r="1.7"/>
+        </g>
+        <g class="orbit-inner">
+          <circle cx="74" cy="74" r="65" fill="none" stroke-width="0.7" stroke-dasharray="1.5 4.5"/>
+        </g>
+      </svg>
+      <span class="footer-ring-core">
+        <svg class="footer-ring-arrow" viewBox="0 0 18 24" aria-hidden="true">
+          <path d="M9 22 L9 4 M9 4 L3.5 9.5 M9 4 L14.5 9.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <circle cx="9" cy="1.8" r="1.1" fill="currentColor" stroke="none"/>
+        </svg>
+        <span class="footer-ring-script">To Top</span>
+        <span class="footer-ring-sub">ASCEND</span>
+      </span>
+    </a>
+
+    <div class="footer-contact" id="footerContact" hidden>
+      <span class="footer-contact-label">CONTACT</span>
+      <a class="footer-contact-mail" id="footerContactMail" href="#"></a>
+      <svg class="magic-wave-rule compact" viewBox="0 0 240 16" preserveAspectRatio="none" aria-hidden="true">
+        <path class="wave-base-stroke" d="M0,8 C40,14 80,2 120,8 C160,14 200,2 240,8"/>
+        <path class="wave-glow-stroke gold-stream" d="M0,8 C40,14 80,2 120,8 C160,14 200,2 240,8"/>
+      </svg>
+    </div>
+
+    <div class="footer-fine">
+      <span>AUREOLE · SOUSOU NO FRIEREN</span>
+      <span>MADE BY LIUBOJACOB · 860608.XYZ</span>
+      <span>NORTHERN PLATEAU · ENDE</span>
+    </div>
+  </div>
+</footer>
+
+<script src="./data.js?v=20261231e"></script>
+<script src="./assets/app.js?v=20261231f"></script>
+</body>
+</html>

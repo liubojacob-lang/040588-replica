@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cache_salt 加在第 0 个块：前缀缓存的租户隔离与哈希碰撞边界 · Aureole Journal</title>
+  <meta name="description" content="vLLM v0.33.0 的 prefix cache 默认开启， CacheConfig.enable_prefix_caching 的默认值为 True ；块哈希由父块哈希、块内 token 与若干额外键组成， cache_salt 只在该请求的第 0 个块参与计算。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/prefix-cache-cache-salt-hash-chain-isolation/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="cache_salt 加在第 0 个块：前缀缓存的租户隔离与哈希碰撞边界" />
+  <meta property="og:description" content="vLLM v0.33.0 的 prefix cache 默认开启， CacheConfig.enable_prefix_caching 的默认值为 True ；块哈希由父块哈希、块内 token 与若干额外键组成， cache_salt 只在该请求的第 0 个块参与计算。" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/prefix-cache-cache-salt-hash-chain-isolation/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-17.jpg" />
+  <meta property="article:published_time" content="2026-11-12" />
+  <meta property="article:section" content="AI安全" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="cache_salt 加在第 0 个块：前缀缓存的租户隔离与哈希碰撞边界" />
+  <meta name="twitter:description" content="vLLM v0.33.0 的 prefix cache 默认开启， CacheConfig.enable_prefix_caching 的默认值为 True ；块哈希由父块哈希、块内 token 与若干额外键组成， cache_salt 只在该请求的第 0 个块参与计算。" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-17.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../prefix-cache-cache-salt-hash-chain-isolation/"},"headline":"cache_salt 加在第 0 个块：前缀缓存的租户隔离与哈希碰撞边界","description":"vLLM v0.33.0 的 prefix cache 默认开启， CacheConfig.enable_prefix_caching 的默认值为 True ；块哈希由父块哈希、块内 token 与若干额外键组成， cache_salt 只在该请求的第 0 个块参与计算。","image":"../../assets/frieren/frieren-17.jpg","datePublished":"2026-11-12","dateModified":"2026-11-12","inLanguage":"zh-CN","articleSection":"AI安全","keywords":"AI, 大模型, AI安全","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI安全","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"cache_salt 加在第 0 个块：前缀缓存的租户隔离与哈希碰撞边界","item":"../prefix-cache-cache-salt-hash-chain-isolation/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231a" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+    
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
+          <path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="20" cy="20" r="2.2" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+    
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI安全</a>
+          <span>/</span>
+          <span>cache_salt 加在第 0 个块：前缀缓存的租户隔离与哈希碰撞边界</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">cache_salt 加在第 0 个块：前缀缓存的租户隔离与哈希碰撞边界</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI安全</span>
+            <span>Published 2026-11-12</span>
+            <span>·</span>
+            <span>约 4461 字</span>
+            <span>·</span>
+            <span>11 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-17.jpg" alt="cache_salt 加在第 0 个块：前缀缓存的租户隔离与哈希碰撞边界" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+              <a class="toc-link " href="#_1">块哈希是链式的，盐只有一个插入点</a>
+<a class="toc-link " href="#floorpb">匹配粒度等于块大小，命中块数是 floor(P/B)</a>
+<a class="toc-link " href="#prefill">时间差来自 prefill 是否复用，审计给出了规模</a>
+<a class="toc-link " href="#sha256">哈希算法与种子：默认 sha256，非加密算法改用随机种子</a>
+<a class="toc-link " href="#_2">三种盐粒度与各自的代价</a>
+<a class="toc-link " href="#_3">部署与核验</a>
+<a class="toc-link " href="#_4">边界</a>
+<a class="toc-link " href="#_5">相关链接</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+                <p>vLLM v0.33.0 的 prefix cache 默认开启，<code>CacheConfig.enable_prefix_caching</code> 的默认值为 <code>True</code>；块哈希由父块哈希、块内 token 与若干额外键组成，<code>cache_salt</code> 只在该请求的第 0 个块参与计算。更换盐值会通过哈希链改写后续全部块的键，跨租户的复用在第一次块比较时中断，同一租户内部的复用保持不变。这项机制不构成访问控制，也无法消除命中与未命中之间的时间差；隔离成立的前提是盐本身不可猜测，且不经过第三方可达的路径。</p>
+<h2 id="_1">块哈希是链式的，盐只有一个插入点</h2>
+<p><code>vllm/v1/core/kv_cache_utils.py</code> 中的 <code>hash_block_tokens</code> 把三个部分交给哈希函数：父块哈希、块内 token 元组、额外键元组。</p>
+<pre><code class="language-python">def hash_block_tokens(hash_function, parent_block_hash,
+                      curr_block_token_ids, extra_keys=None):
+    if not parent_block_hash:
+        parent_block_hash = NONE_HASH
+    return BlockHash(
+        hash_function((parent_block_hash, tuple(curr_block_token_ids), extra_keys))
+    )
+</code></pre>
+<p>额外键由 <code>generate_block_hash_extra_keys</code> 组装，盐的分支带一个显式条件：</p>
+<pre><code class="language-python">cache_salt_keys = (
+    [(&quot;cache_salt&quot;, request.cache_salt)]
+    if (start_token_idx == 0 and request.cache_salt)
+    else []
+)
+extra_keys = lora_extra_keys + mm_extra_keys + cache_salt_keys + prompt_embeds_keys
+</code></pre>
+<p><code>start_token_idx == 0</code> 说明只有首块的键包含盐。每个块的键串入父块哈希，首块变化即让整条链失效，后续块无需重复序列化盐值，一次加盐完成整条前缀的分区。按同一算法在本地复现：4096 token、块大小 64 的请求生成 64 个块哈希，替换盐值后 64 个哈希全部改变；盐值相同则逐块一致。</p>
+<p>同一条路径上的额外键还有 LoRA 名称与路径、多模态输入的标识与偏移、prompt embeds 的逐块 SHA-256。语义统一为「token 相同但 KV 不可互换」，盐只是其中一种。</p>
+<h2 id="floorpb">匹配粒度等于块大小，命中块数是 floor(P/B)</h2>
+<p>命中块数由前缀匹配长度与块大小决定，与盐无关。下表用链式构造在本地复现得到，输入为 4096 个递增整数 token，分叉点分别取 512、1024、2048、3072：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>前缀匹配 token 数 P</th>
+<th>B=64</th>
+<th>B=32</th>
+<th>B=16</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>512</td>
+<td>8</td>
+<td>16</td>
+<td>32</td>
+</tr>
+<tr>
+<td>1024</td>
+<td>16</td>
+<td>32</td>
+<td>64</td>
+</tr>
+<tr>
+<td>2048</td>
+<td>32</td>
+<td>64</td>
+<td>128</td>
+</tr>
+<tr>
+<td>3072</td>
+<td>48</td>
+<td>96</td>
+<td>192</td>
+</tr>
+<tr>
+<td>4096</td>
+<td>64</td>
+<td>128</td>
+<td>256</td>
+</tr>
+</tbody>
+</table></div>
+<p>命中数恒为 floor(P/B)。分叉落在块内部时，例如第 1000 个 token 处出现差异，B=64 时命中 15 块，其余 49 块全部未命中，两侧哈希从该块起不再相交。</p>
+<p>对侧信道而言，粒度就是分辨率：命中状态只在块边界上跳变，攻击者对一条 5000 token 的前缀做二分，7 次请求即可把匹配长度定位到一个块以内。main 分支新增的 <code>prefix_match_unit</code> 把命中边界与物理块解耦，允许设得比物理块更细（源码注释举 32 与 1024 的组合），命中率上升的同时，可分辨的粒度同步变细。</p>
+<h2 id="prefill">时间差来自 prefill 是否复用，审计给出了规模</h2>
+<p>机制层面的差异只有一处：命中复用了前缀的 KV，prefill 的计算量减少，首 token 延迟下降，而输出 token 不受影响。论文《Auditing Prompt Caching in Language Model APIs》（arXiv:2502.07776，v2 修订于 2025-07-13）把这一点做成统计检验。</p>
+<ul>
+<li>审计 17 家 API 供应商，执行时间为 2024 年 9 月至 10 月初，客户端位于加州。</li>
+<li>分层递进：同一提示词（per-user）、同前缀不同后缀（per-user）、跨组织、全局共享；每层使用单侧双样本 KS 检验，<code>PromptLength=5000</code>、<code>NumSamples=250</code>、α=1e-8，多重检验用 Bonferroni 除以 3。</li>
+<li>结果：8 家检测到缓存，其中 7 家存在全局共享。多数接口在 1 个受害请求下即通过检验；OpenAI 与 Azure 的 text-embedding-3-small 需要 25 个，论文归因于多服务器、缓存不互通、请求随机路由。</li>
+<li>架构泄露：同前缀不同后缀之间能够命中，只可能出现在 decoder-only 结构中，据此判定 text-embedding-3-small 为 decoder-only，此前未公开。</li>
+<li>处置：2024 年 10 月通报，给出 60 天修复期，至少 5 家做了改动，包括关闭跨组织共享与更新文档。</li>
+</ul>
+<p>工程含义集中在一点：缓存共享层级只要高于「用户」，前缀共享关系就进入可观测范围。供应商侧未提供盐参数时，用户侧只能接受这种可观测性。</p>
+<h2 id="sha256">哈希算法与种子：默认 sha256，非加密算法改用随机种子</h2>
+<p><code>CacheConfig.prefix_caching_hash_algo</code> 的取值为 <code>sha256</code>、<code>sha256_cbor</code>、<code>xxhash</code>、<code>xxhash_cbor</code>，默认 <code>sha256</code>。带 <code>_cbor</code> 后缀的两种用规范 CBOR 序列化替代 pickle，换取跨语言可复现的块哈希，供非 Python 运行时对接同一份缓存。源码对 <code>xxhash</code> 的说明为：非加密安全的算法理论上增加哈希碰撞风险，可能产生未定义行为，在多租户环境中甚至泄露私有信息。</p>
+<p>首块的父哈希 <code>NONE_HASH</code> 由种子派生，种子策略按算法分叉：</p>
+<pre><code class="language-python">hash_seed = os.getenv(&quot;PYTHONHASHSEED&quot;)
+if hash_seed is not None:
+    return hash_seed
+if hash_fn in _NON_CRYPTO_HASH_FUNCTIONS:   # xxhash, xxhash_cbor
+    return os.urandom(32).hex()
+return DEFAULT_NONE_HASH_SEED               # &quot;vllm-none-hash&quot;
+</code></pre>
+<p>加密算法使用固定种子，独立进程对相同内容算出相同块哈希，多节点因此可以共享前缀缓存；注释写明这不削弱抗碰撞性，隔离仍由 <code>cache_salt</code> 承担。非加密算法使用每进程随机种子，理由是固定种子允许攻击者离线预计算碰撞块（PR #12621）。</p>
+<p>代价落在可复现性上：非加密算法加随机种子后块哈希跨进程不一致，多实例部署无法共享前缀缓存，源码此时输出 warning，并提示用 <code>PYTHONHASHSEED</code> 换取共享。随机碰撞本身不构成主要风险，128 位哈希在 10^8 个块的规模下，生日界给出的碰撞概率约为 7.35e-24。</p>
+<h2 id="_2">三种盐粒度与各自的代价</h2>
+<p><code>cache_salt</code> 在 OpenAI 兼容接口上是请求字段，<code>min_length=1</code>，字段声明 <code>max_length=1024</code>；<code>validate_cache_salt</code> 实际限制为 128 字符，并禁止 <code>@</code>、<code>/</code>、<code>\</code>、NUL，生效上限以校验函数为准。字段说明建议使用 43 字符 base64，对应 256 bit。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>粒度</th>
+<th>跨租户复用</th>
+<th>租户内复用</th>
+<th>场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每请求随机</td>
+<td>无</td>
+<td>无</td>
+<td>禁止缓存共享</td>
+</tr>
+<tr>
+<td>每租户</td>
+<td>无</td>
+<td>保留</td>
+<td>多租户 SaaS</td>
+</tr>
+<tr>
+<td>每会话</td>
+<td>无</td>
+<td>同会话保留</td>
+<td>隔离到单个对话</td>
+</tr>
+</tbody>
+</table></div>
+<p>代价可以用块数衡量：一条 3000 token 的全局系统提示词在 B=64 下对应 46 个块，跨租户共享时每个请求都能复用；按租户加盐后这 46 块只在租户内部复用。跨租户复用正是泄露通道，两者不可兼得。</p>
+<p>盐的可猜测性决定隔离是否成立。由租户 ID、slug 或域名派生的盐可被同站点的其他租户枚举，猜测成功后命中判定恢复，时序差异重新出现。</p>
+<h2 id="_3">部署与核验</h2>
+<p>启动时固定算法，开关保留显式声明：</p>
+<pre><code class="language-bash">vllm serve Qwen/Qwen3-8B \
+  --enable-prefix-caching \
+  --prefix-caching-hash-algo sha256 \
+  --api-key &quot;$GATEWAY_KEY&quot;
+</code></pre>
+<p>请求侧按租户注入盐：</p>
+<pre><code class="language-bash">curl -s http://127.0.0.1:8000/v1/chat/completions \
+  -H &quot;Authorization: Bearer $GATEWAY_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;model&quot;:&quot;Qwen/Qwen3-8B&quot;,
+       &quot;cache_salt&quot;:&quot;'&quot;$TENANT_SALT&quot;'&quot;,
+       &quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;...&quot;}]}'
+</code></pre>
+<p>核验读取 v1 的两个计数器，<code>vllm:prefix_cache_queries</code> 记录查询的 token 数，<code>vllm:prefix_cache_hits</code> 记录其中命中的数量：</p>
+<pre><code class="language-bash">curl -s localhost:8000/metrics | grep -E 'prefix_cache_(queries|hits)'
+</code></pre>
+<p>同一租户连续两次相同请求，hits 随 queries 增长；不同租户发送相同文本，hits 不增长，只有 queries 增长。这一对比同时验证了盐已生效与缓存未关闭。</p>
+<h2 id="_4">边界</h2>
+<p>盐不消除租户内部的时序差：多个终端共享同一串盐时，终端之间仍可互相探测前缀。</p>
+<p>分辨率下限是块大小或 <code>prefix_match_unit</code>：短于一个块的差异不产生可观测时间差，块大小设大反而降低泄露精度，代价是命中率下降。</p>
+<p>盐经网关、日志或追踪系统外传后隔离失效。<code>cache_salt</code> 是请求字段，不会因 API key 自动绑定租户，网关需要自行注入并保证与租户一一对应。</p>
+<p>论文的消融实验给出攻击侧的下界：命中识别的平均精度随提示词长度与前缀匹配比例的下降退化到随机水平，短前缀场景的判别成本随之上升；模型规模与平均精度之间未见稳定关系。这类下界只影响攻击的经济性，不改变隔离是否成立的判断。</p>
+<p>上述机制只在 vLLM 内部成立。托管 API 的共享层级由供应商决定，用户侧没有可调参数，只能依据审计结果选择缓存策略。</p>
+<p>把盐加在第 0 个块，等于把跨租户共享提示词从默认行为改成一次需要显式放弃复用的决定。</p>
+<h2 id="_5">相关链接</h2>
+<ul>
+<li><a href="https://github.com/vllm-project/vllm/blob/main/vllm/v1/core/kv_cache_utils.py">https://github.com/vllm-project/vllm/blob/main/vllm/v1/core/kv_cache_utils.py</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/main/vllm/config/cache.py">https://github.com/vllm-project/vllm/blob/main/vllm/config/cache.py</a></li>
+<li><a href="https://github.com/vllm-project/vllm/blob/main/vllm/entrypoints/openai/chat_completion/protocol.py">https://github.com/vllm-project/vllm/blob/main/vllm/entrypoints/openai/chat_completion/protocol.py</a></li>
+<li><a href="https://github.com/vllm-project/vllm/pull/12621">https://github.com/vllm-project/vllm/pull/12621</a></li>
+<li><a href="https://arxiv.org/abs/2502.07776">https://arxiv.org/abs/2502.07776</a></li>
+</ul>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>vLLM v0.33.0 的 prefix cache 默认开启， CacheConfig.enable_prefix_caching 的默认值为 True ；块哈希由父块哈希、块内 token 与若干额外键组成， cache_salt 只在该请求的第 0 个块参与计算。</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+                
+            <a class="continue-card" href="../../archives/claude-bughunter-85-redteam-skills/">
+              <img src="../../assets/frieren/frieren-02.jpg" alt="Claude-BugHunter：85 个红队与漏洞挖掘技能如何把 Agent 变成安全研究员" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI安全 · 2026-12-01</div>
+                <div class="continue-card-title">Claude-BugHunter：85 个红队与漏洞挖掘技能如何把 Agent 变成安全研究员</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/control-token-llama3-chat-template-encode/">
+              <img src="../../assets/frieren/frieren-01.jpg" alt="控制 token 属于词表而非文本：Llama-3 聊天模板的角色边界与 encode 行为" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI安全 · 2026-11-08</div>
+                <div class="continue-card-title">控制 token 属于词表而非文本：Llama-3 聊天模板的角色边界与 encode 行为</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/indirect-prompt-injection-why-filters-fail/">
+              <img src="../../assets/frieren/frieren-05.jpg" alt="一封没人点开的邮件就够了：间接提示注入为什么过滤不掉" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI安全 · 2026-11-05</div>
+                <div class="continue-card-title">一封没人点开的邮件就够了：间接提示注入为什么过滤不掉</div>
+              </div>
+            </a>
+            
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于人工智能底层原理、推理系统与开源项目解析。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (39)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+    
+  </div>
+
+  <script src="../../assets/article.js?v=20261231d"></script>
+</body>
+</html>

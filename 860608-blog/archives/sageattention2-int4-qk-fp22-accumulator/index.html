@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INT4 的 QK^T 与 13 位尾数的 FP8 累加器：SageAttention2 的两个精度陷阱 · Aureole Journal</title>
+  <meta name="description" content="注意力有两个矩阵乘：QK^T 决定分数，PV 决定输出。SageAttention 把前者压到 INT8、后者压到 FP8，在 RTX4090 上峰值 341 TOPS，比 FlashAttention2 快约 2.1 倍；升级到 SageAttention2 后 QK^T 换成 INT4、PV 换成…" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/sageattention2-int4-qk-fp22-accumulator/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="INT4 的 QK^T 与 13 位尾数的 FP8 累加器：SageAttention2 的两个精度陷阱" />
+  <meta property="og:description" content="注意力有两个矩阵乘：QK^T 决定分数，PV 决定输出。SageAttention 把前者压到 INT8、后者压到 FP8，在 RTX4090 上峰值 341 TOPS，比 FlashAttention2 快约 2.1 倍；升级到 SageAttention2 后 QK^T 换成 INT4、PV 换成…" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/sageattention2-int4-qk-fp22-accumulator/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-27.jpg" />
+  <meta property="article:published_time" content="2026-11-10" />
+  <meta property="article:section" content="AI项目" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="INT4 的 QK^T 与 13 位尾数的 FP8 累加器：SageAttention2 的两个精度陷阱" />
+  <meta name="twitter:description" content="注意力有两个矩阵乘：QK^T 决定分数，PV 决定输出。SageAttention 把前者压到 INT8、后者压到 FP8，在 RTX4090 上峰值 341 TOPS，比 FlashAttention2 快约 2.1 倍；升级到 SageAttention2 后 QK^T 换成 INT4、PV 换成…" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-27.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../sageattention2-int4-qk-fp22-accumulator/"},"headline":"INT4 的 QK^T 与 13 位尾数的 FP8 累加器：SageAttention2 的两个精度陷阱","description":"注意力有两个矩阵乘：QK^T 决定分数，PV 决定输出。SageAttention 把前者压到 INT8、后者压到 FP8，在 RTX4090 上峰值 341 TOPS，比 FlashAttention2 快约 2.1 倍；升级到 SageAttention2 后 QK^T 换成 INT4、PV 换成…","image":"../../assets/frieren/frieren-27.jpg","datePublished":"2026-11-10","dateModified":"2026-11-10","inLanguage":"zh-CN","articleSection":"AI项目","keywords":"AI, 大模型, 开源项目","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI项目","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"INT4 的 QK^T 与 13 位尾数的 FP8 累加器：SageAttention2 的两个精度陷阱","item":"../sageattention2-int4-qk-fp22-accumulator/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231a" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+    
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
+          <path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="20" cy="20" r="2.2" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+    
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI项目</a>
+          <span>/</span>
+          <span>INT4 的 QK^T 与 13 位尾数的 FP8 累加器：SageAttention2 的两个精度陷阱</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">INT4 的 QK^T 与 13 位尾数的 FP8 累加器：SageAttention2 的两个精度陷阱</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI项目</span>
+            <span>Published 2026-11-10</span>
+            <span>·</span>
+            <span>约 3244 字</span>
+            <span>·</span>
+            <span>8 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-27.jpg" alt="INT4 的 QK^T 与 13 位尾数的 FP8 累加器：SageAttention2 的两个精度陷阱" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+              <a class="toc-link " href="#k">先把 K 的偏置减掉</a>
+<a class="toc-link " href="#int4">INT4 之后，块量化不够用</a>
+<a class="toc-link " href="#fp8-13">FP8 的累加器只有 13 位尾数</a>
+<a class="toc-link " href="#12864warp-48stage-35">参数：块 128/64、warp 4/8、stage 3–5</a>
+<a class="toc-link " href="#_1">边界与代价</a>
+<a class="toc-link " href="#_2">相关链接</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+                <p>注意力有两个矩阵乘：QK^T 决定分数，PV 决定输出。SageAttention 把前者压到 INT8、后者压到 FP8，在 RTX4090 上峰值 341 TOPS，比 FlashAttention2 快约 2.1 倍；升级到 SageAttention2 后 QK^T 换成 INT4、PV 换成 FP8，峰值 481 TOPS，约为 FlashAttention2 的 3 倍、xformers 的 5 倍。两代的差别主要不在位宽选择，而在两个硬件事实：INT4 张量核的吞吐是 INT8 的两倍；而 FP8 MMA 那个名义上的"FP32 累加器"，实际只有 13 位尾数。</p>
+<h2 id="k">先把 K 的偏置减掉</h2>
+<p>直接量化 Q、K 会失败。论文给出的观察是：K 的离群值出现在通道方向；<strong>每个 token 的 key 共享同一个大幅值偏置，token 之间的差异只是叠加在这个偏置上的小幅信号</strong>。通道方向的最大值因此由共享偏置决定，与具体是哪个 token 关系不大。</p>
+<p>缩放类方法在这里无法直接套用。per-channel 量化不可行，因为 QK^T 的内积沿通道方向展开，而量化只能发生在矩阵乘的外轴（token 方向）上；SmoothQuant 那类把离群值从激活搬到权重的做法也不适用，因为 Q 同样带离群值，没有一侧可以当"干净"的容器。</p>
+<p>论文的做法是对 K 做一次均值消减：</p>
+<p>γ(K) = K − mean(K)</p>
+<p>其中 mean(K) 是全部 token 的 key 平均，形状 1×d。这个变换不改变 softmax 的结果，因为对任意查询 q：</p>
+<p>softmax(q·(K − mean(K))^T) = softmax(q·K^T − q·mean(K))</p>
+<p>而 q·mean(K) 是一个与列无关的常数，softmax 对整体平移不敏感。变换是精确的，代价只是多算一个 1×d 的均值，实测开销低于 0.2%。</p>
+<p>这一项的效果在端到端指标上可以直接看到。论文表 1 中，CogVideoX 的 FScore 全精度为 3.768；per-token 量化 INT8 但不做平滑时掉到 1.924，视觉上接近崩坏；加上平滑后回到 3.734。Unidiffuser 的 FID 从 163.33 起，未平滑的 per-tensor 方案升到 267.06，平滑后为 167.65。</p>
+<h2 id="int4">INT4 之后，块量化不够用</h2>
+<p>SageAttention 在 INT8 上用 per-block 量化（把 token 按块分组，每块一个 scale），精度足够。换到 INT4 后同样的粒度失效：per-tensor 量化 INT4 时，CogVideoX 生成完全模糊的视频，Llama2 在 MMLU 上退到 25%，等于随机猜测。</p>
+<p>原因有两层。INT4 只有 16 个可表示值，动态范围远小于 INT8，个别异常值会把同块内的其余元素压到零附近；同时块内元素越多，单个 scale 需要覆盖的幅度差越大。</p>
+<p>SageAttention2 改用 per-thread 量化。依据是 PTX 的 MMA 指令规定了线程与矩阵内存布局的映射关系：同一个线程负责的若干 token 在内存里是固定间隔的，把这些 token 归为同一组量化，每个线程就只对应一个 scale，反量化不需要跨线程取参数。per-token 方案的问题在于一个线程往往横跨多个 token，需要读多个 scale，多出来的延迟把量化省下的时间吃掉。per-thread 在精度上优于 per-block，且不增加反量化开销。</p>
+<p>Q 侧的处理与 K 侧不同。K 的偏置在通道方向，减去即可；Q 的离群值需要用另一条路径：减去 Q 的通道均值得到 Q̄_m，在 QK^T 之后把 Q̄_m·K 这一项加回去，保证数学等价。这一步把 Q 的量化难度降下来，代价是一次额外的外积。</p>
+<h2 id="fp8-13">FP8 的累加器只有 13 位尾数</h2>
+<p>PV 用 FP8 时，SageAttention2 遇到一个不写在文档里的细节。张量核里为 FP8 矩阵乘准备的累加器指令名是 <code>mma.f32.f8.f8.f32</code>，名字暗示 FP32 累加，论文实测其有效格式是 FP22：1 位符号、8 位指数、13 位尾数。对 FP16 输入（10 位尾数）这不是问题，对 FP8 输入也只是接近够用，但在 PV 这种沿 K 维累加 N 次的操作里，13 位尾数会随序列长度累积成可见误差。</p>
+<p>修正办法是把累加拆成两级：块内仍由 FP22 累加器完成，每算完一个块的 PV，就把块结果写进一个 FP32 缓冲区。误差因此被限制在单个块的范围内，不再沿序列滚雪球。另有一个可选增强：对 V 做通道均值消减，输出端再加回，等价于给累加器再省掉一部分动态范围压力。</p>
+<p>这段设计的代价是每块一次 FP32 读写，以及缓冲区占用的寄存器或共享内存；换来的是长序列下的数值稳定性。</p>
+<h2 id="12864warp-48stage-35">参数：块 128/64、warp 4/8、stage 3–5</h2>
+<p>论文给出的内核超参是固定的几组组合：Q 的块大小为 128，K 与 V 为 64；head dim 为 64 时用 4 个 warp，为 128 时用 8 个；stage 数按是否 causal 在 3 到 5 之间取（head dim 64 非 causal 为 3、causal 为 4；128 非 causal 为 3、causal 为 5）。实现基于 Triton，实验环境是 torch 2.4.0+cu121 与 20240816 的 triton-nightly。</p>
+<p>调用接口是即插即用的替换：</p>
+<pre><code class="language-python">from sageattention import sageattn
+
+# q, k, v: FP16/BF16, 默认布局 (batch, heads, seq_len, head_dim)
+out = sageattn(q, k, v, tensor_layout=&quot;HND&quot;, is_causal=False)
+
+# 布局为 (batch, seq_len, heads, head_dim) 时
+out = sageattn(q, k, v, tensor_layout=&quot;NHD&quot;, is_causal=True)
+</code></pre>
+<p>per-block 的具体位置由内核按块大小隐式决定，不需要调用方传 scale；per-thread 的分组在编译期随 MMA 布局固定，也不暴露参数。可调的只有布局与 causal 掩码。</p>
+<h2 id="_1">边界与代价</h2>
+<p>精度层面，"端到端无损"不等于"逐层无损"。论文表 3 的最坏层数据是：QK 用 INT8、PV 用 E4M3 时余弦相似度 76.36%，QK 与 PV 都用 INT8 时降到 56.40%。语言模型的困惑度几乎不变（Llama2 WikiText 全精度 5.823，per-block 加平滑为 5.824），但这一结论依赖模型与任务，不能外推到对注意力精度更敏感的场合。</p>
+<p>收益层面，加速比随形状变化。表 7 中 RTX4090 上 CogVideoX 为 2.01×、Llama2 为 1.77×、UltraPixel 为 2.14×、Unidiffuser 为 2.34×；序列越长、head dim 越大，量化省下的带宽占比越高。解码阶段序列短、注意力占比低，收益随之下降。</p>
+<p>硬件层面，FP16 累加器的 FP16 矩阵乘只在 RTX4090 与 RTX3090 上成立，这是 SageAttention 第一代的限制之一，也是二代改走 FP8 的动机。二代的高性能实现发布于 RTX4090 与 L20；Hopper 上的支持到 2025 年 1 月才补齐，官方描述是与 FlashAttention3-FP8 速度相当、精度更好。SageAttention3 的 FP4 属于 Blackwell 专属路径，官方仍建议精度敏感场景使用 SageAttention2。同一内核在 RTX5090 上的公开数字是 560 TOPS、对 FlashAttention2 约 2.7 倍；SageAttention2++ 在此基础上继续提速，精度目标保持不变。</p>
+<h2 id="_2">相关链接</h2>
+<ul>
+<li>SageAttention 仓库：<a href="https://github.com/thu-ml/SageAttention">https://github.com/thu-ml/SageAttention</a></li>
+<li>SageAttention 论文（ICLR 2025）：<a href="https://arxiv.org/abs/2410.02367">https://arxiv.org/abs/2410.02367</a></li>
+<li>SageAttention2 论文（ICML 2025）：<a href="https://arxiv.org/abs/2411.10958">https://arxiv.org/abs/2411.10958</a></li>
+</ul>
+<p>两个矩阵乘各有一个精度陷阱：QK^T 的陷阱在数据分布上，靠减掉 K 的共享偏置绕开；PV 的陷阱在累加器位宽上，靠每块一次 FP32 落盘限制传播。两处都不是靠降低位宽本身解决的。</p>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>注意力有两个矩阵乘：QK^T 决定分数，PV 决定输出。SageAttention 把前者压到 INT8、后者压到 FP8，在 RTX4090 上峰值 341 TOPS，比 FlashAttention2 快约 2.1 倍；升级到 SageAttention2 后 QK^T 换成 INT4、PV 换成…</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+                
+            <a class="continue-card" href="../../archives/t3code-coding-agent-control-plane/">
+              <img src="../../assets/frieren/frieren-01.jpg" alt="T3 Code：把 Claude Code、Codex 与本地编码 Agent 装进跨端统一控制面" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-12-02</div>
+                <div class="continue-card-title">T3 Code：把 Claude Code、Codex 与本地编码 Agent 装进跨端统一控制面</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/openmausbot-local-first-agent-roster-vm/">
+              <img src="../../assets/frieren/frieren-05.jpg" alt="OpenMausBot：给每个 AI 机器人配一台独立虚拟机的本地多智能体桌面" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-11-28</div>
+                <div class="continue-card-title">OpenMausBot：给每个 AI 机器人配一台独立虚拟机的本地多智能体桌面</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/hyperframes-html-to-mp4-video-engine/">
+              <img src="../../assets/frieren/frieren-06.jpg" alt="HyperFrames：HeyGen 开源的 HTML 编程式 AI 视频剪辑与渲染引擎" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-11-27</div>
+                <div class="continue-card-title">HyperFrames：HeyGen 开源的 HTML 编程式 AI 视频剪辑与渲染引擎</div>
+              </div>
+            </a>
+            
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于人工智能底层原理、推理系统与开源项目解析。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (39)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+    
+  </div>
+
+  <script src="../../assets/article.js?v=20261231d"></script>
+</body>
+</html>

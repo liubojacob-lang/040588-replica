@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>AI 安全与 CVE 雷达 · Aureole Sec</title>
+    <link>https://860608.xyz/sec/</link>
+    <atom:link href="https://860608.xyz/sec/rss.xml" rel="self" type="application/rss+xml" />
+    <description>每日聚合 CISA KEV、GHSA、NVD 高危通告、FIRST EPSS 与 arXiv AI 安全论文。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Thu, 31 Dec 2026 10:41:16 +0800</lastBuildDate>
+    <item>
+      <title>[CRITICAL] sglang：SGLang：通过分布式权重传输端点进行未经身份验证的模型权重泄露和篡改（CVE-2026-15978）</title>
+      <link>https://github.com/advisories/GHSA-cpqq-22v3-2wfm</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-15978</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS</description>
+    </item>
+    <item>
+      <title>[CRITICAL] @circleci/mcp-server-circleci：CircleCI MCP 服务器：当请求身份验证被禁用时，远程传输服务于未经验证的非浏览器客户端（主机/源绕过）</title>
+      <link>https://github.com/advisories/GHSA-xv5j-cwgj-22r4</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-95858</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS</description>
+    </item>
+    <item>
+      <title>[CRITICAL] github.com/kubeflow/hub：Kubeflow模型注册表通过过于宽泛的Istio授权策略允许跨租户访问</title>
+      <link>https://github.com/advisories/GHSA-r7g8-78wq-m666</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-63631</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>## Summary
+
+The Kubeflow Model Registry core REST server performs no authentication or authorization of its own. It never reads the caller identity; the only Authorization reference anywhere in the server is a CORS allowlist. Tenancy is meant to be enforced by deploying one Model Registry per profil</description>
+    </item>
+    <item>
+      <title>[CRITICAL] @enclave-vm/core：飞地：通过@enclave-vm/core中膜后的主机域函数实现沙盒逃逸</title>
+      <link>https://github.com/advisories/GHSA-7h2h-f5h3-mjg5</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-129311</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS</description>
+    </item>
+    <item>
+      <title>[CRITICAL] @circleci/mcp-server-circleci：CircleCI MCP 服务器：run_evaluation_tests 中的未经验证命令注入导致 CircleCI Runner 中出现 RCE</title>
+      <link>https://github.com/advisories/GHSA-m9x7-h9px-p447</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-95856</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS</description>
+    </item>
+    <item>
+      <title>[CRITICAL] @circleci/mcp-server-circleci：CircleCI MCP 服务器：DNS 重新绑定允许使用服务器持有的 PAT 调用 MCP 工具</title>
+      <link>https://github.com/advisories/GHSA-jwj7-74jh-p5c4</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-95855</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS</description>
+    </item>
+    <item>
+      <title>[CRITICAL] @enclave-vm/core: Enclave: Protection Mechanism Failure in @enclave-vm/core</title>
+      <link>https://github.com/advisories/GHSA-r2vf-x7cg-3g52</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-103934</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS</description>
+    </item>
+    <item>
+      <title>[CRITICAL] enclave-vm：Enclave：沙盒逃逸 - return-value sanitizer 通过 Proxy .map() 泄露主机回调</title>
+      <link>https://github.com/advisories/GHSA-6mpw-63xj-mghh</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-85283</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS</description>
+    </item>
+    <item>
+      <title>[CRITICAL] Trellix HX Console Authentication Bypass Using an Alternate Path or Channel Vulnerability</title>
+      <link>https://nvd.nist.gov/vuln/detail/CVE-2026-107105</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-107105</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>Trellix HX Console contains an authentication bypass using an alternate path or channel vulnerability. An unauthenticated remote attacker with network access to an affected HX Console may send specially crafted data to bypass application authorization controls and upload arbitrary files to the secur</description>
+    </item>
+    <item>
+      <title>[HIGH] Broadcom VMware vCenter OS Command Injection Vulnerability</title>
+      <link>https://nvd.nist.gov/vuln/detail/CVE-2026-149566</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-149566</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>Broadcom VMware vCenter contains an OS command injection vulnerability in the sendmail workflow that allows an authenticated attacker with administrative privileges and network access to execute arbitrary commands on vCenter.</description>
+    </item>
+    <item>
+      <title>[CRITICAL] Trellix HX Console Server-Side Request Forgery Vulnerability</title>
+      <link>https://nvd.nist.gov/vuln/detail/CVE-2026-13403</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-13403</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>Trellix HX Console contains a server-side request forgery vulnerability in an unauthenticated PDF generation endpoint. An unauthenticated remote attacker can supply an arbitrary code query parameter that causes server-side requests and permits arbitrary command execution. This vulnerability can be c</description>
+    </item>
+    <item>
+      <title>[CRITICAL] Trellix HX Console Authentication Bypass by Spoofing Vulnerability</title>
+      <link>https://nvd.nist.gov/vuln/detail/CVE-2026-107101</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-107101</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>Trellix HX Console contains an authentication bypass by spoofing vulnerability caused by improper Host header validation. An unauthenticated remote attacker can inject a crafted Host header to bypass authentication and gain access to protected information. This vulnerability can be chained with CVE-</description>
+    </item>
+    <item>
+      <title>[CRITICAL] PaperCut NG/MF Weak Authentication Vulnerability</title>
+      <link>https://nvd.nist.gov/vuln/detail/CVE-2026-94182</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-94182</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>PaperCut NG/MF contains a weak authentication vulnerability in its Release Station XML-RPC functionality that can allow an unauthenticated remote attacker to obtain a valid authentication token and access protected application functionality.</description>
+    </item>
+    <item>
+      <title>[HIGH] PaperCut NG/MF Insufficient Granularity of Access Control Vulnerability</title>
+      <link>https://nvd.nist.gov/vuln/detail/CVE-2026-160616</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-160616</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>PaperCut NG/MF contains an insufficient granularity of access control vulnerability in an external API that allows an authenticated nonprivileged attacker to modify restricted configuration and security settings.</description>
+    </item>
+    <item>
+      <title>[CRITICAL] HaloPSA prior to 2</title>
+      <link>https://nvd.nist.gov/vuln/detail/CVE-2026-160777</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-160777</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>HaloPSA prior to 2.250.115, and beta builds prior to 2.264.9, contains an authentication bypass vulnerability in the /api/Tickets endpoint, where setting the Slack import flags _isimport and _importtype to slack causes an anonymous request to be treated as a trusted import. Unauthenticated attackers</description>
+    </item>
+    <item>
+      <title>[CRITICAL] Under some circumstances, a PaperCut MF device integration will deserialize untrusted data</title>
+      <link>https://nvd.nist.gov/vuln/detail/CVE-2026-160619</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-160619</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>Under some circumstances, a PaperCut MF device integration will deserialize untrusted data.
+This allows an unauthenticated attacker with network access and the ability to write a crafted file into a sensitive location to execute arbitrary code with the privileges of the application server.</description>
+    </item>
+    <item>
+      <title>[CRITICAL] In the Linux kernel, the following vulnerability has been resolved:
+
+xdp: Size zero-copy skbs from the data, not the fra</title>
+      <link>https://nvd.nist.gov/vuln/detail/CVE-2026-157741</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-157741</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>In the Linux kernel, the following vulnerability has been resolved:
+
+xdp: Size zero-copy skbs from the data, not the frame size
+
+xdp_build_skb_from_zc() gives the skb head the frame size of the XSk
+buffer, with the skb shared info at its end. Only multi-buffer pools
+reserve tailroom, so a device may</description>
+    </item>
+    <item>
+      <title>[CRITICAL] In the Linux kernel, the following vulnerability has been resolved:
+
+ipv4: ignore ICMP errors for IPv6 sockets that neve</title>
+      <link>https://nvd.nist.gov/vuln/detail/CVE-2026-157840</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-157840</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>In the Linux kernel, the following vulnerability has been resolved:
+
+ipv4: ignore ICMP errors for IPv6 sockets that never send IPv4
+
+tcp_v4_err() and udp_err() look up the socket that sent the quoted
+packet by its IPv4 address fields, and can find an IPv6 socket that
+never sends IPv4. Such a socket </description>
+    </item>
+    <item>
+      <title>[CRITICAL] jiuwenswarm through 0</title>
+      <link>https://nvd.nist.gov/vuln/detail/CVE-2026-162065</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-162065</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>jiuwenswarm through 0.2.11 contains a missing authentication vulnerability in the JiuwenBox sandbox server, which listens on all interfaces and skips token checks when JIUWENBOX_API_TOKEN is unset. Unauthenticated attackers can call the /api/v1/sandboxes routes to manage sandboxes, transfer files, a</description>
+    </item>
+    <item>
+      <title>[CRITICAL] A vulnerability was determined in TRENDnet TEW-673GRU 1</title>
+      <link>https://nvd.nist.gov/vuln/detail/CVE-2026-161531</link>
+      <guid isPermaLink="false">sec-2026-12-31-CVE-2026-161531</guid>
+      <pubDate>Thu, 31 Dec 2026 10:41:16 +0800</pubDate>
+      <description>A vulnerability was determined in TRENDnet TEW-673GRU 1.00B40. The affected element is an unknown function of the component httpd HNAP handler. This manipulation causes missing authorization. Remote exploitation of the attack is possible. The exploit has been publicly disclosed and may be utilized. </description>
+    </item>
+  </channel>
+</rss>

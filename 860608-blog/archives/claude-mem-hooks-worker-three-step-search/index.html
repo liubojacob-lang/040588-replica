@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>hook 写入、worker 观察、三段检索：claude-mem 的上下文预算与边界 · Aureole Journal</title>
+  <meta name="description" content="项目是什么 thedotmack/claude-mem 是一个给编码 Agent 做跨会话记忆的插件，2026-11-10 位于 GitHub Trending 周榜第 6、月榜第 6。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/claude-mem-hooks-worker-three-step-search/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="hook 写入、worker 观察、三段检索：claude-mem 的上下文预算与边界" />
+  <meta property="og:description" content="项目是什么 thedotmack/claude-mem 是一个给编码 Agent 做跨会话记忆的插件，2026-11-10 位于 GitHub Trending 周榜第 6、月榜第 6。" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/claude-mem-hooks-worker-three-step-search/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-23.jpg" />
+  <meta property="article:published_time" content="2026-11-10" />
+  <meta property="article:section" content="AI项目" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="hook 写入、worker 观察、三段检索：claude-mem 的上下文预算与边界" />
+  <meta name="twitter:description" content="项目是什么 thedotmack/claude-mem 是一个给编码 Agent 做跨会话记忆的插件，2026-11-10 位于 GitHub Trending 周榜第 6、月榜第 6。" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-23.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../claude-mem-hooks-worker-three-step-search/"},"headline":"hook 写入、worker 观察、三段检索：claude-mem 的上下文预算与边界","description":"项目是什么 thedotmack/claude-mem 是一个给编码 Agent 做跨会话记忆的插件，2026-11-10 位于 GitHub Trending 周榜第 6、月榜第 6。","image":"../../assets/frieren/frieren-23.jpg","datePublished":"2026-11-10","dateModified":"2026-11-10","inLanguage":"zh-CN","articleSection":"AI项目","keywords":"AI, 大模型, 开源项目","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI项目","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"hook 写入、worker 观察、三段检索：claude-mem 的上下文预算与边界","item":"../claude-mem-hooks-worker-three-step-search/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231a" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+    
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
+          <path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="20" cy="20" r="2.2" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+    
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI项目</a>
+          <span>/</span>
+          <span>hook 写入、worker 观察、三段检索：claude-mem 的上下文预算与边界</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">hook 写入、worker 观察、三段检索：claude-mem 的上下文预算与边界</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI项目</span>
+            <span>Published 2026-11-10</span>
+            <span>·</span>
+            <span>约 2927 字</span>
+            <span>·</span>
+            <span>7 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-23.jpg" alt="hook 写入、worker 观察、三段检索：claude-mem 的上下文预算与边界" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+              <a class="toc-link " href="#_1">项目是什么</a>
+<a class="toc-link " href="#_2">关键功能如何实现</a>
+<a class="toc-link " href="#_3">如何使用与部署</a>
+<a class="toc-link " href="#_4">与同类项目的区别</a>
+<a class="toc-link " href="#_5">弊端</a>
+<a class="toc-link " href="#_6">相关链接</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+                <h2 id="_1">项目是什么</h2>
+<p>thedotmack/claude-mem 是一个给编码 Agent 做跨会话记忆的插件，2026-11-10 位于 GitHub Trending 周榜第 6、月榜第 6。它在主 Agent 旁边安排第二个 Agent 负责记录：主 Agent 的每次工具调用经生命周期 hook 送进本地 worker，observer 把活动压成短 observation，会话结束写一份摘要；下一次会话开头注入一个紧凑索引，细节只在需要时取回。</p>
+<p>项目支持 Claude Code、Codex、Cursor、OpenCode 等带 hook 的宿主，记忆本体落在 <code>~/.claude-mem/claude-mem.db</code>，语义检索由 Chroma 在 SQLite 关键词检索之上补充。README 明确：记忆注入从项目的第二个会话开始。</p>
+<h2 id="_2">关键功能如何实现</h2>
+<p><strong>写入链路。</strong> 以 Claude Code 适配器为例，会触发 Setup、SessionStart、UserPromptSubmit、PreToolUse、PostToolUse、PostToolUseFailure、Stop、SubagentStop、SessionEnd 九类事件，每个事件执行一条无 shell 的命令，例如 <code>claude-mem hook claude-code &lt;event&gt;</code>。worker 是 Bun 管理的本地 HTTP 服务，负责运行 observer、提供 viewer 与搜索；observer 的 provider 可接 Claude、OpenRouter、Gemini 或托管的 claude-mem observer。context 模块负责组装新会话开头注入的索引块。</p>
+<p><strong>读取链路。</strong> <code>mem-search</code> 技能驱动三个 MCP 工具：<code>search</code> 返回带 ID 的紧凑索引（每条约 50–100 token，可按 type/date/project 过滤），<code>timeline</code> 给出命中项前后的时间顺序上下文，<code>get_observations</code> 只对筛过的 ID 批量取全文（每条约 500–1000 token）。同一个 MCP 服务端还挂有 <code>smart_search</code>、<code>smart_outline</code>、<code>smart_unfold</code> 三个代码导航工具与主动写入的 <code>save_memory</code>。</p>
+<pre><code class="language-typescript">search(query=&quot;authentication bug&quot;, type=&quot;bugfix&quot;, limit=10)
+// 看过索引与时间线后，只展开需要的条目
+get_observations(ids=[123, 456])
+</code></pre>
+<p>按 README 给的中位数估算，10 条结果直接取详情是 7500 token；先付 750 token 索引再展开 k 条，总开销为 750 + 750k。k=1 时省 5 倍，k=10 时反而多付约 10%，所以"约 10× 节省"取决于索引能否把候选集缩小。</p>
+<h2 id="_3">如何使用与部署</h2>
+<pre><code class="language-bash">npx claude-mem install          # 安装 hooks、worker 与插件
+npx claude-mem doctor           # 检查 Bun、uv、hook launcher、worker
+npx claude-mem telemetry disable
+</code></pre>
+<p>有一处容易踩坑：<code>npm install -g claude-mem</code> 只安装 SDK/library，不注册插件 hook、也不启动 worker 服务，需要使用上面的安装入口或插件命令。安装器默认会走浏览器登录与 provider 选择（托管 observer、自备 OpenRouter / Gemini key、或复用 Anthropic 订阅）；CI 与非交互环境可用显式 <code>--provider</code> 或 <code>CLAUDE_MEM_ONLINE_OPTIN=false</code> 跳过账户交互。</p>
+<p>依赖为 Node.js 20.19+ 或 22.12+、Bun（worker）、uv（向量检索）、SQLite（随包）。Windows 上 hook 不需要 Git Bash，launcher 位于 <code>%LOCALAPPDATA%\claude-mem\bin\claude-mem.exe</code>，安装后要重启终端或 IDE 刷新 Path。记忆默认留在本机，云同步按需开启；需要一次性灌入整个仓库时可运行 <code>/learn-codebase</code>，文档标注典型仓库约 5 分钟。</p>
+<h2 id="_4">与同类项目的区别</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>对照</th>
+<th>工作方式</th>
+<th>与 claude-mem 的差别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code 原生 auto memory</td>
+<td><code>MEMORY.md</code> 每次会话加载前 200 行或 25KB，主题文件按需读取，由模型自己维护</td>
+<td>claude-mem 通过 hook 自动捕获每次工具调用，另有 observer、worker、FTS5 + Chroma 与三段检索，且可跨多个宿主</td>
+</tr>
+<tr>
+<td>CLAUDE.md / AGENTS.md</td>
+<td>人写的静态规则文件，每个会话全量加载</td>
+<td>claude-mem 的 observation 由第二个 Agent 自动生成，人不需要手工维护</td>
+</tr>
+<tr>
+<td>mem0</td>
+<td>应用显式调用的记忆层（库/服务），自带 LoCoMo、LongMemEval 等评测口径</td>
+<td>claude-mem 不要求应用改代码，靠宿主 hook 取数；代价是绑定带 hook 的宿主</td>
+</tr>
+<tr>
+<td>会话转录 + 简单向量检索</td>
+<td>原样保存对话再按相似度召回</td>
+<td>claude-mem 先由 observer 压缩成 observation，再按索引、时间线、详情三段取回</td>
+</tr>
+</tbody>
+</table></div>
+<p>2026 年 4 月 mem0 公布的新算法给出的数字是 LoCoMo 92.5、7.0K token、p50 0.88s，LongMemEval 94.4、6.8K token、p50 1.09s；claude-mem 没有公布同口径的召回率或延迟数据，两者的性能数字不能直接对齐。</p>
+<h2 id="_5">弊端</h2>
+<p>首个会话没有历史可注入，记忆从第二个会话起才生效。observer 对每次工具活动都要做一次推理，费用随会话长度增长，README 没有给出每会话的 token 或成本数字。宿主必须有 hook：Copilot CLI、Goose、Roo Code、Warp 只能查询已有记忆，它们的会话不会被写入，跨会话连续在这些宿主上单向失效。</p>
+<p>数据边界取决于 provider 选择：读取、编辑、执行的内容都会经 hook 交给 observer，走云端模型时这些内容离开本机；截图默认保存在 <code>~/.claude-mem/media-v1/</code>，仅在云同步开启时上传、仅在单独启用图像推理时发给 observer。匿名 usage analytics 默认开启，需要手动关闭。</p>
+<p>检索质量依赖 observation 的粒度与 FTS5 / Chroma 的召回效果，项目未公布召回率；当索引无法缩小候选集时，三段检索的额外索引开销会反过来增加成本。安装路径上还有几处运维负担：Bun、uv、launcher Path、worker 任一环节异常都会导致"装好了但没有记忆"，需要 doctor 排查。</p>
+<h2 id="_6">相关链接</h2>
+<ul>
+<li>项目仓库：<a href="https://github.com/thedotmack/claude-mem">https://github.com/thedotmack/claude-mem</a></li>
+<li>架构说明：<a href="https://docs.claude-mem.ai/architecture/overview">https://docs.claude-mem.ai/architecture/overview</a></li>
+<li>检索工具文档：<a href="https://docs.claude-mem.ai/usage/search-tools">https://docs.claude-mem.ai/usage/search-tools</a></li>
+<li>Claude Code 记忆机制：<a href="https://docs.claude.com/en/docs/claude-code/memory">https://docs.claude.com/en/docs/claude-code/memory</a></li>
+<li>mem0：<a href="https://github.com/mem0ai/mem0">https://github.com/mem0ai/mem0</a></li>
+</ul>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>项目是什么 thedotmack/claude-mem 是一个给编码 Agent 做跨会话记忆的插件，2026-11-10 位于 GitHub Trending 周榜第 6、月榜第 6。</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+                
+            <a class="continue-card" href="../../archives/t3code-coding-agent-control-plane/">
+              <img src="../../assets/frieren/frieren-01.jpg" alt="T3 Code：把 Claude Code、Codex 与本地编码 Agent 装进跨端统一控制面" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-12-02</div>
+                <div class="continue-card-title">T3 Code：把 Claude Code、Codex 与本地编码 Agent 装进跨端统一控制面</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/openmausbot-local-first-agent-roster-vm/">
+              <img src="../../assets/frieren/frieren-05.jpg" alt="OpenMausBot：给每个 AI 机器人配一台独立虚拟机的本地多智能体桌面" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-11-28</div>
+                <div class="continue-card-title">OpenMausBot：给每个 AI 机器人配一台独立虚拟机的本地多智能体桌面</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/hyperframes-html-to-mp4-video-engine/">
+              <img src="../../assets/frieren/frieren-06.jpg" alt="HyperFrames：HeyGen 开源的 HTML 编程式 AI 视频剪辑与渲染引擎" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-11-27</div>
+                <div class="continue-card-title">HyperFrames：HeyGen 开源的 HTML 编程式 AI 视频剪辑与渲染引擎</div>
+              </div>
+            </a>
+            
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于人工智能底层原理、推理系统与开源项目解析。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (39)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+    
+  </div>
+
+  <script src="../../assets/article.js?v=20261231d"></script>
+</body>
+</html>

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 论文与 Skills</title>
+  <meta name="description" content="Aureole AI（860608.xyz/ai-radar）— 葬送的芙莉莲主题每日 AI 情报站，中英双语精选 HuggingFace Daily Papers 前沿论文、多渠道 Agent Skills 与高星 MCP 生态项目，支持跨期历史检索。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/ai-radar/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole AI Radar RSS" href="./rss.xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="AI 论文与 Skills" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="AI 论文与 Skills" />
+  <meta property="og:description" content="每日自动聚合 HuggingFace Daily Papers、多渠道 Agent Skills 与 MCP 生态项目，提供中英双语速览与跨期历史归档检索。" />
+  <meta property="og:url" content="https://860608.xyz/ai-radar/" />
+  <meta property="og:image" content="https://860608.xyz/ai-radar/assets/frieren-ai/ai-frieren-01.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AI 论文与 Skills" />
+  <meta name="twitter:description" content="每日精选 AI 前沿论文、Agent Skills 与 MCP 生态双语速览。" />
+  <meta name="twitter:image" content="https://860608.xyz/ai-radar/assets/frieren-ai/ai-frieren-01.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"./#webpage","url":"./","name":"AI 论文与 Skills","description":"每日中英双语精选 AI 前沿论文、Agent Skills 与 MCP 生态项目，支持跨期历史归档检索。","inLanguage":"zh-CN","author":{"@id":"../#author"}},{"@type":"Person","@id":"../#author","name":"liubojacob","url":"../","email":"mailto:liubojacob@gmail.com","sameAs":["../","../860608-blog/","../860608-radar/","./"]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+JP:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20261230b" />
+</head>
+<body>
+  <!-- 1. 顶部极简双角透明悬浮导航 (随板块自动反色，与 860608.xyz 一致) -->
+  <header class="site-header" id="siteHeader">
+    <a class="brand-emblem-link" href="#hero" id="brandHomeLink">
+      <span class="rosette-badge" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 40 40" fill="none">
+          <path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="20" cy="20" r="2.2" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-wordmark">
+        <strong>AI Radar</strong>
+        <span id="brandSub">Signals Across Time · 智讯雷达</span>
+      </span>
+    </a>
+
+    <div class="header-controls">
+      <div class="lang-toggle" role="group" aria-label="语言显示切换">
+        <button type="button" class="lang-opt active" data-lang-mode="bi">双语</button>
+        <button type="button" class="lang-opt" data-lang-mode="zh">中文</button>
+        <button type="button" class="lang-opt" data-lang-mode="en">EN</button>
+      </div>
+
+      <div class="date-dropdown" id="dateDropdown">
+        <button type="button" class="date-btn" id="dateBtn" aria-haspopup="true" aria-expanded="false">
+          <span id="dateLabel">加载中...</span>
+          <span class="date-chevron">▾</span>
+        </button>
+        <div class="date-menu" id="dateMenu"></div>
+      </div>
+
+      <div class="mobile-portal-dropdown" id="mobilePortalDropdown">
+        <button type="button" class="mobile-portal-btn" id="mobilePortalBtn" aria-haspopup="true" aria-expanded="false">
+          <span id="mobilePortalLabel">导航</span>
+          <span class="date-chevron">▾</span>
+        </button>
+        <div class="portal-menu" role="menu">
+          <button type="button" class="portal-item" id="mobileArchiveBtn" role="menuitem">
+            <span><span id="mobileArchiveTitle">跨期历史检索</span><span class="portal-item-sub" id="mobileArchiveSub">搜索全部历史快照</span></span>
+            <span>⌕</span>
+          </button>
+          <a class="portal-item" href="../" role="menuitem">
+            <span><span id="mobileHomeTitle">主导航站</span><span class="portal-item-sub">860608.xyz</span></span>
+            <span>↗</span>
+          </a>
+          <a class="portal-item" href="../860608-blog/" role="menuitem">
+            <span><span id="mobileBlogTitle">芙莉莲技术博客</span><span class="portal-item-sub">860608.xyz/860608-blog</span></span>
+            <span>↗</span>
+          </a>
+          <a class="portal-item" href="../860608-radar/" role="menuitem">
+            <span><span id="mobileRadarTitle">GitHub 趋势雷达</span><span class="portal-item-sub">860608.xyz/860608-radar</span></span>
+            <span>↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <nav class="header-nav" aria-label="站内导航">
+      <button class="nav-primary-cta" id="openArchiveHeaderBtn" type="button">OPEN ARCHIVE</button>
+      <div class="nav-micro-stack">
+        <a class="swap-link" href="../"><span>Home ↗</span><span>Home ↗</span></a>
+        <a class="swap-link" href="../860608-blog/"><span>Blog ↗</span><span>Blog ↗</span></a>
+        <a class="swap-link" href="../860608-radar/"><span>GitHub Radar ↗</span><span>GitHub Radar ↗</span></a>
+        <a class="swap-link" href="../sec/"><span>AI Sec ↗</span><span>AI Sec ↗</span></a>
+        <a class="swap-link" href="#spotlight" data-nav-scroll="spotlight"><span>Spotlight</span><span>Spotlight</span></a>
+        <a class="swap-link" href="#radarFeed" data-nav-scroll="radarFeed"><span>AI Feed</span><span>AI Feed</span></a>
+        <a class="swap-link" href="#insights" data-nav-scroll="insights"><span>Insights</span><span>Insights</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 2. 左侧纵向滚动进度标尺 (00 - 100) -->
+  <aside class="scroll-rail" id="scrollRail" aria-label="页面阅读进度">
+    <div class="scroll-pct" id="scrollPct">00</div>
+    <div class="scroll-track"><div class="scroll-thumb" id="scrollThumb"></div></div>
+    <button type="button" class="scroll-label" id="scrollLabel">SCROLL</button>
+  </aside>
+
+  <!-- 3. BAND 1: HERO 全屏芙莉莲壁纸首屏 + 透明毛玻璃搜索条 -->
+  <section class="hero" id="hero">
+    <div class="hero-bg-layer" id="bgLayerA"></div>
+    <div class="hero-bg-layer" id="bgLayerB"></div>
+    <div class="hero-scrim" aria-hidden="true"></div>
+
+    <div class="hero-inner">
+      <h1 class="hero-masthead">AI Papers &amp; Skills</h1>
+      <div class="hero-script">Signals Across Time</div>
+      <p class="hero-sub" id="heroSub">每日精选前沿 AI 论文、Agent Skills 与 MCP 生态项目</p>
+      <div class="hero-signature">Made By liubojacob</div>
+
+      <div class="hero-flank-bar">
+        <button type="button" class="scene-step-btn" id="scenePrevBtn" aria-label="上一张背景壁纸">‹</button>
+        <div class="scene-switcher" id="sceneSwitcher">
+          <button type="button" class="scene-switch-btn active" data-scene-idx="0">Twilight</button>
+          <button type="button" class="scene-switch-btn" data-scene-idx="1">Sunrise</button>
+          <button type="button" class="scene-switch-btn" data-scene-idx="2">Forest</button>
+          <button type="button" class="scene-switch-btn" data-scene-idx="4">Moonlight</button>
+          <span class="scene-hairline" id="sceneHairline"></span>
+        </div>
+        <button type="button" class="scene-step-btn" id="sceneNextBtn" aria-label="下一张背景壁纸">›</button>
+        <button type="button" class="scene-counter-btn" id="sceneCounterBtn" title="点击切换下一张壁纸">01 / 30</button>
+      </div>
+
+      <div class="hero-search-dock">
+        <div class="hero-mode-row">
+          <button type="button" class="hero-mode-btn active" data-mode-tab="papers">
+            <span>AI Papers</span><span class="mode-cnt" id="chipPapersCnt">--</span>
+          </button>
+          <button type="button" class="hero-mode-btn" data-mode-tab="skills">
+            <span>Agent Skills</span><span class="mode-cnt" id="chipSkillsCnt">--</span>
+          </button>
+          <button type="button" class="hero-mode-btn" data-mode-tab="mcp">
+            <span id="heroMcpLabel">MCP 生态</span><span class="mode-cnt" id="chipMcpCnt">--</span>
+          </button>
+          <button type="button" class="hero-mode-btn" id="openArchiveSearchBtn">
+            <span id="heroArchiveLabel">跨期检索</span>
+          </button>
+        </div>
+
+        <form class="editorial-search" id="heroSearchForm" autocomplete="off">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="搜索今日论文、Agent Skills 或 MCP（如 reasoning / claude / mcp）..."
+            aria-label="搜索论文或开源项目"
+          />
+          <button type="button" class="prompt-clear-btn" id="clearSearchBtn">清空</button>
+          <button type="submit" class="wipe-btn on-dark sm" aria-label="执行搜索"><span>EXPLORE</span></button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 动态波浪过渡 -> 粉雾蓝 Band 2 -->
+    <div class="band-wave bottom" aria-hidden="true">
+      <div class="wave-track back">
+        <svg viewBox="0 0 2880 120" preserveAspectRatio="none">
+          <path d="M0,56 C360,112 720,8 1080,58 C1260,82 1380,74 1440,56 C1800,112 2160,8 2520,58 C2700,82 2820,74 2880,56 L2880,120 L0,120 Z" fill="rgba(195,212,226,0.48)"/>
+        </svg>
+      </div>
+      <div class="wave-track front">
+        <svg viewBox="0 0 2880 120" preserveAspectRatio="none">
+          <path d="M0,74 C280,26 620,104 960,64 C1180,38 1340,54 1440,74 C1720,26 2060,104 2400,64 C2620,38 2780,54 2880,74 L2880,120 L0,120 Z" fill="#C3D4E2"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. BAND 2 (粉雾蓝 #C3D4E2): 今日焦点 & 关键词跑马灯 -->
+  <section class="band band-powder" id="spotlight">
+    <div class="band-inner">
+      <div class="reveal">
+        <div class="rosette-divider">
+          <span class="hline"></span>
+          <svg class="rosette-star-spin" width="18" height="18" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+          <span class="eyebrow">01 · Daily Spotlight</span>
+        </div>
+        <h2 class="section-display">Curated Focus</h2>
+        <div class="section-script">Today's Highlights</div>
+        <p class="section-lead" id="spotlightLead">从社区投票与开发者 Star 增速中提炼当日最值得精读的一篇前沿论文与一套高活跃开源工具。</p>
+      </div>
+
+      <div class="marquee-wrap" aria-label="今日高频主题与机构">
+        <div class="marquee-track" id="marqueeRow1"></div>
+        <div class="marquee-track reverse" id="marqueeRow2"></div>
+      </div>
+
+      <div class="spotlight-grid reveal" id="spotlightContent">
+        <div class="spot-card"><div>正在加载今日焦点论文...</div></div>
+        <div class="spot-card"><div>正在加载今日焦点项目...</div></div>
+      </div>
+    </div>
+
+    <div class="band-wave bottom" aria-hidden="true">
+      <div class="wave-track back">
+        <svg viewBox="0 0 2880 120" preserveAspectRatio="none">
+          <path d="M0,52 C360,104 720,14 1080,56 C1260,76 1380,70 1440,52 C1800,104 2160,14 2520,56 C2700,76 2820,70 2880,52 L2880,120 L0,120 Z" fill="rgba(230,239,248,0.52)"/>
+        </svg>
+      </div>
+      <div class="wave-track front">
+        <svg viewBox="0 0 2880 120" preserveAspectRatio="none">
+          <path d="M0,70 C300,24 640,100 980,62 C1190,40 1350,52 1440,70 C1740,24 2080,100 2420,62 C2630,40 2790,52 2880,70 L2880,120 L0,120 Z" fill="#e6eff8"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. BAND 3 (苍月草山丘 · 轻透毛玻璃内容索引，与 860608.xyz Grimoire Index 同材质) -->
+  <section class="band band-grimoire" id="radarFeed">
+    <div class="grimoire-bg-photo" aria-hidden="true"></div>
+    <div class="grimoire-bg-veil" aria-hidden="true"></div>
+
+    <div class="band-inner">
+      <div class="grimoire-top reveal">
+        <div>
+          <div class="eyebrow" id="feedKicker">02 · HuggingFace Daily Papers</div>
+          <h2 class="section-display" id="feedHeading">AI Papers</h2>
+          <div class="section-script" id="feedSubScript">Bilingual Intelligence</div>
+        </div>
+
+        <div class="view-tabs" role="tablist" aria-label="数据板块切换">
+          <button type="button" class="view-tab active" role="tab" data-view-tab="papers">
+            <span>AI Papers</span>
+            <span class="tab-cnt" id="tabPapersCnt">0</span>
+          </button>
+          <button type="button" class="view-tab" role="tab" data-view-tab="skills">
+            <span>Agent Skills</span>
+            <span class="tab-cnt" id="tabSkillsCnt">0</span>
+          </button>
+          <button type="button" class="view-tab" role="tab" data-view-tab="mcp">
+            <span id="tabMcpLabel">MCP 生态</span>
+            <span class="tab-cnt" id="tabMcpCnt">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="cat-pills" id="catPills"></div>
+
+        <div class="sub-controls">
+          <button type="button" class="code-only-toggle" id="codeOnlyBtn">仅看附开源代码</button>
+          <div class="sort-dropdown" id="sortDropdown">
+            <button type="button" class="sort-btn" id="sortBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="排序方式">
+              <span id="sortLabel">默认综合热度</span>
+              <span class="date-chevron">▾</span>
+            </button>
+            <div class="sort-menu" id="sortMenu" role="listbox">
+              <button type="button" class="sort-item active" role="option" data-sort-val="rank">
+                <span id="sortOptRank">默认综合热度</span><span class="sort-check">✦</span>
+              </button>
+              <button type="button" class="sort-item" role="option" data-sort-val="metric">
+                <span id="sortOptMetric">按赞数 / Star 降序</span><span class="sort-check">✦</span>
+              </button>
+              <button type="button" class="sort-item" role="option" data-sort-val="recent">
+                <span id="sortOptRecent">按最新日期优先</span><span class="sort-check">✦</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="active-filter-bar" id="activeFilterBar" role="status" aria-live="polite">
+        <span id="activeFilterText"></span>
+        <div class="active-filter-actions">
+          <button type="button" class="filter-mini-btn" id="activeFilterArchiveBtn">跨期归档搜索</button>
+          <button type="button" class="filter-mini-btn" id="activeFilterClearBtn">清空筛选</button>
+        </div>
+      </div>
+
+      <div class="bento-grid" id="bentoGrid"><!-- SSR_SNAPSHOT_START -->
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">Agent 与编排</span><span class="cat-tag">▲ 81</span></div><h3 class="card-title"><a href="https://arxiv.org/abs/2612.18501" target="_blank" rel="noopener noreferrer">OpenPhysics-Bench: Measuring Autonomous AI Research at the Frontier of Physics</a></h3><div class="card-sub-title">OpenPhysics-Bench: Measuring Autonomous AI Research at the Frontier of Physics</div><p class="card-summary">Can autonomous AI agents make verifiable advances on open problems in physics? Answering this question requires measuring scientific progress when the optimal solution is unknown. We introduce OpenPhysics-Bench, a benchmark of 50 research tasks across seven subdomains of physics, including 41 open research problems. Each task establishes a research reference from the literature...</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">多模态与视觉</span><span class="cat-tag">▲ 38</span></div><h3 class="card-title"><a href="https://arxiv.org/abs/2612.19038" target="_blank" rel="noopener noreferrer">ArcheOne-3D: Grounding Any 3D Object in the Wild</a></h3><div class="card-sub-title">ArcheOne-3D: Grounding Any 3D Object in the Wild</div><p class="card-summary">ArcheOne-3D is a 3D-native multimodal large language model that performs instruction-guided 3D object grounding with structured 3D bounding boxes and depth-enhanced spatial perception, outperforming specialist monocular 3D grounding and spatial understanding models.</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">大模型与推理</span><span class="cat-tag">▲ 31</span></div><h3 class="card-title"><a href="https://arxiv.org/abs/2612.21728" target="_blank" rel="noopener noreferrer">AuxGeoWAM: Auxiliary Geometry Denoising for World Action Models</a></h3><div class="card-sub-title">AuxGeoWAM: Auxiliary Geometry Denoising for World Action Models</div><p class="card-summary">AuxGeoWAM uses an auxiliary geometry diffusion transformer to supervise a robotic policy backbone with ground-truth XYZ point maps, improving manipulation success without requiring geometric inputs at inference.</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">多模态与视觉</span><span class="cat-tag">▲ 30</span></div><h3 class="card-title"><a href="https://arxiv.org/abs/2612.19433" target="_blank" rel="noopener noreferrer">OpenOCRv2 Technical Report: Towards the 2.0 Era of Open-Source General OCR Systems</a></h3><div class="card-sub-title">OpenOCRv2 Technical Report: Towards the 2.0 Era of Open-Source General OCR Systems</div><p class="card-summary">OpenOCRv2 combines scalable automated data construction with compact task-specific detection and recognition models to achieve accurate, efficient general OCR across diverse tasks and languages.</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">Agent 与编排</span><span class="cat-tag">▲ 29</span></div><h3 class="card-title"><a href="https://arxiv.org/abs/2612.20313" target="_blank" rel="noopener noreferrer">NexTron: Next-Generation Training Engine for Frontier Models</a></h3><div class="card-sub-title">NexTron: Next-Generation Training Engine for Frontier Models</div><p class="card-summary">The cost of advancing frontier intelligence depends as much on software as on hardware. We present NexTron, Physion Labs&#x27; GPU-agnostic training engine, which introduces a new paradigm for model training by breaking the traditional dependence of model scale and training efficiency on GPU memory capacity through a RAM-centric architecture: persistent model states reside in host R...</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">大模型与推理</span><span class="cat-tag">▲ 22</span></div><h3 class="card-title"><a href="https://arxiv.org/abs/2612.20551" target="_blank" rel="noopener noreferrer">SENS: Self-Evolving LLM via OPD for Needs-Driven Synthesis</a></h3><div class="card-sub-title">SENS: Self-Evolving LLM via OPD for Needs-Driven Synthesis</div><p class="card-summary">Sustained LLM self-evolution depends on continually generating training data suited to the model&#x27;s current state rather than relying on static corpora or manually escalating surface complexity. We introduce SENS (Self-Evolution via Needs-Driven Synthesis), which uses a model&#x27;s post-RL copy to expose capability gaps via token-level KL divergence, synthesizes targeted problems wi...</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">多模态与视觉</span><span class="cat-tag">▲ 19</span></div><h3 class="card-title"><a href="https://arxiv.org/abs/2612.16507" target="_blank" rel="noopener noreferrer">Cheap to Adapt, Easy to Attack: Shared Adversarial Vulnerabilities Across Typed Decision Models</a></h3><div class="card-sub-title">Cheap to Adapt, Easy to Attack: Shared Adversarial Vulnerabilities Across Typed Decision Models</div><p class="card-summary">Typed decision models are cheap to build: developers quickly adapt a few public backbone checkpoints and deploy them for sensitive decisions such as financial risk assessment. We show that this also makes them easy to attack. The sibling attack crafts adversarial image perturbations on a public sibling adapted from the same checkpoint as a private target. Across six held-out ta...</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">Agent 与编排</span><span class="cat-tag">▲ 16</span></div><h3 class="card-title"><a href="https://arxiv.org/abs/2612.18082" target="_blank" rel="noopener noreferrer">CAMEL Framework: A Comprehensive Framework for Scaling Agent Systems and Applications</a></h3><div class="card-sub-title">CAMEL Framework: A Comprehensive Framework for Scaling Agent Systems and Applications</div><p class="card-summary">CAMEL is a modular multi-agent framework designed to support research on scaling laws of agents through scaling agents, environments, and evolution, and it is empirically validated across over 30 benchmarks.</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">Coding Skills</span><span class="cat-tag">▲ 11</span></div><h3 class="card-title"><a href="https://arxiv.org/abs/2612.17324" target="_blank" rel="noopener noreferrer">PhysHow: Grounding Procedural Knowledge into Physical Experience</a></h3><div class="card-sub-title">PhysHow: Grounding Procedural Knowledge into Physical Experience</div><p class="card-summary">Coding agents improve quickly because every software task can be checked by running its tests. Physical procedures, however, have no such check. Over 200,000 online guides tell a person to &quot;rinse the test tube,&quot; but not that water enters only beneath the running spout or that a filled tube spills when tilted, details a robot can learn only by trying. We present PhysHow, which g...</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">多模态与视觉</span><span class="cat-tag">▲ 10</span></div><h3 class="card-title"><a href="https://arxiv.org/abs/2612.20721" target="_blank" rel="noopener noreferrer">BiSeek: Repurposing Generative Video--Language Models for Fine-Grained Perception</a></h3><div class="card-sub-title">BiSeek: Repurposing Generative Video--Language Models for Fine-Grained Perception</div><p class="card-summary">Fine-grained video perception requires language understanding to be associated with specific times and regions. Generative video--language models provide semantic context through autoregressive response states, while their native video positions retain temporal and spatial indices. Under a video-first input order, however, causal attention prevents these visual positions from i...</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">大模型与推理</span><span class="cat-tag">▲ 9</span></div><h3 class="card-title"><a href="https://arxiv.org/abs/2612.20507" target="_blank" rel="noopener noreferrer">LoopServe: Efficient Serving of Looped Language Models at Loop-Step Granularity</a></h3><div class="card-sub-title">LoopServe: Efficient Serving of Looped Language Models at Loop-Step Granularity</div><p class="card-summary">Looped language models (LoopLMs) iterate a weight-shared Transformer block across multiple loop steps per token, and adaptive-depth decoding varies that depth per request or per token. Existing LLM serving systems schedule only at inter-token boundaries and treat each token as a black box. Preserving exact per-step semantics across diverse LoopLMs, depth modes, and step-indexed...</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">多模态与视觉</span><span class="cat-tag">▲ 8</span></div><h3 class="card-title"><a href="https://arxiv.org/abs/2612.20776" target="_blank" rel="noopener noreferrer">EraseAnything: A Unified Video Eraser for Objects and Overlays</a></h3><div class="card-sub-title">EraseAnything: A Unified Video Eraser for Objects and Overlays</div><p class="card-summary">Removing a selected object can also require removing its shadow or reflection outside the mask, whereas an instruction to erase an overlay may leave its location entirely unspecified. We present EraseAnything, which conditions full-frame reconstruction on spatial or semantic selection and learns complete edits from incomplete cues using paired clean videos. Source--clean differ...</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">Agent Skill</span><span class="cat-tag">★ 347,708</span></div><h3 class="card-title"><a href="https://github.com/mattpocock/skills" target="_blank" rel="noopener noreferrer">mattpocock/skills</a></h3><p class="card-summary">真正工程师的技能。直接来自我的 .agents 目录。</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">Agent Skill</span><span class="cat-tag">★ 272,606</span></div><h3 class="card-title"><a href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noopener noreferrer">NousResearch/hermes-agent</a></h3><p class="card-summary">与您一同成长的代理</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">Agent Skill</span><span class="cat-tag">★ 213,529</span></div><h3 class="card-title"><a href="https://github.com/DietrichGebert/ponytail" target="_blank" rel="noopener noreferrer">DietrichGebert/ponytail</a></h3><p class="card-summary">让你的 AI 代理像房间里最懒的高级开发一样思考。最好的代码是你从未写过的代码。</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">Agent Skill</span><span class="cat-tag">★ 208,268</span></div><h3 class="card-title"><a href="https://github.com/anthropics/skills" target="_blank" rel="noopener noreferrer">anthropics/skills</a></h3><p class="card-summary">代理技能的公共仓库</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">Agent Skill</span><span class="cat-tag">★ 184,798</span></div><h3 class="card-title"><a href="https://github.com/stablyai/orca" target="_blank" rel="noopener noreferrer">stablyai/orca</a></h3><p class="card-summary">Orca 让你可以使用自己的订阅运行一群机器人（例如 Claude Code、Grok、Agy、Codex）。可在桌面、移动设备和远程运行环境中使用。</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">Agent Skill</span><span class="cat-tag">★ 110,669</span></div><h3 class="card-title"><a href="https://github.com/tt-a1i/archify" target="_blank" rel="noopener noreferrer">tt-a1i/archify</a></h3><p class="card-summary">将任何想法、计划或代码库转化为交互式图表或一页答案：10种图表类型、架构诊断、故事视频和PR演练。适用于Claude Code、Codex、Cursor等的代理技能。</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">MCP Server</span><span class="cat-tag">★ 94,891</span></div><h3 class="card-title"><a href="https://github.com/koala73/worldmonitor" target="_blank" rel="noopener noreferrer">koala73/worldmonitor</a></h3><p class="card-summary">开源实时全球情报仪表板、REST API和MCP服务器——实时地缘政治、冲突、航运咽喉要道、市场和国家风险。</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">MCP Server</span><span class="cat-tag">★ 40,812</span></div><h3 class="card-title"><a href="https://github.com/mksglu/context-mode" target="_blank" rel="noopener noreferrer">mksglu/context-mode</a></h3><p class="card-summary">免费的本地插件，可将工具输出内容排除在您的编码代理上下文窗口之外。沙盒和 SQLite FTS5 搜索，上下文中的字节数减少 99%。可与 Claude Code、Codex、Pi、OMP、OpenCode、Gemini CLI、Copilot CLI 以及另外 4 个代理配合使用。零遥测。</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">MCP Server</span><span class="cat-tag">★ 16,868</span></div><h3 class="card-title"><a href="https://github.com/kajisho5/ffmpeg-skill" target="_blank" rel="noopener noreferrer">kajisho5/ffmpeg-skill</a></h3><p class="card-summary">面向编程代理的本地视频编辑器：41 款 FFmpeg 工具，配备机器可读合约和 MCP 服务器，适用于 Claude Code、Cursor 和 Codex。剪辑、字幕、重构、音量、平台导出。无需云端，无需 API 密钥。</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">MCP Server</span><span class="cat-tag">★ 214,207</span></div><h3 class="card-title"><a href="https://github.com/n8n-io/n8n" target="_blank" rel="noopener noreferrer">n8n-io/n8n</a></h3><p class="card-summary">具备原生人工智能功能的公平代码工作流自动化平台。将可视化构建与自定义代码相结合，支持自托管或云端部署，提供 400 多种集成。</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">MCP Server</span><span class="cat-tag">★ 109,985</span></div><h3 class="card-title"><a href="https://github.com/google-gemini/gemini-cli" target="_blank" rel="noopener noreferrer">google-gemini/gemini-cli</a></h3><p class="card-summary">一款开源人工智能代理，将Gemini的强大功能直接带入您的终端。</p></article>
+<article class="bento-card"><div class="card-top-row"><span class="cat-tag">MCP Server</span><span class="cat-tag">★ 109,484</span></div><h3 class="card-title"><a href="https://github.com/D4Vinci/Scrapling" target="_blank" rel="noopener noreferrer">D4Vinci/Scrapling</a></h3><p class="card-summary">🕷️ 最好的网页抓取框架，从单个请求到全面爬取，应有尽有！别害羞，快来加入：https://discord.gg/EMgGbDceNQ，并在此关注我们，获取每日技巧和窍门：https://x.com/Scrapling_dev</p></article>
+<!-- SSR_SNAPSHOT_END --></div>
+    </div>
+
+    <div class="band-wave bottom" aria-hidden="true">
+      <div class="wave-track back">
+        <svg viewBox="0 0 2880 120" preserveAspectRatio="none">
+          <path d="M0,56 C360,112 720,8 1080,58 C1260,82 1380,74 1440,56 C1800,112 2160,8 2520,58 C2700,82 2820,74 2880,56 L2880,120 L0,120 Z" fill="rgba(195,212,226,0.52)"/>
+        </svg>
+      </div>
+      <div class="wave-track front">
+        <svg viewBox="0 0 2880 120" preserveAspectRatio="none">
+          <path d="M0,74 C280,26 620,104 960,64 C1180,38 1340,54 1440,74 C1720,26 2060,104 2400,64 C2620,38 2780,54 2880,74 L2880,120 L0,120 Z" fill="#C3D4E2"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. BAND 4 (粉雾蓝 #C3D4E2): 画册式数据概览与领域分布 -->
+  <section class="band band-powder" id="insights">
+    <div class="band-inner">
+      <div class="reveal" style="margin-bottom: 34px;">
+        <div class="eyebrow">03 · Daily Overview</div>
+        <h2 class="section-display">Signal &amp; Distribution</h2>
+        <div class="section-script">Across The Horizon</div>
+      </div>
+
+      <div class="insights-grid reveal">
+        <div class="spec-column">
+          <div class="spec-item">
+            <div class="spec-label">Daily Entries</div>
+            <div class="spec-value" id="kpiTotalNum">--</div>
+            <div class="spec-sub" id="kpiSubTotal">今日精选论文与开源项目</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Open Code Ratio</div>
+            <div class="spec-value" id="kpiCodeRatio">--%</div>
+            <div class="spec-sub" id="kpiSubCode">论文附开源代码比例</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Community Upvotes</div>
+            <div class="spec-value" id="kpiUpvotes">--</div>
+            <div class="spec-sub" id="kpiSubUpvotes">社区累计点赞关注</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">Trending Overlap</div>
+            <div class="spec-value" id="kpiTrendingOverlap">--</div>
+            <div class="spec-sub" id="kpiSubOverlap">与 GitHub 热榜交集</div>
+          </div>
+        </div>
+
+        <div class="dist-card">
+          <div>
+            <div class="eyebrow" id="distEyebrow" style="margin-bottom: 10px;">领域热度分布</div>
+            <h3 class="dist-title" id="briefingTitle">从大模型推理到 Agent Skills，一眼洞察当日技术焦点。</h3>
+          </div>
+          <div class="cat-bars" id="catBars"></div>
+          <div>
+            <button type="button" class="wipe-btn on-light" id="openArchiveFromCard">
+              <span id="openArchiveFromCardLabel">跨全部历史归档检索</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. BAND 5: 方案 C · 极简通透交互收尾台（辛美尔与芙莉莲对视构图） -->
+  <footer class="band-mist-footer">
+    <div class="footer-top-wave" aria-hidden="true">
+      <div class="wave-track back">
+        <svg viewBox="0 0 2880 120" preserveAspectRatio="none">
+          <path d="M0,0 L2880,0 L2880,58 C2520,108 2160,18 1800,58 C1620,78 1500,72 1440,58 C1080,108 720,18 360,58 C180,78 60,72 0,58 Z" fill="rgba(222,218,211,0.52)"/>
+        </svg>
+      </div>
+      <div class="wave-track front">
+        <svg viewBox="0 0 2880 120" preserveAspectRatio="none">
+          <path d="M0,0 L2880,0 L2880,44 C2600,84 2260,14 1920,48 C1700,70 1540,58 1440,44 C1160,84 820,14 480,48 C260,70 100,58 0,44 Z" fill="rgba(222,218,211,0.82)"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="footer-inner">
+      <div class="footer-dispatch-row">
+        <div>
+          <div class="footer-dispatch-eyebrow">Aureole AI Dispatch · 30 Dedicated Scenes</div>
+          <div class="footer-big-motto">Signals Across Time</div>
+          <div class="footer-script">Made By liubojacob</div>
+        </div>
+
+        <div class="footer-dispatch-actions">
+          <button type="button" class="footer-pill-btn solid" id="footerArchiveBtn">
+            <span id="footerArchiveBtnLabel">⌕ 跨期历史检索</span>
+          </button>
+          <button type="button" class="footer-pill-btn" id="footerTopBtn">
+            <span id="footerTopBtnLabel">↑ 回到顶部</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="footer-fine">
+        <span>AI RADAR · 860608.XYZ/AI-RADAR</span>
+        <div class="footer-fine-links">
+          <a href="../" id="footerLinkHome">主导航站 ↗</a>
+          <a href="../860608-blog/" id="footerLinkBlog">技术博客 ↗</a>
+          <a href="../860608-radar/" id="footerLinkRadar">GitHub 雷达 ↗</a>
+          <a href="../sec/">AI 安全雷达 ↗</a>
+          <a href="./rss.xml" id="footerLinkRss">RSS ↗</a>
+          <a href="mailto:liubojacob@gmail.com" id="footerLinkContact">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 右下角极简毛玻璃舒缓背景音乐控件 (默认待机 · 零首屏带宽占用) -->
+  <aside class="bgm-dock" id="bgmDock" aria-label="背景纯音乐播放器">
+    <div class="bgm-panel" id="bgmPanel" aria-hidden="true">
+      <div class="bgm-panel-eyebrow">
+        <span id="bgmPanelBadge">FRIEREN BGM</span>
+        <span id="bgmTrackIdx">01 / 08</span>
+      </div>
+      <div class="bgm-panel-title" id="bgmPanelTitle">时光依旧流淌 · 芙莉莲钢琴</div>
+      <div class="bgm-panel-artist" id="bgmPanelArtist">Evan Call / maats</div>
+      <div class="bgm-progress" id="bgmProgress" role="slider" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="bgm-progress-fill" id="bgmProgressFill"></div>
+      </div>
+      <div class="bgm-controls">
+        <div class="bgm-transport">
+          <button type="button" class="bgm-mini-btn" id="bgmPrevBtn" aria-label="上一首">‹</button>
+          <button type="button" class="bgm-mini-btn" id="bgmPanelPlayBtn" aria-label="播放或暂停">▶</button>
+          <button type="button" class="bgm-mini-btn" id="bgmNextBtn" aria-label="下一首">›</button>
+        </div>
+        <div class="bgm-vol-wrap">
+          <span aria-hidden="true">♪</span>
+          <input type="range" class="bgm-vol-slider" id="bgmVolSlider" min="0" max="1" step="0.02" value="0.36" aria-label="音量调节" />
+        </div>
+      </div>
+    </div>
+
+    <div class="bgm-pill">
+      <button type="button" class="bgm-play-btn" id="bgmPlayBtn" aria-label="播放背景音乐" aria-pressed="false">
+        <span class="bgm-icon-inner bgm-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <button type="button" class="bgm-toggle-panel" id="bgmExpandBtn" aria-expanded="false" aria-controls="bgmPanel">
+        <span class="bgm-pill-title" id="bgmPillLabel">芙莉莲纯音乐</span>
+        <span class="bgm-pill-chev">▴</span>
+      </button>
+    </div>
+    <audio id="bgmAudio" preload="none"></audio>
+  </aside>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="detailModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card" id="detailModalCard">
+      <div id="detailBackWrap" style="display:none;">
+        <button type="button" class="modal-back-btn" id="detailBackBtn">← 返回跨期检索结果</button>
+      </div>
+      <div class="modal-head">
+        <div style="min-width: 0;">
+          <div id="modalBadges" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"></div>
+          <h3 class="modal-title-zh" id="modalTitlePrimary"></h3>
+          <div class="modal-title-en" id="modalTitleSecondary"></div>
+        </div>
+        <button type="button" class="modal-close" id="closeDetailModal" aria-label="关闭详情">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Cross-Archive Search Modal -->
+  <div class="modal-overlay" id="archiveModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title-zh" id="archiveModalTitle">跨期历史归档检索</h3>
+          <div class="modal-title-en" id="archiveStatus">搜索所有历史快照中的论文、Agent Skills 与 MCP 项目</div>
+        </div>
+        <button type="button" class="modal-close" id="closeArchiveModal" aria-label="关闭检索">×</button>
+      </div>
+      <input
+        type="text"
+        class="archive-input"
+        id="archiveSearchInput"
+        placeholder="输入中文或英文关键词（如 attention / claude / mcp / 安全）..."
+      />
+      <div class="archive-list" id="archiveResults"></div>
+    </div>
+  </div>
+
+  <script src="./assets/app.js?v=20261231d"></script>
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>扫描预算即调度参数：Codex Security 的 Deep 批次、96 小时上限与去重合并 · Aureole Journal</title>
+  <meta name="description" content="Codex Security 把仓库漏洞扫描实现为受预算约束的作业调度：Deep 模式的发现期限是强制截止，默认值与上限同为 5760 分钟（96 小时）；批次之间按源码位置、引用代码与弱点描述三项合并；Standard 模式的时间参数只是建议值，默认不设。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/codex-security-deep-scan-budget-dedup/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="扫描预算即调度参数：Codex Security 的 Deep 批次、96 小时上限与去重合并" />
+  <meta property="og:description" content="Codex Security 把仓库漏洞扫描实现为受预算约束的作业调度：Deep 模式的发现期限是强制截止，默认值与上限同为 5760 分钟（96 小时）；批次之间按源码位置、引用代码与弱点描述三项合并；Standard 模式的时间参数只是建议值，默认不设。" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/codex-security-deep-scan-budget-dedup/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-18.jpg" />
+  <meta property="article:published_time" content="2026-11-11" />
+  <meta property="article:section" content="AI项目" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="扫描预算即调度参数：Codex Security 的 Deep 批次、96 小时上限与去重合并" />
+  <meta name="twitter:description" content="Codex Security 把仓库漏洞扫描实现为受预算约束的作业调度：Deep 模式的发现期限是强制截止，默认值与上限同为 5760 分钟（96 小时）；批次之间按源码位置、引用代码与弱点描述三项合并；Standard 模式的时间参数只是建议值，默认不设。" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-18.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../codex-security-deep-scan-budget-dedup/"},"headline":"扫描预算即调度参数：Codex Security 的 Deep 批次、96 小时上限与去重合并","description":"Codex Security 把仓库漏洞扫描实现为受预算约束的作业调度：Deep 模式的发现期限是强制截止，默认值与上限同为 5760 分钟（96 小时）；批次之间按源码位置、引用代码与弱点描述三项合并；Standard 模式的时间参数只是建议值，默认不设。","image":"../../assets/frieren/frieren-18.jpg","datePublished":"2026-11-11","dateModified":"2026-11-11","inLanguage":"zh-CN","articleSection":"AI项目","keywords":"AI, 大模型, 开源项目","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI项目","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"扫描预算即调度参数：Codex Security 的 Deep 批次、96 小时上限与去重合并","item":"../codex-security-deep-scan-budget-dedup/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231a" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+    
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
+          <path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="20" cy="20" r="2.2" fill="currentColor"/>
+        </svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+    
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI项目</a>
+          <span>/</span>
+          <span>扫描预算即调度参数：Codex Security 的 Deep 批次、96 小时上限与去重合并</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">扫描预算即调度参数：Codex Security 的 Deep 批次、96 小时上限与去重合并</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI项目</span>
+            <span>Published 2026-11-11</span>
+            <span>·</span>
+            <span>约 4533 字</span>
+            <span>·</span>
+            <span>11 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-18.jpg" alt="扫描预算即调度参数：Codex Security 的 Deep 批次、96 小时上限与去重合并" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+              <a class="toc-link " href="#_1">扫描产物定义了什么算完成</a>
+<a class="toc-link " href="#standard-deep">Standard 与 Deep 的调度差异</a>
+<a class="toc-link " href="#_2">并发上限与成本上限不是同一个量</a>
+<a class="toc-link " href="#_3">验证、补丁与退出码</a>
+<a class="toc-link " href="#_4">与规则扫描器的分工</a>
+<a class="toc-link " href="#_5">边界与代价</a>
+<a class="toc-link " href="#_6">相关链接</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+                <p>Codex Security 把仓库漏洞扫描实现为受预算约束的作业调度：Deep 模式的发现期限是强制截止，默认值与上限同为 5760 分钟（96 小时）；批次之间按源码位置、引用代码与弱点描述三项合并；Standard 模式的时间参数只是建议值，默认不设。这三处设计共同决定一次扫描覆盖多少代码，也决定了扫描返回 <code>completed</code> 之后仍需阅读排除项。</p>
+<h2 id="_1">扫描产物定义了什么算完成</h2>
+<p>一次扫描在结果目录留下三件产物：<code>report.md</code> 为可读摘要，<code>findings.json</code> 记录发现、源码位置与支撑证据，<code>scan-manifest.json</code> 记录 <code>scan.status</code>、<code>scan.target</code> 快照、<code>scan.scope</code>（请求的纳入与排除范围）以及 <code>scan.review.excludedPaths</code>（当前扫描额外排除的路径）。存在检查点时另有 <code>checkpoint-head.json</code> 指向 <code>checkpoints/</code> 下的文件；保留的草稿或检查点中，<code>reviewState.deferred</code> 列出未完成工作，<code>reviewState.openQuestions</code> 列出待解答问题。旧版清单的 <code>scan.coverageRef</code> 指向独立的 <code>coverage.json</code>，其中记录已复核面、显式排除与延后工作。</p>
+<p>仓库文档对这一状态的表述是：扫描完成表示请求的工作流结束，不表示每个文件或每个可能的漏洞都被检查。CI 若只读取退出码，会把"带排除项跑完"与"满覆盖无发现"视为同一种结果。判定覆盖范围需要读 <code>scan.scope</code> 与 <code>review.excludedPaths</code> 两个字段，这两处不参与 <code>--fail-on-severity</code> 的判定，排除项与跳过的文件不会让扫描失败。</p>
+<p>排查单次运行时必须显式传扫描 ID，否则 <code>scans show</code> 只取最近一次已完成的扫描，<code>scans logs</code> 只取最近一次任意状态的扫描：</p>
+<pre><code class="language-bash">codex-security scans show SCAN_ID --json
+codex-security scans logs SCAN_ID
+</code></pre>
+<p>扫描可能在注册之后、写入产物之前失败，这类运行只能通过历史记录与日志定位，结果目录为空不代表没有消耗。</p>
+<h2 id="standard-deep">Standard 与 Deep 的调度差异</h2>
+<p>Standard 模式单次调查，<code>--max-time</code> 接受正的小数分钟，默认不设时间额度。该额度是建议性的：到期后停止发起新的调查任务，已开始的报告可以继续运行，因此实际耗时会超过设定值；它既不构成硬超时，也不构成最短运行时间。Standard 扫描不支持续跑。</p>
+<p>Deep 模式以 <code>--workers</code> 为批宽重复执行 Standard 扫描，每次扫描再按 <code>--subagents</code> 派生子代理。同一批内的代理可以共享正在调查的内容、请求对方核对某个源码位置，并在审计进行中互相答复；每个代理自行验证所报告的证据。每批完成即按启动顺序合并，合并判据是源码位置、引用代码与弱点描述：同一组只保留首条描述、全部报告位置与原始观察记录，后续批次接收已保留发现的标题与主位置，用于调查其余可达路径。</p>
+<p>这一合并规则决定了 Deep 的增量来自覆盖率而非重复计数。<code>--stop-after-no-new</code> 统计连续多少次已完成的扫描没有新增发现，<code>--max-discovery-runs</code> 限制启动的扫描总数（含失败），<code>--max-time</code> 到期时停止发现并返回已完成批次的结果。与 Standard 的建议性额度不同，Deep 的发现期限是强制的；续跑保留原截止时间，重跑才会获得新期限。</p>
+<pre><code class="language-bash">codex-security scan . --mode deep --workers 2 --subagents 0 \
+  --stop-after-no-new 3 --max-discovery-runs 10 --max-time 90
+</code></pre>
+<p>项目配置中的 Deep 默认值如下，六项在运行前解析完成并写入新配方，使续跑与重跑不依赖后续对旧默认值的修改：</p>
+<pre><code class="language-yaml">scan:
+  mode: deep
+  max_time_minutes: 5760
+  deep:
+    workers: 4
+    subagents_per_worker: 3
+    stop_after_no_new: 4
+    stop_after_consecutive_errors: 3
+    max_discovery_runs: 40
+limits:
+  max_cost_usd_per_scan: 10
+</code></pre>
+<h2 id="_2">并发上限与成本上限不是同一个量</h2>
+<p>扫描使用隔离的 Codex 配置，默认模型为 <code>gpt-5.6-sol</code>，默认推理强度 <code>xhigh</code>。Multi-agent v2 允许九个并发线程，即一个父线程加最多八个委派线程；该上限与 Deep 的 <code>workers</code>、批量扫描的并发仓库数相互独立，实际并行度受两者中较小者约束。</p>
+<pre><code class="language-bash">codex-security scan . --model gpt-6.1-sol --effort high \
+  --codex features.multi_agent_v2.max_concurrent_threads_per_session=4
+</code></pre>
+<p>成本控制项 <code>max_cost_usd_per_scan</code> 与 <code>--max-cost</code> 同义，含义是单次扫描尝试的估算上限，进行中的工作可能超出该值；它不是批量任务或后续动作的总预算。成本估算以短上下文与长上下文两个价位给出区间（<code>cost.estimatedUsdRange</code>），订阅额度、账号折扣与其他服务层级不计入区间；没有已知价格的模型不产生估算。模型标识与 <code>--effort</code> 原样传给 Codex，不支持的组合直接报错，不做模型替换。</p>
+<h2 id="_3">验证、补丁与退出码</h2>
+<p><code>validate</code> 把发现交给配置的模型提供方复核，其复核工具可读取检出目录，网络访问与网页搜索处于关闭状态。由于额外的模型调用不纳入成本统计，<code>--validate</code> 无法与 <code>--max-cost</code>（含配置中的扫描成本上限）、<code>--dry-run</code>、<code>--mock</code> 同时使用。复核结论是补充材料，不写回已保存的发现，也不影响 <code>--fail-on-severity</code> 的判定；复核失败以退出码 2 结束，同时保留已完成的扫描。</p>
+<p><code>verify-fix</code> 在只读沙箱中检查修复，接受自然语言描述、保存的发现 ID 与 <code>--scan</code> 选择器，<code>--verification-mode static</code> 只做源码评估，默认 <code>standard</code> 执行完整检查。裁决为 <code>fixed</code>、<code>still_vulnerable</code>、<code>inconclusive</code> 三态，退出码 0 表示全部已修复，1 表示仍有脆弱项，2 表示结论不确定或检查失败。</p>
+<p>CI 中的最小闭环是扫描、按严重度设置门限、再导出：</p>
+<pre><code class="language-bash">SCAN_ROOT=&quot;$(mktemp -d)&quot;
+codex-security scan . --diff origin/main \
+  --output-dir &quot;$SCAN_ROOT/results&quot; --json --fail-on-severity high \
+  &gt; &quot;$SCAN_ROOT/findings.json&quot;
+codex-security export &quot;$SCAN_ROOT/results&quot; --source-root . \
+  --output &quot;$SCAN_ROOT/results.sarif&quot;
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>退出码</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>报告式扫描完成，或严重度策略通过</td>
+</tr>
+<tr>
+<td>1</td>
+<td>违反严重度策略</td>
+</tr>
+<tr>
+<td>2</td>
+<td>输入非法、运行时错误、目标变更、必需产物写入失败</td>
+</tr>
+<tr>
+<td>130 / 143</td>
+<td>中断 / 终止</td>
+</tr>
+</tbody>
+</table></div>
+<p>退出码为 2、130、143 时应跳过导出与上传。<code>install-hook</code> 生成的 pre-commit 钩子执行 <code>--working-tree</code> 扫描，默认在 <code>high</code> 及以上发现时阻断提交，它使用检出目录的常规索引，因此会带入部分提交之外的内容，也可能漏掉仅存在于独立索引中的改动。本地钩子可被跳过，强制力应放在 CI 的必需检查上。</p>
+<h2 id="_4">与规则扫描器的分工</h2>
+<p>命令行可直接导入 Trivy 的依赖发现、Endor Labs、SonarQube Cloud、GitHub 安全公告、Snyk 与 Wiz 的结果，导入产物的处理是预览、本地保存或发布到 Cloud，判定沿用原工具，本工具不改写其结论。差异在于后续环节：规则引擎输出确定、可复现、零 token 成本的候选清单，Codex Security 在其上追加可达性核验、补丁生成与修复裁决，输出与源码位置绑定的证据。</p>
+<p>两者的关系是串联。用规则引擎建立固定的合规基线，用代理处理"是否真的可利用"与"补丁是否奏效"两类判定；把代理当作确定性检查器使用，则覆盖范围会随预算与停止条件漂移。</p>
+<h2 id="_5">边界与代价</h2>
+<p>已修复的版本缺陷可作为覆盖风险的样例：插件 0.1.32 会漏掉变更的 Perl 文件（<code>.cgi</code>、<code>.pl</code>、<code>.pm</code>、<code>.t</code>），CLI 0.3.0 是首个内置修复的版本。核对版本区间扫描是否漏文件时，应在 Git 客户端直接比较 <code>base..head</code> 两棵提交树；三点比较走合并基，提交分叉后列出的文件集不同。当前 diff 扫描选取常规文本文件而不看扩展名，Git 仍会列出二进制文件、符号链接与子模块的变更。</p>
+<p>运行前提为 Node.js <code>^22.13.0 || ^24.0.0 || ^26.0.0</code> 与 Python 3.10 以上（3.10 需 <code>tomli</code>），CLI 包版本 0.9.1。认证走 <code>cs login</code> 或环境变量 <code>OPENAI_API_KEY</code>、<code>CODEX_API_KEY</code>；部分网络安全请求与被保护发现需要 Trusted Access for Cyber 权限，缺失时请求会被拒绝而非降级。</p>
+<p>能力边界集中在组合限制：Deep 模式不支持 diff 扫描，自定义校验与 Deep 模式不兼容；<code>--max-time-hours</code>、<code>scan.deep.max_time_hours</code>、<code>deep_scan.max_time_hours</code> 为废弃的仅 Deep 别名，同一优先级来源中分钟与小时值冲突会直接报错。去重不会自动发生，普通扫描不生成向量，需显式执行 <code>dedupe</code>，普通本地模式需要 embedding 凭证与模型提供方，embedding 的 token 单独计量，不计入扫描成本；不同克隆之间不自动合并语料。</p>
+<p>上述参数与默认值取自仓库文档与 <code>sdk/typescript/package.json</code>（2026-11-11 抓取），未在本机执行扫描；实际耗时与成本随模型、仓库规模与预算变化。在要求确定性、可复现的合规审计场景中，单靠这套工具不足以构成基线，需要与固定规则集的扫描器并用。</p>
+<p>一句话收束：把扫描读成作业调度，参数选择就有据可依；读成确定性检查器，预算之外的部分会留在 <code>deferred</code> 与 <code>openQuestions</code> 里，而不出现在 <code>findings.json</code> 中。</p>
+<h2 id="_6">相关链接</h2>
+<ul>
+<li>仓库：<a href="https://github.com/openai/codex-security">https://github.com/openai/codex-security</a></li>
+<li>项目配置与 Deep 默认值：<a href="https://github.com/openai/codex-security/blob/main/docs/project-configuration.md">https://github.com/openai/codex-security/blob/main/docs/project-configuration.md</a></li>
+<li>CLI 参考（时间语义、退出码、CI）：<a href="https://github.com/openai/codex-security/blob/main/sdk/typescript/docs/cli.md">https://github.com/openai/codex-security/blob/main/sdk/typescript/docs/cli.md</a></li>
+<li>代理工作流（版本缺陷与漏检核对）：<a href="https://github.com/openai/codex-security/blob/main/docs/agent-workflows.md">https://github.com/openai/codex-security/blob/main/docs/agent-workflows.md</a></li>
+</ul>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>Codex Security 把仓库漏洞扫描实现为受预算约束的作业调度：Deep 模式的发现期限是强制截止，默认值与上限同为 5760 分钟（96 小时）；批次之间按源码位置、引用代码与弱点描述三项合并；Standard 模式的时间参数只是建议值，默认不设。</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+                
+            <a class="continue-card" href="../../archives/t3code-coding-agent-control-plane/">
+              <img src="../../assets/frieren/frieren-01.jpg" alt="T3 Code：把 Claude Code、Codex 与本地编码 Agent 装进跨端统一控制面" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-12-02</div>
+                <div class="continue-card-title">T3 Code：把 Claude Code、Codex 与本地编码 Agent 装进跨端统一控制面</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/openmausbot-local-first-agent-roster-vm/">
+              <img src="../../assets/frieren/frieren-05.jpg" alt="OpenMausBot：给每个 AI 机器人配一台独立虚拟机的本地多智能体桌面" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-11-28</div>
+                <div class="continue-card-title">OpenMausBot：给每个 AI 机器人配一台独立虚拟机的本地多智能体桌面</div>
+              </div>
+            </a>
+            
+
+            <a class="continue-card" href="../../archives/hyperframes-html-to-mp4-video-engine/">
+              <img src="../../assets/frieren/frieren-06.jpg" alt="HyperFrames：HeyGen 开源的 HTML 编程式 AI 视频剪辑与渲染引擎" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-11-27</div>
+                <div class="continue-card-title">HyperFrames：HeyGen 开源的 HTML 编程式 AI 视频剪辑与渲染引擎</div>
+              </div>
+            </a>
+            
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于人工智能底层原理、推理系统与开源项目解析。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (39)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+    
+  </div>
+
+  <script src="../../assets/article.js?v=20261231d"></script>
+</body>
+</html>
