@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>推理加速的带宽墙：从 Prefix Caching 到推测解码，哪些场景真的提速省钱 · Aureole Journal</title>
+  <meta name="description" content="用 H100 SXM 的真实硬件参数算出 Prefill 与 Decode 的屋顶线拐点，厘清 Prefix Caching 与推测解码分别移动哪条瓶颈，以及什么并发下优化收益会归零甚至变负。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/inference-memory-bandwidth-wall-prefix-and-speculative/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="推理加速的带宽墙：从 Prefix Caching 到推测解码，哪些场景真的提速省钱" />
+  <meta property="og:description" content="用 H100 SXM 的真实硬件参数算出 Prefill 与 Decode 的屋顶线拐点，厘清 Prefix Caching 与推测解码分别移动哪条瓶颈，以及什么并发下优化收益会归零甚至变负。" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/inference-memory-bandwidth-wall-prefix-and-speculative/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-08.jpg" />
+  <meta property="article:published_time" content="2026-12-24" />
+  <meta property="article:section" content="AI原理" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="推理加速的带宽墙：从 Prefix Caching 到推测解码，哪些场景真的提速省钱" />
+  <meta name="twitter:description" content="用 H100 SXM 的真实硬件参数算出 Prefill 与 Decode 的屋顶线拐点，厘清 Prefix Caching 与推测解码分别移动哪条瓶颈，以及什么并发下优化收益会归零甚至变负。" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-08.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../inference-memory-bandwidth-wall-prefix-and-speculative/"},"headline":"推理加速的带宽墙：从 Prefix Caching 到推测解码，哪些场景真的提速省钱","description":"用 H100 SXM 的真实硬件参数算出 Prefill 与 Decode 的屋顶线拐点，厘清 Prefix Caching 与推测解码分别移动哪条瓶颈，以及什么并发下优化收益会归零甚至变负。","image":"../../assets/frieren/frieren-08.jpg","datePublished":"2026-12-24","dateModified":"2026-12-24","inLanguage":"zh-CN","articleSection":"AI原理","keywords":"大模型推理, Roofline, Prefix Caching, 推测解码","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI原理","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"推理加速的带宽墙：从 Prefix Caching 到推测解码，哪些场景真的提速省钱","item":"../inference-memory-bandwidth-wall-prefix-and-speculative/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231n" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none"><path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="20" r="2.2" fill="currentColor"/></svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章 (8)</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../sec/"><span>AI 安全与 CVE 雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../test/"><span>连续 3D 世界</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI原理</a>
+          <span>/</span>
+          <span>推理加速的带宽墙：从 Prefix Caching 到推测解码，哪些场景真的提速省钱</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">推理加速的带宽墙：从 Prefix Caching 到推测解码，哪些场景真的提速省钱</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI原理</span>
+            <span>Published 2026-12-24</span>
+            <span>·</span>
+            <span>约 2790 字</span>
+            <span>·</span>
+            <span>7 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-08.jpg" alt="推理加速的带宽墙：从 Prefix Caching 到推测解码，哪些场景真的提速省钱" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+<a class="toc-link" href="#sec-1">先把硬件账算死：Prefill 与 Decode 的本质差异</a>
+<a class="toc-link" href="#sec-2">Prefix Caching：只砍 Prefill 成本，不搬动解码带宽墙</a>
+<a class="toc-link" href="#sec-3">推测解码：拿闲置算力换吐字速度，但有并发悬崖</a>
+<a class="toc-link" href="#sec-4">一张场景决策表：什么时候该开什么</a>
+<a class="toc-link" href="#sec-5">小结</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+<p>在讨论推理加速时，最常见的误区是把所有优化混为一谈：以为开了 Prefix Caching 吐字速度就会翻倍，或者不管线上并发多高都硬上推测解码（Speculative Decoding）。但只要拿硬件的算力和显存带宽画一条简单的 Roofline（屋顶线）算一遍，你就能立刻分辨出：<strong>哪些优化只缩短首 token 延迟（TTFT），哪些优化才真正撬动解码速度（ITL/TPS），以及收益到底会在哪个临界点归零。</strong></p>
+
+<h2 id="sec-1">先把硬件账算死：Prefill 与 Decode 的本质差异</h2>
+
+<p>大模型推理分为两个物理瓶颈截然相反的阶段：</p>
+
+<ul>
+<li><strong>Prefill（预填充）</strong>：把整段 Prompt 的几百上千个 token 一次性送进矩阵乘，权重从 HBM 读一次就能摊给大量 token 计算，属于<strong>算力受限（Compute-bound）</strong>。</li><li><strong>Decode（自回归解码）</strong>：每一步只新推进 1 个 token，却不得不把全部模型权重从 HBM 完整搬进计算核心一遍，属于<strong>显存带宽受限（Memory-bandwidth-bound）</strong>。</li>
+</ul>
+
+<p>拿一张典型数据中心卡 <strong>H100 SXM</strong> 的官方量级参数来手算（BF16 稠密 Tensor Core 峰值约 <code>989 TFLOPS</code>，HBM3 显存带宽约 <code>3,350 GB/s</code>）：</p>
+
+<pre><code>1. 屋顶线拐点（Ridge Point）：
+   AI_ridge = 峰值算力 / 显存带宽
+            = 989 × 10^12 FLOP/s ÷ (3,350 × 10^9 B/s)
+            ≈ 295 FLOPs / Byte
+
+   含义：在 BF16（每权重 2 字节，每次乘加 2 FLOPs，AI ≈ T FLOPs/Byte）下，
+   一次前向要同时凑够约 295 个活跃 token（忽略 attention 开销的粗略下界），
+   才能把计算单元真正喂饱。
+
+2. 70B 模型 BF16 单条并发（batch = 1）的解码物理上限：
+   权重体积 ≈ 70 × 10^9 × 2 B ≈ 140 GB
+   单步搬运时间 ≈ 140 GB ÷ 3,350 GB/s ≈ 41.8 ms / token
+   理论最高吞吐 ≈ 1000 ÷ 41.8 ≈ 23.9 tok/s（还没算 KV Cache 读取和框架开销！）</code></pre>
+
+<p>这两行数字解释了为什么单人本地聊 70B 模型时 GPU 利用率明明很高却怎么也跑不快——算力大半时间都在发呆等权重从 HBM 搬过来。</p>
+
+<h2 id="sec-2">Prefix Caching：只砍 Prefill 成本，不搬动解码带宽墙</h2>
+
+<p>Prefix Caching（前缀缓存）的做法是把历史请求处理过的 KV Cache 块按前缀内容哈希存进池子里。只要新请求开头与某段已有前缀逐块完全一致，对应的 Prefill 计算就可以直接跳过。</p>
+
+<p>它在工程上的边界非常清晰：</p>
+
+<ul>
+<li><strong>真正改善的指标</strong>：长系统提示词、多轮对话、Agent 工具调用场景下的 <strong>TTFT（首 token 延迟）</strong>，以及云端 API 按输入 token 计费时的重复输入账单。</li><li><strong>不会直接改善的指标</strong>：一旦进入 Decode 阶段生成新 token，每步依然要把权重和完整历史 KV 从 HBM 搬一遍——它<strong>不会</strong>提高 <code>batch=1</code> 时的单请求吐字上限（最多间接靠减少 Prefill 抢占让 ITL 更平稳）。</li>
+</ul>
+
+<p>线上更常遇到的坑是“明明开了缓存，命中率却只有个位数”。通常跑不出这四个写法问题：</p>
+
+<ol>
+<li><strong>在 System Prompt 开头塞动态变量</strong>：把精确到秒的 <code>当前时间</code>、<code>request_id</code> 或随机用户昵称写在系统提示第一段，会让第 0 个块哈希立刻变掉，后面几千字静态规范跟着全军覆没。解法是把动态信息全部后置到用户消息尾部。</li><li><strong>工具定义（Tools JSON）序列化顺序不稳定</strong>：用普通字典或集合遍历拼装工具列表，不同进程顺序稍有变动，前缀哈希就全错。必须按键名做确定性排序。</li><li><strong>中途改写历史对话</strong>：为了省 token 在每轮动态总结或删掉第 2 轮消息，会让从改写点往后的所有块全部失效；更划算的策略是只追加不修改，到阈值再成段压缩。</li><li><strong>共享前缀短于缓存块粒度</strong>：如果框架按 16 或 64 token 一块做哈希，或者云厂商 API 有最小可缓存前缀长度门槛，零碎短提示本身凑不够一整块，自然无法复用。</li>
+</ol>
+
+<h2 id="sec-3">推测解码：拿闲置算力换吐字速度，但有并发悬崖</h2>
+
+<p>既然低并发 Decode 时算力大量闲置、瓶颈全在“搬一遍权重”，那如果能让<strong>搬一次权重顺便多验证几个 token</strong>，不就把速度提上来了吗？</p>
+
+<p>这就是推测解码（Speculative Decoding）的底层直觉：先让一个小得多的草稿模型（Draft Model）或内置预测头快速连猜 <code>γ</code> 个候选 token，再把这 <code>γ + 1</code> 个 token 排成一小批一次性喂给大模型并行前向验证。通过无损的拒绝采样（接收概率 <code>min(1, p(x) / q(x))</code>，被拒位置按残差分布重采样），<strong>最终输出分布与纯大模型自回归在数学上严格等价，不损一丝质量。</strong></p>
+
+<p>假设草稿 token 平均接受率为 <code>α</code>（比如 <code>0.8</code>），每步验证 <code>γ</code> 个候选 token 时，单个大模型前向步骤预期能产出的有效 token 数满足等比级数：</p>
+
+<pre><code>E[tokens / step] = (1 - α^(γ + 1)) / (1 - α)</code></pre>
+
+<p>代入两组直觉数感受一下：</p>
+
+<ul>
+<li>当 <code>α = 0.8</code>、<code>γ = 4</code> 时：每步平均产出约 <strong><code>3.36</code> 个 token</strong>；扣掉小模型起草的少量耗时，低并发下轻松拿到 <strong>2× 左右</strong>的端到端提速。</li><li>当 <code>α = 0.5</code>、<code>γ = 4</code> 时：每步平均产出降到约 <strong><code>1.94</code> 个 token</strong>，算上起草和验证成本，收益已经相当微薄。</li>
+</ul>
+
+<p>但真正决定它能不能开进生产的，是<strong>并发度带来的屋顶线悬崖</strong>：</p>
+
+<p>当你并行验证 <code>γ = 4</code> 个草稿 token 时，相当于瞬时把活跃 token 数放大了 <strong>5 倍</strong>。如果线上本来只有 <code>batch = 1–16</code>，放大后（5–80 个活跃 token）依然远低于约 295 token 的拐点，多算 4 个 token 几乎免费，赚得盆满钵满；可一旦线上并发已经来到 <code>batch = 64–128</code>，乘上 <code>γ + 1</code> 就直接顶穿拐点冲进<strong>算力受限区</strong>——此时验证变慢、单步耗时成倍拉长，推测解码的收益不仅会归零，甚至会变成<strong>负优化</strong>，拖慢整体吞吐。</p>
+
+<h2 id="sec-4">一张场景决策表：什么时候该开什么</h2>
+
+<div class="table-scroll"><table><thead><tr><th>典型业务场景</th><th>主导瓶颈</th><th>首选优化</th><th>推测解码建议</th></tr></thead><tbody><tr><td>长系统提示 / 多轮 Coding Agent</td><td>重复 Prefill + 中低并发 Decode</td><td><strong>Prefix Caching</strong>（动态字段后置）</td><td>中低并发且模板/代码重复率高（<code>α</code> 高）时强烈推荐</td></tr><tr><td>个人或小团队实时交互聊天（低 batch）</td><td>Decode 显存带宽</td><td>权重/KV 量化 + <strong>推测解码</strong></td><td>收益最显著，优先保证草稿模型足够小、命中率高</td></tr><tr><td>高并发公共 API 网关（高 batch）</td><td>算力受限 + KV 容量</td><td>Continuous Batching + Chunked Prefill + MLA/GQA</td><td>慎开或按实时并发动态关停，避免挤爆算力顶棚</td></tr><tr><td>批量离线摘要 / 文档入库</td><td>Prefill 吞吐与显存容量</td><td>大 batch 调度 + FP8 算子 + 结构化减噪</td><td>通常不划算，直接拉大并发摊薄权重读取更省钱</td></tr></tbody></table></div>
+
+<h2 id="sec-5">小结</h2>
+
+<p>做推理优化之前先算一遍 Roofline，能少走大半弯路：<strong>Prefix Caching 解决“重复读”，量化和压缩解决“搬得少”，批处理和推测解码解决“搬一次多干活”。</strong> 配合前一篇拆解显存容量账的 <a href="../long-context-kv-cache-gqa-to-mla/">长上下文显存账：从 GQA、PagedAttention 到 MLA</a>，基本就能把单卡部署大模型时的“装得下、读得快、吐得顺”三笔核心账全部算明白。</p>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>用 H100 SXM 的真实硬件参数算出 Prefill 与 Decode 的屋顶线拐点，厘清 Prefix Caching 与推测解码分别移动哪条瓶颈，以及什么并发下优化收益会归零甚至变负。</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+            <a class="continue-card" href="../../archives/long-context-kv-cache-gqa-to-mla/">
+              <img src="../../assets/frieren/frieren-03.jpg" alt="长上下文显存账：从 GQA、PagedAttention 到 MLA（多头潜在注意力）的 KV Cache 压缩" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI原理 · 2026-12-29</div>
+                <div class="continue-card-title">长上下文显存账：从 GQA、PagedAttention 到 MLA（多头潜在注意力）的 KV Cache 压缩</div>
+              </div>
+            </a>
+
+            <a class="continue-card" href="../../archives/zero-framework-ai-radar-architecture/">
+              <img src="../../assets/frieren/frieren-01.jpg" alt="零框架、零第三方依赖：用纯静态前端 + Python 标准库打造每日自动更新的 AI 情报站" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-12-31</div>
+                <div class="continue-card-title">零框架、零第三方依赖：用纯静态前端 + Python 标准库打造每日自动更新的 AI 情报站</div>
+              </div>
+            </a>
+
+            <a class="continue-card" href="../../archives/inference-cluster-and-mcp-attack-surfaces/">
+              <img src="../../assets/frieren/frieren-02.jpg" alt="推理集群与 MCP 的新攻击面：从 SGLang 权重传输未授权到 MCP Server 鉴权失守" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI安全 · 2026-12-30</div>
+                <div class="continue-card-title">推理集群与 MCP 的新攻击面：从 SGLang 权重传输未授权到 MCP Server 鉴权失守</div>
+              </div>
+            </a>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于静态工程实践、AI 安全复盘、Agent 应用与推理系统原理。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (8)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../../sec/">AI 安全与 CVE 雷达 ↗</a>
+              <a href="../../../test/">连续 3D 世界 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="../../assets/article.js?v=20261231k"></script>
+</body>
+</html>

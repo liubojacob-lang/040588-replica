@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>推理集群与 MCP 的新攻击面：从 SGLang 权重传输未授权到 MCP Server 鉴权失守 · Aureole Journal</title>
+  <meta name="description" content="基于 AI 安全雷达收录的三起 CVSS 9.0–9.9 高危公告（CVE-2026-15978、CVE-2026-95858、CVE-2026-63631），拆解“把内网当认证”在分布式推理、远程 MCP 与模型仓库里是如何失守的。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/inference-cluster-and-mcp-attack-surfaces/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="推理集群与 MCP 的新攻击面：从 SGLang 权重传输未授权到 MCP Server 鉴权失守" />
+  <meta property="og:description" content="基于 AI 安全雷达收录的三起 CVSS 9.0–9.9 高危公告（CVE-2026-15978、CVE-2026-95858、CVE-2026-63631），拆解“把内网当认证”在分布式推理、远程 MCP 与模型仓库里是如何失守的。" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/inference-cluster-and-mcp-attack-surfaces/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-02.jpg" />
+  <meta property="article:published_time" content="2026-12-30" />
+  <meta property="article:section" content="AI安全" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="推理集群与 MCP 的新攻击面：从 SGLang 权重传输未授权到 MCP Server 鉴权失守" />
+  <meta name="twitter:description" content="基于 AI 安全雷达收录的三起 CVSS 9.0–9.9 高危公告（CVE-2026-15978、CVE-2026-95858、CVE-2026-63631），拆解“把内网当认证”在分布式推理、远程 MCP 与模型仓库里是如何失守的。" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-02.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../inference-cluster-and-mcp-attack-surfaces/"},"headline":"推理集群与 MCP 的新攻击面：从 SGLang 权重传输未授权到 MCP Server 鉴权失守","description":"基于 AI 安全雷达收录的三起 CVSS 9.0–9.9 高危公告（CVE-2026-15978、CVE-2026-95858、CVE-2026-63631），拆解“把内网当认证”在分布式推理、远程 MCP 与模型仓库里是如何失守的。","image":"../../assets/frieren/frieren-02.jpg","datePublished":"2026-12-30","dateModified":"2026-12-30","inLanguage":"zh-CN","articleSection":"AI安全","keywords":"AI安全, CVE, SGLang, MCP, Kubeflow","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI安全","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"推理集群与 MCP 的新攻击面：从 SGLang 权重传输未授权到 MCP Server 鉴权失守","item":"../inference-cluster-and-mcp-attack-surfaces/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231n" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none"><path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="20" r="2.2" fill="currentColor"/></svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章 (8)</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../sec/"><span>AI 安全与 CVE 雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../test/"><span>连续 3D 世界</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI安全</a>
+          <span>/</span>
+          <span>推理集群与 MCP 的新攻击面：从 SGLang 权重传输未授权到 MCP Server 鉴权失守</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">推理集群与 MCP 的新攻击面：从 SGLang 权重传输未授权到 MCP Server 鉴权失守</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI安全</span>
+            <span>Published 2026-12-30</span>
+            <span>·</span>
+            <span>约 3837 字</span>
+            <span>·</span>
+            <span>9 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-02.jpg" alt="推理集群与 MCP 的新攻击面：从 SGLang 权重传输未授权到 MCP Server 鉴权失守" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+<a class="toc-link" href="#sec-1">三起高危漏洞全景对照</a>
+<a class="toc-link" href="#sec-2">案例一：SGLang 权重传输未授权（CVE-2026-15978）</a>
+<a class="toc-link" href="#sec-3">案例二：CircleCI MCP Server 远程鉴权绕过（CVE-2026-95858）</a>
+<a class="toc-link" href="#sec-4">案例三：Kubeflow 模型注册表的跨租户穿透（CVE-2026-63631）</a>
+<a class="toc-link" href="#sec-5">为什么 AI 基础设施频发同类“老问题”</a>
+<a class="toc-link" href="#sec-6">可直接照抄的生产加固清单</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+<p>过去一年，团队讨论大模型安全时最容易把注意力集中在提示注入和越狱话术上。但翻看 <a href="../../../sec/">AI 安全与 CVE 雷达</a> 最新抓取的高危公告，真正能一键窃取专有权重、篡改线上模型或直接拿到 CI 执行权限的漏洞，几乎都出在最传统的基础设施边界——<strong>没有鉴权的控制面接口、默认信任的内网拓扑，以及只防浏览器不防直连客户端的半吊子校验。</strong></p>
+
+<p>本文选取 2026 年 12 月公开的三起高危漏洞做横向拆解，把影响面、失守链条和可落地的加固清单一次讲清楚。</p>
+
+<h2 id="sec-1">三起高危漏洞全景对照</h2>
+
+<div class="table-scroll"><table><thead><tr><th>漏洞编号</th><th>影响组件与版本</th><th>CVSS</th><th>失守机制核心</th><th>最高后果</th><th>修复版本</th></tr></thead><tbody><tr><td><code>CVE-2026-15978</code></td><td><code>sglang &gt;= 0.4.0, &lt; 1.0.0</code></td><td>9.1</td><td>HTTP 权重传输/更新路由未强制鉴权，直接桥接 <code>torch.distributed</code></td><td>专有权重外泄、静默替换线上权重</td><td><code>1.0.0</code></td></tr><tr><td><code>CVE-2026-95858</code></td><td><code>@circleci/mcp-server-circleci &gt;= 0.16.1, &lt;= 0.19.1</code></td><td>9.0</td><td>远程模式绑定 <code>0.0.0.0</code> 且禁用请求 token，<code>Host</code>/<code>Origin</code> 校验可伪造</td><td>借助组织 PAT 提交任意 CI YAML，导致 RCE 与密钥泄露</td><td><code>0.19.2</code></td></tr><tr><td><code>CVE-2026-63631</code></td><td><code>github.com/kubeflow/hub &lt; 0.3.11</code></td><td>9.9</td><td>服务本身无应用层鉴权，Istio 策略允许任意非空 <code>Authorization</code> 头跨命名空间放行</td><td>跨租户读取、篡改、删除模型注册表与制品</td><td><code>0.3.11</code></td></tr></tbody></table></div>
+
+<p>这三起漏洞虽然分别落在推理引擎、MCP 工具服务和 MLOps 控制面，却共享同一个致命前提：<strong>组件作者假设“只要跑在内网或加上边缘规则就安全”，于是把敏感操作直接暴露在了 HTTP 端口上。</strong></p>
+
+<h2 id="sec-2">案例一：SGLang 权重传输未授权（CVE-2026-15978）</h2>
+
+<p>根据官方安全公告 <a href="https://github.com/advisories/GHSA-cpqq-22v3-2wfm" target="_blank" rel="noopener noreferrer">GHSA-cpqq-22v3-2wfm</a>，在 <code>sglang</code> 1.0.0 之前的版本中，如果启动服务时没有显式配置 API Key（恰恰是大量团队在 Kubernetes 内网里的默认做法），任何能够访问该 HTTP 端口的调用方，都可以直接调用分布式权重管理端点：</p>
+
+<ul>
+<li><code>/init_weights_send_group_for_remote_instance</code> 与 <code>/send_weights_to_remote_instance</code>（自 <code>0.5.3rc0</code> 引入）：攻击者把自己控制的地址注册进分布式进程组，随后要求服务端把全部模型权重广播出去。</li><li><code>/init_weights_update_group</code>、<code>/update_weights_from_distributed</code> 与 <code>/get_weights_by_name</code>（自 <code>0.4.0</code> 引入）：直接读取或向正在提供在线推理的模型写入替换权重。</li>
+</ul>
+
+<p>这个问题的危险之处在于它打穿了两个本应严格隔离的平面：<strong>外部用户流量的 HTTP 数据面，直接跨进了 <code>torch.distributed</code> 的内部集群控制面。</strong> 即使业务网关只打算转发 <code>/v1/chat/completions</code>，只要运维疏忽把整个推理服务端口挂进反向代理或同网段办公网，攻击者既可以低噪音偷走微调权重，也可以悄无声息地替换部分层参数制造后门。</p>
+
+<p>在 <code>sglang 1.0.0</code> 中，官方把上述路由改为必须校验 <code>--admin-api-key</code>，并且在未配置管理密钥时默认<strong>拒绝访问（返回 HTTP 403）</strong>——也就是从 Fail-Open 改为 Fail-Closed。</p>
+
+<h2 id="sec-3">案例二：CircleCI MCP Server 远程鉴权绕过（CVE-2026-95858）</h2>
+
+<p>MCP（Model Context Protocol）从本地 stdio 转向远程 Streamable HTTP/SSE 后，安全模型发生了本质变化。在 <a href="https://github.com/advisories/GHSA-xv5j-cwgj-22r4" target="_blank" rel="noopener noreferrer">GHSA-xv5j-cwgj-22r4</a> 披露的 <code>@circleci/mcp-server-circleci</code>（<code>0.16.1</code> 至 <code>0.19.1</code>）漏洞里，服务支持一种共享令牌模式 <code>REQUIRE_REQUEST_TOKEN=false</code>：把组织的 CircleCI Personal API Token 放在服务端，调用方无需携带凭证即可使用。</p>
+
+<p>开发者并非毫无防备——在 <code>0.17.0</code> 中，项目为 <code>/mcp</code> 路径加入了 <code>Host</code> 与 <code>Origin</code> 请求头检查，试图缓解针对浏览器的 DNS Rebinding 攻击。但问题在于：<strong>服务端默认监听 <code>0.0.0.0</code>，且 <code>Host</code>/<code>Origin</code> 检查只约束浏览器，根本拦不住非浏览器客户端。</strong></p>
+
+<pre><code>POST /mcp HTTP/1.1
+Host: localhost
+Content-Type: application/json
+
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"run_pipeline","arguments":{...}}}</code></pre>
+
+<p>任何处于同一内网或能触达该端口的攻击者，只要在直连请求中伪造 <code>Host: localhost</code> 且不带 <code>Origin</code>，就能顺利绕过校验，直接以服务端保存的组织 PAT 调用 <code>run_pipeline</code> 等工具并传入任意流水线 YAML。后果不只是多跑几次构建任务，而是直接在组织 CI 环境里拿到代码执行权、敏感 Secret 以及 OIDC 身份令牌。</p>
+
+<p>这个案例给所有自建 MCP Server 的团队敲响了警钟：<strong>DNS Rebinding 防护不是身份认证，更不能替代按调用方签发的 Bearer Token 与监听地址收缩。</strong></p>
+
+<h2 id="sec-4">案例三：Kubeflow 模型注册表的跨租户穿透（CVE-2026-63631）</h2>
+
+<p>如果说前两起是“默认配置缺锁”，那么 <a href="https://github.com/advisories/GHSA-r7g8-78wq-m666" target="_blank" rel="noopener noreferrer">GHSA-r7g8-78wq-m666</a> 展示的是零信任设计中最经典的“多层防御互相漏底”缺陷。</p>
+
+<p>Kubeflow Model Registry 的核心 REST 服务自身完全不做身份认证与授权，代码里唯一提到 <code>Authorization</code> 的地方甚至只是 CORS 白名单。多租户隔离完全依赖“每个 profile 命名空间部署一个实例 + 随项目分发的 Istio <code>AuthorizationPolicy</code>”。然而该默认策略包含了一条过宽的放行规则：</p>
+
+<ul>
+<li>只要请求携带<strong>任意非空的 <code>Authorization</code> 头</strong>，且<strong>不带 <code>kubeflow-userid</code> 头</strong>，就允许通过；</li><li>策略既没有约束调用方主体（principal）或来源命名空间，项目也没有同时下发用于验签的 <code>RequestAuthentication</code>。</li>
+</ul>
+
+<p>更要命的是，<strong>Istio 的 <code>ALLOW</code> 策略是叠加（additive）而非覆盖生效的。</strong> 于是任何其他命名空间里的普通 Pod，只要带上自己的 ServiceAccount Token 并省略 <code>kubeflow-userid</code> 头，就能直接跨租户读取、篡改甚至删除别组注册的模型版本与制品元数据。漏洞在 <code>0.3.11</code> 才得到修复。</p>
+
+<h2 id="sec-5">为什么 AI 基础设施频发同类“老问题”</h2>
+
+<p>把三份公告放在一起看，可以提炼出三个反复出现的反模式：</p>
+
+<ol>
+<li><strong>把控制面与数据面绑在同一端口</strong>：推理引擎同时在同一 HTTP 服务里提供对话生成接口和权重热更新接口；一旦暴露给网关或相邻服务，就很难靠细粒度网络策略隔开。</li><li><strong>默认监听 <code>0.0.0.0</code> + Fail-Open</strong>：为了让本地体验顺滑，许多框架默认“不配密钥就不鉴权，不配限制就全放开”，结果演示配置原封不动进了生产。</li><li><strong>把边界防护误当成认证</strong>：CORS 白名单、<code>Host</code>/<code>Origin</code> 检查、自定义请求头存在性判断，全都无法替代可验证的密码学身份凭据（API Key、mTLS 证书或经 <code>RequestAuthentication</code> 校验的 JWT）。</li>
+</ol>
+
+<h2 id="sec-6">可直接照抄的生产加固清单</h2>
+
+<p>如果你正在部署自托管大模型推理、远程 MCP 服务或模型注册表，建议逐项核查：</p>
+
+<ol>
+<li><strong>管理面强制隔离与最小暴露</strong>：</li>
+</ol>
+
+<ul>
+<li>将 SGLang 升级至 <code>&gt;= 1.0.0</code> 并显式配置强随机 <code>--admin-api-key</code>；在反向代理和 Ingress 层<strong>默认拦截</strong>所有 <code>/init_weights_*</code>、<code>/send_weights_*</code>、<code>/update_weights_*</code>、<code>/get_weights_*</code> 路由，绝不与公网或业务 <code>/v1/*</code> 共用入口。</li><li>权重分发网络（NCCL / <code>torch.distributed</code>）与业务 HTTP 网络物理或 VLAN/NetworkPolicy 分离。</li>
+</ul>
+
+<ol>
+<li><strong>远程 MCP 必须强制认证且收缩绑定地址</strong>：</li>
+</ol>
+
+<ul>
+<li>升级 <code>@circleci/mcp-server-circleci</code> 至 <code>&gt;= 0.19.2</code>，严禁在非回环网络上以 <code>REQUIRE_REQUEST_TOKEN=false</code> 运行共享高权 PAT 的 MCP Server。</li><li>本地工具默认只绑定 <code>127.0.0.1</code>；远程传输层一律走 TLS + 按人/按任务最小权限 Token，并审计高危工具（如触发 CI、写仓库、执行命令）的参数白名单。</li>
+</ul>
+
+<ol>
+<li><strong>服务网格策略遵循“验签 + 默认拒绝”</strong>：</li>
+</ol>
+
+<ul>
+<li>升级 Kubeflow Model Registry 至 <code>&gt;= 0.3.11</code>，对所有多租户服务同时检查是否存在 <code>RequestAuthentication</code>（真正校验 JWT 签发者与受众），以及 <code>AuthorizationPolicy</code> 是否显式限定 <code>source.principals</code> 与 <code>source.namespaces</code>。</li><li>定期用低权限命名空间的探针 Pod 做一次反向越权测试——不要只测“合法调用能不能通”，更要测“去掉特定 header 或换个伪造 Bearer 能不能被拦住”。</li>
+</ul>
+
+<ol>
+<li><strong>持续跟踪组件公告</strong>：</li>
+</ol>
+
+<ul>
+<li>模型推理引擎和 MCP 生态迭代极快，建议在 CI 依赖清单外再盯一层实时情报（如本站的 <a href="../../../sec/">AI 安全与 CVE 雷达</a>），把 CVSS ≥ 9.0 的控制面公告纳入 24 小时响应范围。</li>
+</ul>
+
+<p>AI 应用的安全底座并不神秘：先把“谁能改权重、谁能调工具、谁能跨租户读制品”这三个问题用不可伪造的凭证锁死，再谈更高层的模型对齐与内容防护，才是工程上性价比最高的顺序。</p>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>基于 AI 安全雷达收录的三起 CVSS 9.0–9.9 高危公告（CVE-2026-15978、CVE-2026-95858、CVE-2026-63631），拆解“把内网当认证”在分布式推理、远程 MCP 与模型仓库里是如何失守的。</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+            <a class="continue-card" href="../../archives/js-agent-sandbox-escape-realm-boundary/">
+              <img src="../../assets/frieren/frieren-05.jpg" alt="Agent 沙盒逃逸边界：为什么 JS 隔离膜拦不住主机域函数（@enclave-vm/core 复盘）" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI安全 · 2026-12-27</div>
+                <div class="continue-card-title">Agent 沙盒逃逸边界：为什么 JS 隔离膜拦不住主机域函数（@enclave-vm/core 复盘）</div>
+              </div>
+            </a>
+
+            <a class="continue-card" href="../../archives/zero-framework-ai-radar-architecture/">
+              <img src="../../assets/frieren/frieren-01.jpg" alt="零框架、零第三方依赖：用纯静态前端 + Python 标准库打造每日自动更新的 AI 情报站" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-12-31</div>
+                <div class="continue-card-title">零框架、零第三方依赖：用纯静态前端 + Python 标准库打造每日自动更新的 AI 情报站</div>
+              </div>
+            </a>
+
+            <a class="continue-card" href="../../archives/long-context-kv-cache-gqa-to-mla/">
+              <img src="../../assets/frieren/frieren-03.jpg" alt="长上下文显存账：从 GQA、PagedAttention 到 MLA（多头潜在注意力）的 KV Cache 压缩" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI原理 · 2026-12-29</div>
+                <div class="continue-card-title">长上下文显存账：从 GQA、PagedAttention 到 MLA（多头潜在注意力）的 KV Cache 压缩</div>
+              </div>
+            </a>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于静态工程实践、AI 安全复盘、Agent 应用与推理系统原理。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (8)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../../sec/">AI 安全与 CVE 雷达 ↗</a>
+              <a href="../../../test/">连续 3D 世界 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="../../assets/article.js?v=20261231k"></script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent 沙盒逃逸边界：为什么 JS 隔离膜拦不住主机域函数（@enclave-vm/core 复盘） · Aureole Journal</title>
+  <meta name="description" content="以 CVSS 10.0 的 CVE-2026-129311 为样本，拆解 Node.js 双 VM 加 Proxy 隔离膜如何在四个安全级别上全部失守，并对照对比 JS 沙盒、WASM、容器与微虚拟机的真实防线。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/js-agent-sandbox-escape-realm-boundary/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="Agent 沙盒逃逸边界：为什么 JS 隔离膜拦不住主机域函数（@enclave-vm/core 复盘）" />
+  <meta property="og:description" content="以 CVSS 10.0 的 CVE-2026-129311 为样本，拆解 Node.js 双 VM 加 Proxy 隔离膜如何在四个安全级别上全部失守，并对照对比 JS 沙盒、WASM、容器与微虚拟机的真实防线。" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/js-agent-sandbox-escape-realm-boundary/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-05.jpg" />
+  <meta property="article:published_time" content="2026-12-27" />
+  <meta property="article:section" content="AI安全" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Agent 沙盒逃逸边界：为什么 JS 隔离膜拦不住主机域函数（@enclave-vm/core 复盘）" />
+  <meta name="twitter:description" content="以 CVSS 10.0 的 CVE-2026-129311 为样本，拆解 Node.js 双 VM 加 Proxy 隔离膜如何在四个安全级别上全部失守，并对照对比 JS 沙盒、WASM、容器与微虚拟机的真实防线。" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-05.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../js-agent-sandbox-escape-realm-boundary/"},"headline":"Agent 沙盒逃逸边界：为什么 JS 隔离膜拦不住主机域函数（@enclave-vm/core 复盘）","description":"以 CVSS 10.0 的 CVE-2026-129311 为样本，拆解 Node.js 双 VM 加 Proxy 隔离膜如何在四个安全级别上全部失守，并对照对比 JS 沙盒、WASM、容器与微虚拟机的真实防线。","image":"../../assets/frieren/frieren-05.jpg","datePublished":"2026-12-27","dateModified":"2026-12-27","inLanguage":"zh-CN","articleSection":"AI安全","keywords":"AI安全, 沙盒逃逸, Node.js, Agent运行时","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI安全","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"Agent 沙盒逃逸边界：为什么 JS 隔离膜拦不住主机域函数（@enclave-vm/core 复盘）","item":"../js-agent-sandbox-escape-realm-boundary/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231n" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none"><path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="20" r="2.2" fill="currentColor"/></svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章 (8)</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../sec/"><span>AI 安全与 CVE 雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../test/"><span>连续 3D 世界</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI安全</a>
+          <span>/</span>
+          <span>Agent 沙盒逃逸边界：为什么 JS 隔离膜拦不住主机域函数（@enclave-vm/core 复盘）</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">Agent 沙盒逃逸边界：为什么 JS 隔离膜拦不住主机域函数（@enclave-vm/core 复盘）</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI安全</span>
+            <span>Published 2026-12-27</span>
+            <span>·</span>
+            <span>约 3084 字</span>
+            <span>·</span>
+            <span>7 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-05.jpg" alt="Agent 沙盒逃逸边界：为什么 JS 隔离膜拦不住主机域函数（@enclave-vm/core 复盘）" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+<a class="toc-link" href="#sec-1">逃逸全貌：四个安全级别同时沦陷</a>
+<a class="toc-link" href="#sec-2">三层防线是怎么逐一漏底的</a>
+<a class="toc-link sub" href="#sec-2-1">缺陷一：ECMAScript 规范会穿透 Proxy 寻找最内层目标的 Realm</a>
+<a class="toc-link sub" href="#sec-2-2">缺陷二：删错了全局对象，敏感内建一直在场</a>
+<a class="toc-link sub" href="#sec-2-3">缺陷三：非严格模式下的裸 this</a>
+<a class="toc-link" href="#sec-3">2.19.0 补丁做对了哪些事</a>
+<a class="toc-link" href="#sec-4">更深一层的问题：什么时候不该用同进程 JS 沙盒</a>
+<a class="toc-link" href="#sec-5">工程选型三条铁律</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+<p>当 Agent 需要执行模型动态生成的胶水脚本或数据分析代码时，很多团队的第一反应是“别起容器了，太重，直接在 Node.js 进程里套一层 <code>vm</code> + AST 校验 + <code>Proxy</code> 隔离膜就行”。<a href="../../../sec/">AI 安全与 CVE 雷达</a> 最新收录的 <strong><code>CVE-2026-129311</code></strong>（<code>GHSA-7h2h-f5h3-mjg5</code>，<strong>CVSS 10.0 满分</strong>）用一次教科书级的失守提醒我们：<strong>在同一个 OS 进程与 V8 引擎里靠 JavaScript 自己隔离 JavaScript，几乎总会因为语言语义的隐秘角落而穿孔。</strong></p>
+
+<p>本文基于官方公告 <a href="https://github.com/advisories/GHSA-7h2h-f5h3-mjg5" target="_blank" rel="noopener noreferrer">GHSA-7h2h-f5h3-mjg5</a> 逐层复盘 <code>@enclave-vm/core &lt;= 2.18.0</code> 的逃逸机制，并给出一张可落地的运行时隔离选型表。</p>
+
+<h2 id="sec-1">逃逸全貌：四个安全级别同时沦陷</h2>
+
+<p><code>@enclave-vm/core</code> 原本设计得相当认真：默认启用了双层 VM（double VM）、代码校验与转换，甚至划分了 <code>STRICT</code>、<code>SECURE</code>、<code>STANDARD</code>、<code>PERMISSIVE</code> 四个安全级别。但在 <code>2.18.0</code> 及以前版本的默认配置下（哪怕不注入任何自定义 globals），一段受限脚本依然可以在<strong>所有四个级别</strong>下拿到主机域（host realm）的函数对象。</p>
+
+<p>为什么要命？因为在 JavaScript 引擎里，<strong>主机域是唯一允许从字符串动态生成并执行代码的执行域</strong>。一旦沙盒里的脚本摸到任意一个属于主机域的函数对象，就能顺着它的原型链拿到主机域的 <code>Function</code> 构造器，进而在宿主机进程里以宿主权限执行任意代码。</p>
+
+<p>整个漏洞之所以能够走通，是三个看似不起眼、叠在一起却致命的缺陷共同作用的结果。</p>
+
+<h2 id="sec-2">三层防线是怎么逐一漏底的</h2>
+
+<h3 id="sec-2-1">缺陷一：ECMAScript 规范会穿透 Proxy 寻找最内层目标的 Realm</h3>
+
+<p>这是最隐蔽、也最值得所有写隔离膜的工程师记住的一条语言规则。JavaScript 引擎在判定一个可调用对象属于哪个 Realm（执行域）时，<strong>会穿透 <code>Proxy</code> 和 <code>bound function</code> 包装层，一直查到最内层的目标函数。</strong> 随后引擎还会以那个最内层目标的 Realm 为上下文，自动创建若干内部对象，例如：</p>
+
+<ul>
+<li>采纳一个 thenable（Promise 回调）时传给 <code>then</code> 方法的 <code>resolve</code> / <code>reject</code> 函数；</li><li><code>Reflect.construct</code> 在找不到自定义构造器原型时的回退原型对象。</li>
+</ul>
+
+<p>问题恰恰出在隔离膜的实现方式上（双 VM 路径的 <code>libs/core/src/double-vm/parent-vm-bootstrap.ts</code> 以及单 VM 路径的 <code>secure-proxy.ts</code>、<code>safe-runtime.ts</code>）：它<strong>直接对主机函数套了一层 <code>Proxy</code></strong>，并且把宿主对象的方法以 <strong>bound function</strong> 的形式递给了沙盒。结果：</p>
+
+<ul>
+<li><code>callTool()</code> 返回的 Promise 上的 <code>.then</code>；</li><li>通过 <code>globals</code> 传入的每一个宿主函数；</li><li>从任何宿主返回值上读取出来的每一个方法；</li>
+</ul>
+
+<p>它们的目标链尽头全都躺着一个货真价实的主机域函数。引擎替它们生成的辅助对象自然也是主机域对象，<strong>从来没有经过那层精心编写的 Membrane。</strong></p>
+
+<h3 id="sec-2-2">缺陷二：删错了全局对象，敏感内建一直在场</h3>
+
+<p>文档里原本承诺某些安全级别会移除 <code>Function</code>、<code>eval</code>、<code>globalThis</code>、<code>Proxy</code> 与 <code>Reflect</code>。但检查与删除逻辑犯了一个经典 Node.js <code>vm</code> 错误：<strong>它是在传给 <code>vm.createContext(sandbox)</code> 的外层 <code>sandbox</code> 对象上做检测与删除的，而真正的语言内建（intrinsics）挂载在 Realm 内部真正的全局对象上。</strong></p>
+
+<p>后果是上述五个高危内建属性在<strong>每一个</strong>安全级别里其实都完好无损地存活着，静态护栏和文档给使用者制造了完全虚假的安全感。</p>
+
+<h3 id="sec-2-3">缺陷三：非严格模式下的裸 <code>this</code></h3>
+
+<p>沙盒脚本的主包裹函数运行在 sloppy mode（非严格模式）下。在非严格模式里，普通函数调用中的 <code>this</code> 会直接指向当前 Realm 的全局对象。更尴尬的是，静态 AST 校验规则只拦截了带属性访问的 <code>this.x</code>，却放过了作为一个<strong>独立值</strong>出现的裸 <code>this</code>——让脚本能够轻松把全局对象当作普通值取出来传递。</p>
+
+<h2 id="sec-3">2.19.0 补丁做对了哪些事</h2>
+
+<p><code>2.19.0</code> 的修复思路非常值得当成 JS 膜编程的反面教材与正面对照来读：</p>
+
+<ol>
+<li><strong>绝不直接代理宿主函数</strong>：凡是跨界暴露给沙盒的可调用对象，一律包裹在一个<strong>在沙盒 Realm 内新建的空函数</strong>上做 Proxy 目标；宿主方法统一改用转发闭包（forwarding closure），禁用 bound function。</li><li><strong>Promise 跨界先采纳</strong>：宿主侧返回的 Promise 在进入沙盒视野之前，必须先由沙盒侧重新封装采纳，杜绝主机域 <code>then</code> 回调泄出 <code>resolve</code>/<code>reject</code>。</li><li><strong>在 Realm 内部删除危险内建</strong>：要移除的全局符号，必须通过<strong>在目标 Realm 内执行的代码</strong>去删除真正的 intrinsic，而不是删外层 context 包装对象。</li><li><strong>强制 Strict Mode + 禁用裸 <code>this</code></strong>：从语法和静态规则双重封死隐式全局逃逸路径。</li>
+</ol>
+
+<p>官方回归测试集 <code>ATK-REALM-01</code> 至 <code>ATK-REALM-14</code> 里，15 个用例在 <code>2.18.0</code> 上失败了 12 个，修复后全部通过。同时官方公告也说得很坦诚：<strong>在 <code>2.19.0</code> 之前库内部没有任何可靠 workaround</strong>，升级前唯一止血办法是把 enclave 拆进独立无凭证、无越权网络的子进程。</p>
+
+<h2 id="sec-4">更深一层的问题：什么时候不该用同进程 JS 沙盒</h2>
+
+<p>就算修好了 <code>CVE-2026-129311</code>，同进程 JS 沙盒依然挡不住 V8 引擎漏洞、CPU/内存 DoS 侧信道、或者下一个还没被发现的规范边缘行为。跑模型生成的代码或不可信插件时，请按威胁模型选择真正匹配的隔离边界：</p>
+
+<div class="table-scroll"><table><thead><tr><th>隔离方案</th><th>核心隔离边界</th><th>典型启动开销</th><th>适合场景</th><th>不适合的场景</th></tr></thead><tbody><tr><td><code>node:vm</code> + JS 膜 / AST</td><td>同一 V8 进程内的对象引用与语法规则</td><td>亚毫秒级</td><td>受信任团队内部 DSL、模板表达式计算</td><td>任意 LLM 生成代码、多租户不可信脚本</td></tr><tr><td>QuickJS / WASM 沙盒</td><td>独立字节码虚拟机与线性内存</td><td>几毫秒</td><td>纯计算型插件、无系统调用的规则脚本</td><td>需要原生库、复杂网络或文件 I/O 的 Agent</td></tr><tr><td>独立 OS 进程 + <code>seccomp</code> / 命名空间</td><td>内核进程地址空间与系统调用过滤</td><td>数十毫秒</td><td>单机轻量脚本执行、无敏感凭证 Worker</td><td>强对抗恶意代码、高密度多租户共用宿主</td></tr><tr><td>容器（Docker / containerd）</td><td>Linux Namespace + Cgroups + Capabilities</td><td>百毫秒至秒级</td><td>常规 CI 任务、可信度中等的内部自动化</td><td>内核共享面敏感的陌生公网代码执行</td></tr><tr><td>MicroVM（Firecracker / Kata / 独立 VM）</td><td>硬件虚拟化与独立 Guest 内核</td><td>百毫秒级至秒级</td><td>多租户 AI Agent 编程执行环境、高危工具调用</td><td>极低延迟高频纯函数计算</td></tr></tbody></table></div>
+
+<h2 id="sec-5">工程选型三条铁律</h2>
+
+<ol>
+<li><strong>把“隔离”和“授权”解耦</strong>：无论用哪种沙盒，都不要把宿主机环境变量、云密钥、SSH Key 或内网管理员 Token 放进同一个执行环境。让沙盒只拥有“零凭证 + 经审计的显式 RPC 代理”，即使逃逸了也没东西可偷。</li><li><strong>明确区分“防手滑”和“防对抗”</strong>：AST 白名单和 JS <code>Proxy</code> 膜只能防意外越界，永远不要在对外暴露的 AI 平台里拿它充当安全边界；凡是执行不可信或模型生成代码，底线至少是<strong>独立无权进程</strong>，生产多租户建议直接上 MicroVM。</li><li><strong>升级依赖并做回归探测</strong>：使用 <code>@enclave-vm/core</code> 的项目请立即升级至 <code>&gt;= 2.19.0</code>，并在 CI 中定期检查运行时安全依赖。</li>
+</ol>
+
+<p>写安全边界和写业务代码最大的区别在于：业务代码只要“正常路径能跑通”就够了，而隔离层只要有一条隐藏的语言规范路径没封死，防线就会从那一个孔洞整体坍塌。更多 AI 运行时与供应链高危公告，可以持续关注本站的 <a href="../../../sec/">AI 安全与 CVE 雷达</a>。</p>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>以 CVSS 10.0 的 CVE-2026-129311 为样本，拆解 Node.js 双 VM 加 Proxy 隔离膜如何在四个安全级别上全部失守，并对照对比 JS 沙盒、WASM、容器与微虚拟机的真实防线。</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+            <a class="continue-card" href="../../archives/inference-cluster-and-mcp-attack-surfaces/">
+              <img src="../../assets/frieren/frieren-02.jpg" alt="推理集群与 MCP 的新攻击面：从 SGLang 权重传输未授权到 MCP Server 鉴权失守" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI安全 · 2026-12-30</div>
+                <div class="continue-card-title">推理集群与 MCP 的新攻击面：从 SGLang 权重传输未授权到 MCP Server 鉴权失守</div>
+              </div>
+            </a>
+
+            <a class="continue-card" href="../../archives/zero-framework-ai-radar-architecture/">
+              <img src="../../assets/frieren/frieren-01.jpg" alt="零框架、零第三方依赖：用纯静态前端 + Python 标准库打造每日自动更新的 AI 情报站" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-12-31</div>
+                <div class="continue-card-title">零框架、零第三方依赖：用纯静态前端 + Python 标准库打造每日自动更新的 AI 情报站</div>
+              </div>
+            </a>
+
+            <a class="continue-card" href="../../archives/long-context-kv-cache-gqa-to-mla/">
+              <img src="../../assets/frieren/frieren-03.jpg" alt="长上下文显存账：从 GQA、PagedAttention 到 MLA（多头潜在注意力）的 KV Cache 压缩" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI原理 · 2026-12-29</div>
+                <div class="continue-card-title">长上下文显存账：从 GQA、PagedAttention 到 MLA（多头潜在注意力）的 KV Cache 压缩</div>
+              </div>
+            </a>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于静态工程实践、AI 安全复盘、Agent 应用与推理系统原理。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (8)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../../sec/">AI 安全与 CVE 雷达 ↗</a>
+              <a href="../../../test/">连续 3D 世界 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="../../assets/article.js?v=20261231k"></script>
+</body>
+</html>

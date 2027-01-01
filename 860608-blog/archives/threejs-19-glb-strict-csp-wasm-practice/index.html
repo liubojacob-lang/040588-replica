@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>在严格 CSP 下渲染 19 个 GLB 模型：Three.js、Meshopt WASM 与移动端 HUD 降级实践 · Aureole Journal</title>
+  <meta name="description" content="拆解 860608.xyz/test/ 连续 3D 世界的前端安全与体验实践：18.14 MB 场景资产如何在零 &#x27;unsafe-eval&#x27; 的严格 CSP 下通过 &#x27;wasm-unsafe-eval&#x27; 解码，以及如何零侵入完成移动端 HUD 折叠降级。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/threejs-19-glb-strict-csp-wasm-practice/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="在严格 CSP 下渲染 19 个 GLB 模型：Three.js、Meshopt WASM 与移动端 HUD 降级实践" />
+  <meta property="og:description" content="拆解 860608.xyz/test/ 连续 3D 世界的前端安全与体验实践：18.14 MB 场景资产如何在零 &#x27;unsafe-eval&#x27; 的严格 CSP 下通过 &#x27;wasm-unsafe-eval&#x27; 解码，以及如何零侵入完成移动端 HUD 折叠降级。" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/threejs-19-glb-strict-csp-wasm-practice/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-06.jpg" />
+  <meta property="article:published_time" content="2026-12-26" />
+  <meta property="article:section" content="AI项目" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="在严格 CSP 下渲染 19 个 GLB 模型：Three.js、Meshopt WASM 与移动端 HUD 降级实践" />
+  <meta name="twitter:description" content="拆解 860608.xyz/test/ 连续 3D 世界的前端安全与体验实践：18.14 MB 场景资产如何在零 &#x27;unsafe-eval&#x27; 的严格 CSP 下通过 &#x27;wasm-unsafe-eval&#x27; 解码，以及如何零侵入完成移动端 HUD 折叠降级。" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-06.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../threejs-19-glb-strict-csp-wasm-practice/"},"headline":"在严格 CSP 下渲染 19 个 GLB 模型：Three.js、Meshopt WASM 与移动端 HUD 降级实践","description":"拆解 860608.xyz/test/ 连续 3D 世界的前端安全与体验实践：18.14 MB 场景资产如何在零 'unsafe-eval' 的严格 CSP 下通过 'wasm-unsafe-eval' 解码，以及如何零侵入完成移动端 HUD 折叠降级。","image":"../../assets/frieren/frieren-06.jpg","datePublished":"2026-12-26","dateModified":"2026-12-26","inLanguage":"zh-CN","articleSection":"AI项目","keywords":"Three.js, WebGL, CSP, WebAssembly","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI项目","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"在严格 CSP 下渲染 19 个 GLB 模型：Three.js、Meshopt WASM 与移动端 HUD 降级实践","item":"../threejs-19-glb-strict-csp-wasm-practice/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231n" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none"><path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="20" r="2.2" fill="currentColor"/></svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章 (8)</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../sec/"><span>AI 安全与 CVE 雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../test/"><span>连续 3D 世界</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI项目</a>
+          <span>/</span>
+          <span>在严格 CSP 下渲染 19 个 GLB 模型：Three.js、Meshopt WASM 与移动端 HUD 降级实践</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">在严格 CSP 下渲染 19 个 GLB 模型：Three.js、Meshopt WASM 与移动端 HUD 降级实践</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI项目</span>
+            <span>Published 2026-12-26</span>
+            <span>·</span>
+            <span>约 2939 字</span>
+            <span>·</span>
+            <span>7 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-06.jpg" alt="在严格 CSP 下渲染 19 个 GLB 模型：Three.js、Meshopt WASM 与移动端 HUD 降级实践" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+<a class="toc-link" href="#sec-1">场景体量与核心交互设计</a>
+<a class="toc-link" href="#sec-2">为什么必须精确锁定 &#x27;wasm-unsafe-eval&#x27;</a>
+<a class="toc-link" href="#sec-3">零侵入的移动端 HUD 降级方案</a>
+<a class="toc-link" href="#sec-4">回顾与自检要点</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+<p>绝大多数 WebGL 展示页在上线部署时，遇到 Content Security Policy（CSP）报错的第一反应就是图省事加上 <code>'unsafe-eval'</code>，甚至把整个 <code>default-src</code> 放开成通配符。但 <a href="../../../test/">连续 3D 世界（test/）</a> 作为 <code>860608.xyz</code> 六大子站之一，坚持和门户、雷达站保持同等级的严格安全基线——<strong>既要流畅加载 19 个 <code>.glb</code> 三维模型与多套昼夜光照，又绝不把页面暴露在任意字符串代码执行的风险里。</strong></p>
+
+<p>这篇文章复盘 <code>test/</code> 子站的真实资源体量、CSP 每一条指令的精确职责，以及我们在不重新编译 Three.js bundle 的前提下，怎么用 7 行原生 JS 完成移动端 HUD 折叠降级。</p>
+
+<h2 id="sec-1">场景体量与核心交互设计</h2>
+
+<p>整个 3D 场景还原了一块 <strong><code>480m × 760m</code> 的无缝连续大陆</strong>，串联了六个主题区域，支持拖拽环视、滚轮贴地缩放、一镜到底北行飞跃、<code>WASD</code> 街巷漫步（带 <code>Shift</code> 加速与 <code>Q/E</code> 升降）、俯瞰全大陆、<code>H</code> 键纯净视角，以及 <code>auto / day / dusk / night</code> 四档天色切换。</p>
+
+<p>磁盘上的 19 个 <code>.glb</code> 世界模型合计约 <strong>18.14 MB</strong>，按体积排序靠前的主力资产如下：</p>
+
+<div class="table-scroll"><table><thead><tr><th>模型文件</th><th>体积</th><th>场景作用</th></tr></thead><tbody><tr><td><code>winter_pine.glb</code></td><td>3,177.5 KB</td><td>北方雪松植被（高频实例化复用）</td></tr><tr><td><code>ausserst_castle.glb</code></td><td>2,504.7 KB</td><td>魔法都市奥伊萨斯特主城堡</td></tr><tr><td><code>ende_castle.glb</code></td><td>1,823.4 KB</td><td>北方高原恩德城堡地标</td></tr><tr><td><code>house_b.glb</code></td><td>1,772.5 KB</td><td>城邦民居建筑变体 B</td></tr><tr><td><code>house_a.glb</code></td><td>1,376.7 KB</td><td>城邦民居建筑变体 A</td></tr><tr><td><code>oak_tree.glb</code></td><td>1,149.8 KB</td><td>丘陵与街景橡树</td></tr><tr><td><code>stall.glb</code></td><td>1,028.4 KB</td><td>集市摊位前景细节</td></tr><tr><td><code>cart.glb</code></td><td>935.5 KB</td><td>街巷木车道具</td></tr></tbody></table></div>
+
+<p>其余 11 个 <code>.glb</code> 资产补齐了植被、装饰与建筑细节。为了不让首屏在 18 MB 资产流式加载期间变成一块漆黑或卡死的画布，<code>test/index.html</code> 在最顶层铺设了半透明羊皮纸风格的 <code>#loader</code> 进度幕布，实时更新加载进度条与当前阶段文案，所有模型就绪后再平滑淡出。</p>
+
+<h2 id="sec-2">为什么必须精确锁定 <code>'wasm-unsafe-eval'</code></h2>
+
+<p>这是整个 <code>test/</code> 子站最容易被后来者误改的一行配置。<code>test/index.html</code> 中的 CSP 策略如下：</p>
+
+<pre><code>&lt;meta http-equiv="Content-Security-Policy"
+      content="default-src 'self';
+               script-src 'self' 'wasm-unsafe-eval';
+               style-src 'self' 'unsafe-inline';
+               font-src 'self' data:;
+               img-src 'self' data: blob:;
+               media-src 'self' blob:;
+               connect-src 'self' data: blob:;
+               worker-src 'self' blob:;
+               object-src 'none';
+               base-uri 'self'" /&gt;</code></pre>
+
+<p>把它拆开来看，每一条放行都有不可替代的原因，也划清了最小权限边界：</p>
+
+<div class="table-scroll"><table><thead><tr><th>CSP 指令</th><th>取值</th><th>为什么需要</th><th>为什么不放得更宽</th></tr></thead><tbody><tr><td><code>script-src</code></td><td><code>'self' 'wasm-unsafe-eval'</code></td><td>Three.js 内置的 meshopt WebAssembly 解码器需要编译并实例化 WASM 模块</td><td><strong>绝不放宽为 <code>'unsafe-eval'</code></strong>，后者会同时解封 JS 的 <code>eval()</code> 与 <code>new Function()</code></td></tr><tr><td><code>img-src</code> / <code>media-src</code></td><td><code>'self' data: blob:</code></td><td>解析 <code>.glb</code> 内嵌纹理贴图与音频时，浏览器会创建内存 <code>blob:</code> URL</td><td>禁止任意外链域名图片与媒体，避免隐私外泄或第三方资源劫持</td></tr><tr><td><code>connect-src</code></td><td><code>'self' data: blob:</code></td><td>支持 <code>fetch</code> 拉取同源 <code>.glb</code> 二进制、<code>data:</code> 内联 WASM 与 <code>blob:</code> 资源</td><td>阻断脚本向未知外部主机发起静默请求</td></tr><tr><td><code>worker-src</code></td><td><code>'self' blob:</code></td><td>兼容多线程解码或后台资产处理创建的 Blob Worker</td><td>防止拉起外站 Worker 脚本</td></tr><tr><td><code>object-src</code> / <code>base-uri</code></td><td><code>'none'</code> / <code>'self'</code></td><td>封死传统插件对象注入与 <code>&lt;base&gt;</code> 标签劫持相对路径</td><td>保持与全站其余页面完全一致的安全底线</td></tr></tbody></table></div>
+
+<p>尤其要注意 <code>'wasm-unsafe-eval'</code> 这个容易踩坑的点：<strong>删除它，19 个压缩后的 <code>.glb</code> 模型在 Chrome、Firefox 与 Safari 下会直接解码失败，页面永远卡在加载幕布；放宽成 <code>'unsafe-eval'</code>，又白白丢掉了防范动态脚本执行的核心屏障。</strong> 保留且仅保留 <code>'wasm-unsafe-eval'</code>，是现代 WebGL 站点兼顾性能与安全的最优解。</p>
+
+<p>另外，由于 Meta 标签版的 CSP 不支持 <code>frame-ancestors</code>，我们同样遵守全站约定不在 <code>&lt;meta&gt;</code> 里写无效指令。</p>
+
+<h2 id="sec-3">零侵入的移动端 HUD 降级方案</h2>
+
+<p>在桌面宽屏上，左下角的 <code>.region-hud</code> 城邦详情卡片（包含区域名、时代背景、建筑介绍、引语与飞跃按钮）和底部导航 dock 共存非常舒服；但一到手机竖屏，这块常驻卡片就会把三分之一的 3D 画面遮得严严实实。</p>
+
+<p>更棘手的是，Three.js 主逻辑已经被打包为现成的 ES 模块（<code>./assets/index-CcpfsMQD.js</code>）。为了一个初始折叠态就去重搭构建环境并反改 bundle 显然不划算。我们的做法是在 HTML 尾部外置引入一个极小的 <code>defer</code> 脚本 <code>test/assets/mobile-hud.js</code>：</p>
+
+<pre><code>(function () {
+  if (!window.matchMedia("(max-width: 960px)").matches) return;
+  var hud = document.getElementById("region-hud");
+  var btn = document.getElementById("btn-toggle-hud");
+  if (hud) hud.classList.add("is-collapsed");
+  if (btn) btn.textContent = "+";
+})();</code></pre>
+
+<p>配合 <code>viewport-fit=cover</code> 与主样式表里的 <code>.region-hud.is-collapsed</code> 规则，桌面端（<code>&gt; 960px</code>）行为丝毫不变；移动端与竖屏平板（<code>≤ 960px</code>）打开即默认收起卡片、把按钮图标切成 <code>+</code>，把 3D 视野完整还给用户，点一下依然随时展开。因为脚本是外部文件而非内联 <code>&lt;script&gt;</code>，也完全契合严格 CSP。</p>
+
+<h2 id="sec-4">回顾与自检要点</h2>
+
+<p>如果你也要往静态站点里塞进重型 Three.js / WebGL 子站，推荐先核对这几件事：</p>
+
+<ol>
+<li><strong>先盘点解码器依赖</strong>：使用了 meshopt 或 Draco 压缩的 <code>.glb</code> 时，提前在 <code>script-src</code> 中精确开启 <code>'wasm-unsafe-eval'</code>，并在无痕窗口验证加载幕布是否能正常消失、控制台有无 CSP 拒绝告警。</li><li><strong>用 <code>blob:</code> 兜住内嵌纹理而非放开 <code>*</code></strong>：尽量把模型、贴图与音频全部同源托管，只额外开放必要的 <code>data:</code> / <code>blob:</code>。</li><li><strong>小屏首屏先让出画布</strong>：3D 体验的核心是视口占比；哪怕不动主 bundle，也可以用几行外置 <code>defer</code> 脚本 + <code>matchMedia</code> 优雅折叠信息卡片，同时保留随时展开的交互入口。</li>
+</ol>
+
+<p>想直接感受四档天色切换和 19 个模型的连续大陆漫游，欢迎打开 <a href="../../../test/">葬送的芙莉莲 · 连续 3D 世界</a> 亲自飞一圈。</p>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>拆解 860608.xyz/test/ 连续 3D 世界的前端安全与体验实践：18.14 MB 场景资产如何在零 &#x27;unsafe-eval&#x27; 的严格 CSP 下通过 &#x27;wasm-unsafe-eval&#x27; 解码，以及如何零侵入完成移动端 HUD 折叠降级。</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+            <a class="continue-card" href="../../archives/zero-framework-ai-radar-architecture/">
+              <img src="../../assets/frieren/frieren-01.jpg" alt="零框架、零第三方依赖：用纯静态前端 + Python 标准库打造每日自动更新的 AI 情报站" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-12-31</div>
+                <div class="continue-card-title">零框架、零第三方依赖：用纯静态前端 + Python 标准库打造每日自动更新的 AI 情报站</div>
+              </div>
+            </a>
+
+            <a class="continue-card" href="../../archives/inference-cluster-and-mcp-attack-surfaces/">
+              <img src="../../assets/frieren/frieren-02.jpg" alt="推理集群与 MCP 的新攻击面：从 SGLang 权重传输未授权到 MCP Server 鉴权失守" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI安全 · 2026-12-30</div>
+                <div class="continue-card-title">推理集群与 MCP 的新攻击面：从 SGLang 权重传输未授权到 MCP Server 鉴权失守</div>
+              </div>
+            </a>
+
+            <a class="continue-card" href="../../archives/long-context-kv-cache-gqa-to-mla/">
+              <img src="../../assets/frieren/frieren-03.jpg" alt="长上下文显存账：从 GQA、PagedAttention 到 MLA（多头潜在注意力）的 KV Cache 压缩" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI原理 · 2026-12-29</div>
+                <div class="continue-card-title">长上下文显存账：从 GQA、PagedAttention 到 MLA（多头潜在注意力）的 KV Cache 压缩</div>
+              </div>
+            </a>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于静态工程实践、AI 安全复盘、Agent 应用与推理系统原理。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (8)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../../sec/">AI 安全与 CVE 雷达 ↗</a>
+              <a href="../../../test/">连续 3D 世界 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="../../assets/article.js?v=20261231k"></script>
+</body>
+</html>

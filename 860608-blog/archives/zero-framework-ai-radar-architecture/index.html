@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>零框架、零第三方依赖：用纯静态前端 + Python 标准库打造每日自动更新的 AI 情报站 · Aureole Journal</title>
+  <meta name="description" content="复盘 860608.xyz 六大子站的真实工程取舍：如何不引入任何前端打包器与 pip 依赖，靠原子写入、严格 CSP、Node 24 工作流以及 ::before 毛玻璃修复，长期稳定跑起每日自动更新的情报站群。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/zero-framework-ai-radar-architecture/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="零框架、零第三方依赖：用纯静态前端 + Python 标准库打造每日自动更新的 AI 情报站" />
+  <meta property="og:description" content="复盘 860608.xyz 六大子站的真实工程取舍：如何不引入任何前端打包器与 pip 依赖，靠原子写入、严格 CSP、Node 24 工作流以及 ::before 毛玻璃修复，长期稳定跑起每日自动更新的情报站群。" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/zero-framework-ai-radar-architecture/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-01.jpg" />
+  <meta property="article:published_time" content="2026-12-31" />
+  <meta property="article:section" content="AI项目" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="零框架、零第三方依赖：用纯静态前端 + Python 标准库打造每日自动更新的 AI 情报站" />
+  <meta name="twitter:description" content="复盘 860608.xyz 六大子站的真实工程取舍：如何不引入任何前端打包器与 pip 依赖，靠原子写入、严格 CSP、Node 24 工作流以及 ::before 毛玻璃修复，长期稳定跑起每日自动更新的情报站群。" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-01.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../zero-framework-ai-radar-architecture/"},"headline":"零框架、零第三方依赖：用纯静态前端 + Python 标准库打造每日自动更新的 AI 情报站","description":"复盘 860608.xyz 六大子站的真实工程取舍：如何不引入任何前端打包器与 pip 依赖，靠原子写入、严格 CSP、Node 24 工作流以及 ::before 毛玻璃修复，长期稳定跑起每日自动更新的情报站群。","image":"../../assets/frieren/frieren-01.jpg","datePublished":"2026-12-31","dateModified":"2026-12-31","inLanguage":"zh-CN","articleSection":"AI项目","keywords":"静态架构, Python标准库, GitHub Actions, CSS","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI项目","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"零框架、零第三方依赖：用纯静态前端 + Python 标准库打造每日自动更新的 AI 情报站","item":"../zero-framework-ai-radar-architecture/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231n" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none"><path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="20" r="2.2" fill="currentColor"/></svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章 (8)</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../sec/"><span>AI 安全与 CVE 雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../test/"><span>连续 3D 世界</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI项目</a>
+          <span>/</span>
+          <span>零框架、零第三方依赖：用纯静态前端 + Python 标准库打造每日自动更新的 AI 情报站</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">零框架、零第三方依赖：用纯静态前端 + Python 标准库打造每日自动更新的 AI 情报站</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI项目</span>
+            <span>Published 2026-12-31</span>
+            <span>·</span>
+            <span>约 4509 字</span>
+            <span>·</span>
+            <span>11 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-01.jpg" alt="零框架、零第三方依赖：用纯静态前端 + Python 标准库打造每日自动更新的 AI 情报站" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+<a class="toc-link" href="#sec-1">为什么放弃打包链与第三方依赖</a>
+<a class="toc-link" href="#sec-2">零依赖数据管道的四道可靠性防线</a>
+<a class="toc-link sub" href="#sec-2-1">1. 同目录原子写入，杜绝半成品 JSON</a>
+<a class="toc-link sub" href="#sec-2-2">2. 正则守卫归档清理与空数据保护</a>
+<a class="toc-link sub" href="#sec-2-3">3. 限流自适应与与系统 locale 无关的日期</a>
+<a class="toc-link sub" href="#sec-2-4">4. 单站失败不阻塞整批部署</a>
+<a class="toc-link" href="#sec-3">纯原生前端的安全与缓存纪律</a>
+<a class="toc-link" href="#sec-4">一次真实踩坑：backdrop-filter 的嵌套失效</a>
+<a class="toc-link" href="#sec-5">把博客也纳入零依赖自动化</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+<p>做一个每天自动抓取论文、开源趋势和安全漏洞的个人站点群，最容易走偏的方向不是功能不够炫，而是基础设施过重：为了展示几个 JSON 列表，提前引入 React 打包链、后端数据库、定时容器与一堆第三方爬虫包，半年后光是升级依赖和修构建告警就消耗掉全部维护热情。</p>
+
+<p><code>860608.xyz</code> 走了另一条克制的路线：<strong>前端完全不经构建直接托管纯原生 HTML/CSS/ES JS，数据管道严格限定在 Python 3 标准库，定时抓取与发布全部交给 GitHub Actions 与 GitHub Pages。</strong> 这篇文章把整套方案的模块划分、可靠性防线与几个真实踩过的坑完整复盘一遍。</p>
+
+<h2 id="sec-1">为什么放弃打包链与第三方依赖</h2>
+
+<p>一套个人情报站群真正的长期成本不在首次开发，而在一年后的免维护率。把六个职能不同的子站放进同一个仓库，边界非常清晰：</p>
+
+<div class="table-scroll"><table><thead><tr><th>子站路径</th><th>核心定位</th><th>运行时数据与资源</th><th>自动化方式</th></tr></thead><tbody><tr><td><code>/</code></td><td>个人导航门户与壁纸画廊</td><td><code>data.js</code> 与 <code>assets/</code> 静态资源</td><td>手动维护</td></tr><tr><td><code>ai-radar/</code></td><td>HuggingFace 论文、Agent Skills 与 MCP 雷达</td><td><code>data/latest.json</code> 与 <code>rss.xml</code></td><td>每日自动抓取</td></tr><tr><td><code>860608-radar/</code></td><td>GitHub Trending 日/周/月趋势</td><td><code>data/latest.json</code> 与 <code>rss.xml</code></td><td>每日自动抓取</td></tr><tr><td><code>sec/</code></td><td>CISA KEV、GHSA、NVD、EPSS 与安全论文</td><td><code>data/latest.json</code> 与 <code>rss.xml</code></td><td>每日自动抓取</td></tr><tr><td><code>860608-blog/</code></td><td>原创技术手记与静态归档</td><td><code>content/*.md</code> 编译生成</td><td><code>tools/build_blog.py</code></td></tr><tr><td><code>test/</code></td><td>Three.js 连续 3D 场景展示</td><td>19 个 <code>.glb</code> 模型与 PBR 贴图</td><td>手动维护</td></tr></tbody></table></div>
+
+<p>这套取舍带来的直接收益很务实：任何一台装有 Python 3.12 的机器都能在几秒内启动预览或跑通全量脚本，不必创建虚拟环境，也不用担心某个上游 pip 包突然破坏 API 兼容。静态资源推送到 <code>main</code> 后直接作为 Pages 产物上传，没有 <code>node_modules</code> 缓存膨胀，也不存在构建版本漂移。</p>
+
+<p>需要入口体验时，可以直接跳到 <a href="../../../ai-radar/">AI 雷达</a>、<a href="../../../860608-radar/">GitHub 趋势雷达</a> 和 <a href="../../../sec/">AI 安全雷达</a> 对照最终呈现效果。</p>
+
+<h2 id="sec-2">零依赖数据管道的四道可靠性防线</h2>
+
+<p>三个雷达子站分别由 <code>ai-radar/build_data.py</code>、<code>860608-radar/build_radar.py</code>、<code>sec/build_sec.py</code> 负责抓取，统一由 <code>tools/update_all.py</code> 调度，并复用公共模块 <code>tools/pipeline_common.py</code>。外部 API 随时可能超时、返回空体或触发限流，因此公共模块从第一天起就围绕四条原则设计。</p>
+
+<h3 id="sec-2-1">1. 同目录原子写入，杜绝半成品 JSON</h3>
+
+<p>直接用 <code>open(path, "w")</code> 覆盖 <code>latest.json</code> 时，只要中途抛异常或进程被终止，线上就会出现截断的损坏 JSON。<code>atomic_write_text</code> 的做法是在目标文件的<strong>同一目录</strong>创建临时文件，完整落盘后再调用 <code>os.replace</code> 切换目录项：</p>
+
+<pre><code>def atomic_write_text(path, text):
+    parent = os.path.dirname(os.path.abspath(path))
+    os.makedirs(parent, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix=".tmp_", dir=parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+        os.replace(tmp_path, path)
+    except Exception:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise</code></pre>
+
+<p>同目录保证了临时文件与目标文件处于同一文件系统，在 POSIX 语义下 <code>os.replace</code> 是原子操作；失败路径顺手清理 <code>.tmp_</code> 前缀文件，不会在工作树里留下垃圾。</p>
+
+<h3 id="sec-2-2">2. 正则守卫归档清理与空数据保护</h3>
+
+<p>历史归档目录按日期保留，清理超期文件时绝不能做宽泛的通配删除。<code>prune_archives</code> 用 <code>^\d{4}-\d{2}-\d{2}\.json$</code> 严格匹配文件名，只清理不在 <code>keep_dates</code> 集合中的期次。同时，各抓取脚本默认拒绝把异常空结果覆盖写入 <code>latest.json</code> 与 <code>rss.xml</code>，只有在显式传入 <code>--allow-empty</code> 时才允许空覆写；历史日期补录也不会误覆盖当前最新快照。</p>
+
+<h3 id="sec-2-3">3. 限流自适应与与系统 locale 无关的日期</h3>
+
+<p>GitHub API 在本地匿名调试时很容易撞上 HTTP 403/429。<code>github_get_json</code> 在遇到限流且未配置 <code>GITHUB_TOKEN</code> 时，会自动检查本机是否安装了已登录的 <code>gh</code> CLI，并在当前进程内切换为 <code>gh api</code> 降级通道，全程不读取也不打印任何凭据文件。另外，RSS 2.0 的 <code>pubDate</code> 要求英文星期和月份缩写，若直接调用 <code>strftime("%a, %d %b")</code> 会在非英文 locale 下出错，因此 <code>rfc822</code> 用固定英文数组拼装 <code>+0800</code> 时间戳。</p>
+
+<h3 id="sec-2-4">4. 单站失败不阻塞整批部署</h3>
+
+<p>在 <code>.github/workflows/daily-update.yml</code> 中，每日 <code>UTC 00:15</code>（北京时间 <code>08:15</code>）定时触发 <code>update_all.py</code>。工作流里给抓取步骤设置了 <code>continue-on-error: true</code>，哪怕某个外部源（例如 NVD）偶发抖动导致一个子站失败，已经成功更新的另外两站数据依然会提交并触发 <code>deploy-pages.yml</code> 发布；紧接着单独的 <code>check-status</code> 任务会检测 <code>update_failed == 'true'</code> 并显式报红，既保证站点不断更，也不掩盖告警。</p>
+
+<pre><code># 两个工作流统一采用兼容 Node 24 的官方 Action 版本
+- uses: actions/checkout@v7
+- uses: actions/setup-python@v7
+- uses: actions/configure-pages@v6
+- uses: actions/upload-pages-artifact@v5
+- uses: actions/deploy-pages@v5</code></pre>
+
+<p>同时，仓库里所有 <code>GITHUB_TOKEN</code> 请求头严格限制在 <code>github_headers()</code> 内，绝不会跟随传递给任何第三方 API 或翻译接口。</p>
+
+<h2 id="sec-3">纯原生前端的安全与缓存纪律</h2>
+
+<p>没有构建工具并不意味着可以放松工程规范，相反更需要把安全与缓存约束变成显式规则：</p>
+
+<ol>
+<li><strong>严格 CSP 与无内联脚本</strong>：所有 HTML 页面统一声明 <code>&lt;meta http-equiv="Content-Security-Policy"&gt;</code> 与 <code>Referrer-Policy</code>。交互逻辑全部外置到 <code>.js</code> 文件，禁止新增非 <code>application/ld+json</code> 的内联 <code>&lt;script&gt;</code>、内联 <code>on*=</code> 事件或 <code>javascript:</code> 伪协议（注意 meta CSP 中不要写无效的 <code>frame-ancestors</code>）。</li><li><strong>显式 URL 与状态校验</strong>：渲染外部仓库、论文或漏洞链接前统一校验协议，外链必须带 <code>rel="noopener noreferrer"</code>；所有 <code>localStorage</code> 读写包在 <code>try/catch</code> 里，防止隐私模式抛异常中断首屏渲染。</li><li><strong>后台标签页降频</strong>：像壁纸轮播这类定时器全部监听 <code>visibilitychange</code>，切走标签页时暂停触发，回来后再恢复，减少移动端耗电。</li><li><strong>手动查询参数破缓存</strong>：静态文件没有内容哈希文件名，因此每次修改 CSS、JS 或图片后，必须同步更新对应 HTML 的 <code>?v=YYYYMMDDx</code> 参数，避免桌面浏览器和 iOS Safari 长期命中旧样式。</li>
+</ol>
+
+<h2 id="sec-4">一次真实踩坑：backdrop-filter 的嵌套失效</h2>
+
+<p>在给全站加强毛玻璃质感时，我们遇到过一个很隐蔽的渲染问题：顶栏 <code>&lt;header&gt;</code> 滚动后本身呈现了漂亮的磨砂玻璃效果，但当用户在 <code>ai-radar/</code> 或导航站里点开顶栏内部挂着的下拉菜单（比如 <code>.portal-menu</code>、<code>.date-menu</code>、<code>.fl-dd-menu</code>）时，菜单背景明明配置了 <code>backdrop-filter: blur(32px)</code>，菜单底下的正文文字却依然锐利清晰，完全没有模糊。</p>
+
+<p>根因在 CSS 合成规范：<strong>给元素本身加上 <code>backdrop-filter</code> 会让它成为新的 Backdrop Root（背景隔离根）。</strong> 挂在 <code>&lt;header&gt;</code> 下面的子菜单，其 <code>backdrop-filter</code> 只能采样到 <code>&lt;header&gt;</code> 自己的绘制层，而无法穿透 <code>&lt;header&gt;</code> 去模糊后面滚动的页面正文。</p>
+
+<p>解法非常干净，只需把顶栏的玻璃背景剥离到伪元素 <code>::before</code> 上，让 <code>&lt;header&gt;</code> 本体保持透明且不建立 Backdrop Root：</p>
+
+<pre><code>.site-header {
+  position: fixed;
+  /* 不在 header 本体设置 backdrop-filter 或 background */
+}
+
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: transparent;
+  transition: background 0.35s ease, border-color 0.35s ease;
+}
+
+.site-header.is-dark-ink::before {
+  background: linear-gradient(180deg, rgba(252, 251, 248, 0.64), rgba(243, 242, 237, 0.50));
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.64);
+}</code></pre>
+
+<p>因为 <code>::before</code> 与下拉菜单是兄弟层（而非祖先层），<code>z-index: -1</code> 把磨砂层牢牢垫在导航链接下方，同时子菜单又能直接采样页面背景完成真模糊。而 <code>sec/</code> 子站使用的是浏览器原生顶层 <code>popover="auto"</code>，本身脱离了普通层叠上下文，天然不受该问题影响。</p>
+
+<h2 id="sec-5">把博客也纳入零依赖自动化</h2>
+
+<p>在此之前，向 <code>860608-blog/</code> 加一篇文章需要手工改动文章页 HTML、<code>posts.js</code>、首页精选与全文列表以及 <code>rss.xml</code> 四个地方，极易漏改计数或断链。随着本次原创重构，我们补齐了 <code>tools/build_blog.py</code>——同样只用 Python 3 标准库，从 <code>860608-blog/content/*.md</code> 解析 frontmatter 与 Markdown 正文，原子生成全部静态页、分类计数、延伸阅读卡片和 RSS 订阅源。</p>
+
+<blockquote><p>好的个人站点架构不需要追逐最新的元框架；当每一个模块都可以用标准库一眼读完、独立重跑、安全回滚时，你才真正拥有它。</p></blockquote>
+
+<p>如果你正在搭自己的知识库或情报站，不妨按这套清单自检一遍：</p>
+
+<ul>
+<li>数据落盘是否具备临时文件 + 原子替换，而不是直接覆盖线上文件？</li><li>外部接口失败或返回空数组时，管道是保留昨日快照还是把页面刷空？</li><li>定时任务发生局部源故障时，是否既不阻塞健康子站发布，又能明确暴露失败状态？</li><li>静态资源的缓存版本、CSP 策略与 <code>::before</code> 磨砂层级是否都经过真机和无缓存检查？</li>
+</ul>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>复盘 860608.xyz 六大子站的真实工程取舍：如何不引入任何前端打包器与 pip 依赖，靠原子写入、严格 CSP、Node 24 工作流以及 ::before 毛玻璃修复，长期稳定跑起每日自动更新的情报站群。</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+            <a class="continue-card" href="../../archives/threejs-19-glb-strict-csp-wasm-practice/">
+              <img src="../../assets/frieren/frieren-06.jpg" alt="在严格 CSP 下渲染 19 个 GLB 模型：Three.js、Meshopt WASM 与移动端 HUD 降级实践" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-12-26</div>
+                <div class="continue-card-title">在严格 CSP 下渲染 19 个 GLB 模型：Three.js、Meshopt WASM 与移动端 HUD 降级实践</div>
+              </div>
+            </a>
+
+            <a class="continue-card" href="../../archives/inference-cluster-and-mcp-attack-surfaces/">
+              <img src="../../assets/frieren/frieren-02.jpg" alt="推理集群与 MCP 的新攻击面：从 SGLang 权重传输未授权到 MCP Server 鉴权失守" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI安全 · 2026-12-30</div>
+                <div class="continue-card-title">推理集群与 MCP 的新攻击面：从 SGLang 权重传输未授权到 MCP Server 鉴权失守</div>
+              </div>
+            </a>
+
+            <a class="continue-card" href="../../archives/long-context-kv-cache-gqa-to-mla/">
+              <img src="../../assets/frieren/frieren-03.jpg" alt="长上下文显存账：从 GQA、PagedAttention 到 MLA（多头潜在注意力）的 KV Cache 压缩" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI原理 · 2026-12-29</div>
+                <div class="continue-card-title">长上下文显存账：从 GQA、PagedAttention 到 MLA（多头潜在注意力）的 KV Cache 压缩</div>
+              </div>
+            </a>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于静态工程实践、AI 安全复盘、Agent 应用与推理系统原理。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (8)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../../sec/">AI 安全与 CVE 雷达 ↗</a>
+              <a href="../../../test/">连续 3D 世界 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="../../assets/article.js?v=20261231k"></script>
+</body>
+</html>

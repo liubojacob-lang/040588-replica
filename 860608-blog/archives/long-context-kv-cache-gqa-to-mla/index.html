@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>长上下文显存账：从 GQA、PagedAttention 到 MLA（多头潜在注意力）的 KV Cache 压缩 · Aureole Journal</title>
+  <meta name="description" content="用可手算的字节公式把两条正交的 KV Cache 优化主线讲透：PagedAttention 如何消除显存碎片，MLA 又如何借低秩潜在向量、矩阵吸收与解耦 RoPE 把每 token 占用压到传统 MHA 的 2% 左右。" />
+  <meta name="author" content="liubojacob" />
+  <meta name="theme-color" content="#1A2639" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="https://860608.xyz/860608-blog/archives/long-context-kv-cache-gqa-to-mla/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Aureole Journal RSS" href="../../rss.xml" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Aureole Journal · 葬送的芙莉莲" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="长上下文显存账：从 GQA、PagedAttention 到 MLA（多头潜在注意力）的 KV Cache 压缩" />
+  <meta property="og:description" content="用可手算的字节公式把两条正交的 KV Cache 优化主线讲透：PagedAttention 如何消除显存碎片，MLA 又如何借低秩潜在向量、矩阵吸收与解耦 RoPE 把每 token 占用压到传统 MHA 的 2% 左右。" />
+  <meta property="og:url" content="https://860608.xyz/860608-blog/archives/long-context-kv-cache-gqa-to-mla/" />
+  <meta property="og:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-03.jpg" />
+  <meta property="article:published_time" content="2026-12-29" />
+  <meta property="article:section" content="AI原理" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="长上下文显存账：从 GQA、PagedAttention 到 MLA（多头潜在注意力）的 KV Cache 压缩" />
+  <meta name="twitter:description" content="用可手算的字节公式把两条正交的 KV Cache 优化主线讲透：PagedAttention 如何消除显存碎片，MLA 又如何借低秩潜在向量、矩阵吸收与解耦 RoPE 把每 token 占用压到传统 MHA 的 2% 左右。" />
+  <meta name="twitter:image" content="https://860608.xyz/860608-blog/assets/frieren/frieren-03.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"../long-context-kv-cache-gqa-to-mla/"},"headline":"长上下文显存账：从 GQA、PagedAttention 到 MLA（多头潜在注意力）的 KV Cache 压缩","description":"用可手算的字节公式把两条正交的 KV Cache 优化主线讲透：PagedAttention 如何消除显存碎片，MLA 又如何借低秩潜在向量、矩阵吸收与解耦 RoPE 把每 token 占用压到传统 MHA 的 2% 左右。","image":"../../assets/frieren/frieren-03.jpg","datePublished":"2026-12-29","dateModified":"2026-12-29","inLanguage":"zh-CN","articleSection":"AI原理","keywords":"大模型原理, KV Cache, MLA, 长上下文","author":{"@type":"Person","name":"liubojacob","url":"../../../","email":"mailto:liubojacob@gmail.com"},"publisher":{"@type":"Person","name":"liubojacob","url":"../../"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Aureole Journal","item":"../../"},{"@type":"ListItem","position":2,"name":"AI原理","item":"../../#journal"},{"@type":"ListItem","position":3,"name":"长上下文显存账：从 GQA、PagedAttention 到 MLA（多头潜在注意力）的 KV Cache 压缩","item":"../long-context-kv-cache-gqa-to-mla/"}]}]}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20261231n" />
+</head>
+<body id="top">
+  <div class="frieren-bg-stage" aria-hidden="true">
+    <div class="frieren-bg-layer active" id="bgLayerA"></div>
+    <div class="frieren-bg-layer" id="bgLayerB"></div>
+  </div>
+  <div class="page-shell">
+
+    <header class="site-nav">
+      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
+        <svg width="20" height="20" viewBox="0 0 40 40" fill="none"><path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="20" r="2.2" fill="currentColor"/></svg>
+      </a>
+
+      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
+        <span>导航菜单</span>
+        <span class="nav-menu-orb" aria-hidden="true">
+          <span class="nav-menu-bar"></span>
+          <span class="nav-menu-bar"></span>
+        </span>
+      </button>
+    </header>
+
+    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
+    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
+      <div>
+        <div class="drawer-head">
+          <span class="drawer-title">Aureole Journal</span>
+          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
+        </div>
+
+        <nav class="drawer-links">
+          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
+          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
+          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
+          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章 (8)</span><span>→</span></a>
+          <div class="drawer-divider"></div>
+          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../sec/"><span>AI 安全与 CVE 雷达</span><span>↗</span></a>
+          <a class="drawer-link" href="../../../test/"><span>连续 3D 世界</span><span>↗</span></a>
+        </nav>
+      </div>
+
+      <div class="drawer-foot">
+        <span>Made By liubojacob</span>
+        <span>860608.xyz/860608-blog</span>
+      </div>
+    </aside>
+
+    <main class="article-shell">
+      <div class="wrap">
+        <div class="article-breadcrumb">
+          <a href="../../">Journal</a>
+          <span>/</span>
+          <a href="../../#journal">AI原理</a>
+          <span>/</span>
+          <span>长上下文显存账：从 GQA、PagedAttention 到 MLA（多头潜在注意力）的 KV Cache 压缩</span>
+        </div>
+
+        <header class="article-header">
+          <h1 class="article-h1">长上下文显存账：从 GQA、PagedAttention 到 MLA（多头潜在注意力）的 KV Cache 压缩</h1>
+          <div class="article-byline">
+            <span class="article-pill-tag">AI原理</span>
+            <span>Published 2026-12-29</span>
+            <span>·</span>
+            <span>约 3573 字</span>
+            <span>·</span>
+            <span>9 min read</span>
+            <button class="wp-switch-btn" id="wpSwitchBtn" type="button" style="height:32px;padding:0 12px;background:rgba(75,62,54,0.72);font-size:11px;font-style:normal;">
+              <span id="wpLabel">壁纸</span> ↻
+            </button>
+          </div>
+        </header>
+
+        <div class="article-hero-banner">
+          <img src="../../assets/frieren/frieren-03.jpg" alt="长上下文显存账：从 GQA、PagedAttention 到 MLA（多头潜在注意力）的 KV Cache 压缩" />
+        </div>
+
+        <div class="article-layout">
+          <aside class="toc-aside" aria-label="文章目录">
+            <div class="toc-label">On this page · 目录</div>
+            <nav class="toc-list" id="tocList">
+<a class="toc-link" href="#sec-1">第一步：先把每 token 的 KV 显存账算出来</a>
+<a class="toc-link" href="#sec-2">分配器轴：PagedAttention 消除的是“虚耗”</a>
+<a class="toc-link" href="#sec-3">表征轴：为什么 GQA 还有损，而 MLA 走低秩联合压缩</a>
+<a class="toc-link sub" href="#sec-3-1">技巧一：矩阵吸收（Matrix Absorption）</a>
+<a class="toc-link sub" href="#sec-3-2">技巧二：解耦 RoPE（Decoupled RoPE）</a>
+<a class="toc-link" href="#sec-4">落地时最容易忽略的三个工程坑</a>
+            </nav>
+          </aside>
+
+          <div>
+            <article class="prose-card">
+              <div class="article-prose" id="articleProse">
+<p>线上部署长上下文大模型时，几乎每个工程师都会碰到同一个反直觉现象：模型权重用 BF16 存明明只占十几到上百 GB，可一张 80 GB 显卡拉起 128K 上下文后，并发稍微抬高一点就会 OOM。答案非常简单——<strong>决定长文本并发上限的往往不是权重，而是随序列长度与 batch 线性膨胀的 KV Cache。</strong></p>
+
+<p>而且业界围绕 KV Cache 做的优化其实分属两条<strong>完全正交</strong>的轴线：一条管“怎么摆”（分配器轴，代表作是 PagedAttention），另一条管“存多少”（表征压缩轴，演进路线是 MHA → MQA → GQA → MLA）。本文先把字节账算清楚，再拆开 MLA 的矩阵吸收与解耦 RoPE 究竟难在哪里。</p>
+
+<h2 id="sec-1">第一步：先把每 token 的 KV 显存账算出来</h2>
+
+<p>在标准多头注意力（MHA）或分组查询注意力（GQA）中，每个 Transformer 层都要为历史 token 保存一份 Key 向量和一份 Value 向量。每单个 token 的 KV Cache 字节数可以直接乘出来：</p>
+
+<pre><code>bytes_per_token = 2 × L × n_kv × d_h × b
+
+其中：
+  2    = Key 和 Value 两份
+  L    = Transformer 层数
+  n_kv = KV 头数（MHA 时等于 Q 头数 n_h；GQA 时小于 n_h）
+  d_h  = 单个头维度（head_dim）
+  b    = 单元素字节数（BF16/FP16 取 2，FP8 取 1）</code></pre>
+
+<p>把几组典型结构代进去（统一按 BF16、<code>b = 2</code> 计算），数字非常直观：</p>
+
+<div class="table-scroll"><table><thead><tr><th>注意力方案 / 典型配置</th><th>层数 L</th><th>KV 头数 / 潜在维度</th><th>每 token 占用</th><th>128K 单序列</th><th>相对基线占比</th></tr></thead><tbody><tr><td>假设同规模 MHA（32Q/32KV, d=128）</td><td>32</td><td>32 头 × 128</td><td>512 KiB</td><td>64.0 GiB</td><td>100.0%</td></tr><tr><td>Llama-3 8B（GQA 4:1, 8KV, d=128）</td><td>32</td><td>8 头 × 128</td><td>128 KiB</td><td>16.0 GiB</td><td>25.0%</td></tr><tr><td>Llama-3 70B（GQA 8:1, 8KV, d=128）</td><td>80</td><td>8 头 × 128</td><td>320 KiB</td><td>40.0 GiB</td><td>15.6%（相对同层 MHA）</td></tr><tr><td>MLA 典型配置（<code>d_c=512, d_h^R=64</code>）</td><td>61</td><td>仅存 <code>512 + 64</code> 维</td><td>68.63 KiB</td><td>8.58 GiB</td><td><strong>约 1.76%</strong>（相对 128 头 MHA）</td></tr></tbody></table></div>
+
+<p>看最后一行时很容易算错，我们把 MLA 那一行逐步核对一遍：如果每层有 <code>n_h = 128</code> 个头、<code>d_h = 128</code>，传统 MHA 在 61 层 BF16 下每 token 要占 <code>2 × 61 × 128 × 128 × 2 = 3,997,696</code> 字节（约 <strong>3,904 KiB/token</strong>，128K 单序列高达 <strong>488 GiB</strong>）。而 MLA 每 token 只缓存压缩向量与共享 RoPE Key，占 <code>61 × (512 + 64) × 2 = 70,272</code> 字节（<strong>68.625 KiB/token</strong>），直接省下超过 <strong>98%</strong> 的缓存显存——甚至比 Llama-3 8B 的 GQA 还要小接近一半，却仍保留 128 个注意力头的表征能力。</p>
+
+<blockquote><p>这里有个容易搞混的细节：FlashAttention 优化的是注意力计算时中间 <code>N×N</code> 矩阵在 HBM 与 SRAM 之间的往返读写，它<strong>不减少</strong> KV Cache 的驻留大小；它与 GQA、PagedAttention、MLA 是互补关系。</p></blockquote>
+
+<h2 id="sec-2">分配器轴：PagedAttention 消除的是“虚耗”</h2>
+
+<p>早期推理框架为了方便算子索引，会按请求可能达到的 <code>max_seq_len</code> 预分配一大块连续显存。实际流量里长短请求混杂，导致大量槽位永远空着，再加上不同长度释放后的外部碎片，显卡监控里显存显示打满，真正承载有效 token 的空间却往往只有三成上下。</p>
+
+<p>PagedAttention 把操作系统的虚拟内存页表搬进了 GPU：</p>
+
+<ol>
+<li><strong>定长物理块（Block）</strong>：把 KV 池切成固定大小的 block（例如 16 个 token 一块），逻辑上连续的上下文可以映射到离散的物理块，由 block table 维护映射关系。</li><li><strong>按需分配</strong>：prefill 与 decode 推进到哪一块就分配哪一块，短请求不再锁死长上下文配额，外部碎片归零，内部碎片最多只剩最后一块的尾部。</li><li><strong>写时复制与前缀共享</strong>：相同的 system prompt 或公共上下文块只需靠引用计数共享物理块，衍生分支发生修改时再 copy-on-write。</li>
+</ol>
+
+<p>但 PagedAttention 的天花板很明确：如果每 token 自身就占 320 KiB，分配器做得再极致，128K × 8 条并发依然要吃掉实打实的 320 GiB。想要突破这个硬下界，只能动表征轴。</p>
+
+<h2 id="sec-3">表征轴：为什么 GQA 还有损，而 MLA 走低秩联合压缩</h2>
+
+<p>MQA（所有 Q 头共享 1 组 KV）和 GQA（每组 Q 头共享 1 组 KV）的思路是“直接把头数砍掉并复制广播”。代价也很现实：多个语义各异的查询头被迫面对完全相同的 Key/Value，压得太狠（比如压成 MQA）容易带来长文本召回与推理质量下降。</p>
+
+<p>MLA（Multi-Head Latent Attention，多头潜在注意力）换了个思路：<strong>不要在头维度上硬砍复制，而是把每一层隐藏状态 <code>h_t</code> 先联合投影到一个低维潜在向量 <code>c_t^{KV}</code>，缓存时只存这个小向量。</strong></p>
+
+<pre><code>压缩（写入 KV Cache）：
+  c_t^{KV} = W^{DKV} · h_t        # 维度 d_c，例如 512
+
+还原（概念上的多头展开）：
+  k_t^C    = W^{UK} · c_t^{KV}    # 展开回 n_h × d_h
+  v_t^C    = W^{UV} · c_t^{KV}    # 展开回 n_h × d_h</code></pre>
+
+<p>单看前两行，你可能会疑惑：如果每次 decode 都要把 <code>c_t^{KV}</code> 重新乘以 <code>W^{UK}</code> 和 <code>W^{UV}</code> 展开回 128 个头，那算力开销和临时显存不就又回去了吗？这就是 MLA 最精彩的两个工程技巧：<strong>矩阵吸收</strong>与<strong>解耦 RoPE</strong>。</p>
+
+<h3 id="sec-3-1">技巧一：矩阵吸收（Matrix Absorption）</h3>
+
+<p>由于注意力点积满足结合律，在<strong>不含位置旋转</strong>的潜在通道里，完全没必要真的把历史 <code>k_t^C</code> 展开到 HBM：</p>
+
+<pre><code>(q_t^C)^T · k_j^C
+  = (W^{UQ} · c_t^Q)^T · (W^{UK} · c_j^{KV})
+  = ((W^{UK})^T · W^{UQ} · c_t^Q)^T · c_j^{KV}</code></pre>
+
+<p>把上投影矩阵 <code>(W^{UK})^T</code> 离线“吸收”进查询侧权重 <code>W^{UQ}</code>（或推理时先对维度极小的单步查询向量做一次转换），decode 阶段就可以<strong>直接拿变换后的查询去和缓存里的 <code>c_j^{KV}</code> 做点积</strong>。Value 侧同理，把 <code>W^{UV}</code> 吸收进输出投影矩阵 <code>W^O</code> 中，先在低维潜在空间里完成加权求和，最后再投影回隐藏维度。</p>
+
+<p>于是，decode 阶段既省掉了庞大的 KV Cache HBM 读写，又避开了反复物化全量 <code>K/V</code> 矩阵的额外带宽浪费。</p>
+
+<h3 id="sec-3-2">技巧二：解耦 RoPE（Decoupled RoPE）</h3>
+
+<p>遗憾的是，旋转位置编码（RoPE）会破坏刚才的矩阵吸收。因为每个历史位置 <code>j</code> 都有一个与位置相关的旋转矩阵 <code>R_j</code>：</p>
+
+<pre><code>(R_t · q_t)^T · (R_j · W^{UK} · c_j^{KV})</code></pre>
+
+<p>矩阵 <code>R_j</code> 卡在 <code>W^{UK}</code> 的左边，而 <code>c_j^{KV}</code> 是所有头共享的低维压缩向量，我们没法把随 <code>j</code> 变化的 <code>R_j</code> 吸收到静态权重 <code>W^{UK}</code> 或查询侧去。如果强行对压缩前的向量做 RoPE，缓存时就不得不退回存展开后的完整 Key。</p>
+
+<p>MLA 的解法非常干脆：<strong>把“承载内容的低秩通道”和“承载位置的 RoPE 通道”拆开。</strong> 额外分出一个很小的解耦位置维度 <code>d_h^R</code>（如 64 维），生成一个所有头共享的 <code>k_t^R = RoPE(W^{KR} · h_t)</code> 直接放进 KV Cache；计算注意力分数时，把内容通道点积与位置通道点积直接拼在一起（即维度相加）求内积即可。每 token 多花的成本只是 <code>64 × 2 = 128</code> 字节每层，几乎可以忽略不计，却同时保住了 RoPE 的相对位置外推能力和矩阵吸收的带宽优势。</p>
+
+<h2 id="sec-4">落地时最容易忽略的三个工程坑</h2>
+
+<p>理解公式之后，真正在推理引擎里跑好 MLA 还要留意三件事：</p>
+
+<ol>
+<li><strong>Prefill 和 Decode 走的是两条不同算子路径</strong>：Prefill 时一次性处理长序列，如果用吸收形式，查询端和潜在向量维度不对称，反而可能让 Tensor Core 利用率不如常规稠密 <code>K/V</code>；因此很多实现会在 Prefill 阶段临时展开 <code>k^C, v^C</code> 喂给通用 FlashAttention，只在 Decode 阶段切回吸收模式读取 <code>c^{KV}</code>。</li><li><strong>标准 Attention Kernel 不一定直接吃得下</strong>：传统 FlashAttention 假设 <code>Q</code>、<code>K</code>、<code>V</code> 的头维度相等且 <code>d_h ≤ 256</code>。而吸收模式下 <code>q_absorbed</code> 和 <code>k</code> 的维度变成了 <code>d_c + d_h^R = 576</code>，<code>v</code> 的维度则是 <code>d_c = 512</code>，必须使用专为这种非对称维度设计的定制 kernel（如 FlashMLA 等），否则会退回慢速实现。</li><li><strong>对潜在向量做 FP8 量化要更谨慎</strong>：<code>c_t^{KV}</code> 已经是高度压缩的稠密信息瓶颈，而且所有注意力头都依赖这同一份低秩向量。相比对冗余度更高的 GQA KV 做激进量化，给 MLA 再叠加低比特量化时必须盯紧长上下文“大海捞针”和数值敏感任务的精度回退，通常要配合细粒度缩放因子评估。</li>
+</ol>
+
+<p>把表征压缩和分页分配叠在一起，再配上准确的字节估算工具，长上下文并发规划就不再是拍脑袋试 OOM。如果还想顺着硬件带宽角度往下算 Prefill 与 Decode 的速度边界，可以接着看同分类下的另一篇：<a href="../inference-memory-bandwidth-wall-prefix-and-speculative/">推理加速的带宽墙：从 Prefix Caching 到推测解码</a>。</p>
+              </div>
+
+              <div class="moss-callout">
+                <div class="moss-callout-title">Key Summary · 本文提要</div>
+                <p>用可手算的字节公式把两条正交的 KV Cache 优化主线讲透：PagedAttention 如何消除显存碎片，MLA 又如何借低秩潜在向量、矩阵吸收与解耦 RoPE 把每 token 占用压到传统 MHA 的 2% 左右。</p>
+              </div>
+            </article>
+
+            <section style="margin-top:54px;">
+              <div class="leaf-rule">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                <span>Continue Reading · 延伸阅读</span>
+              </div>
+              <div class="continue-grid">
+            <a class="continue-card" href="../../archives/inference-memory-bandwidth-wall-prefix-and-speculative/">
+              <img src="../../assets/frieren/frieren-08.jpg" alt="推理加速的带宽墙：从 Prefix Caching 到推测解码，哪些场景真的提速省钱" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI原理 · 2026-12-24</div>
+                <div class="continue-card-title">推理加速的带宽墙：从 Prefix Caching 到推测解码，哪些场景真的提速省钱</div>
+              </div>
+            </a>
+
+            <a class="continue-card" href="../../archives/zero-framework-ai-radar-architecture/">
+              <img src="../../assets/frieren/frieren-01.jpg" alt="零框架、零第三方依赖：用纯静态前端 + Python 标准库打造每日自动更新的 AI 情报站" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI项目 · 2026-12-31</div>
+                <div class="continue-card-title">零框架、零第三方依赖：用纯静态前端 + Python 标准库打造每日自动更新的 AI 情报站</div>
+              </div>
+            </a>
+
+            <a class="continue-card" href="../../archives/inference-cluster-and-mcp-attack-surfaces/">
+              <img src="../../assets/frieren/frieren-02.jpg" alt="推理集群与 MCP 的新攻击面：从 SGLang 权重传输未授权到 MCP Server 鉴权失守" loading="lazy" />
+              <div class="continue-card-body">
+                <div class="continue-card-meta">AI安全 · 2026-12-30</div>
+                <div class="continue-card-title">推理集群与 MCP 的新攻击面：从 SGLang 权重传输未授权到 MCP Server 鉴权失守</div>
+              </div>
+            </a>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer-band" id="footer">
+      <div class="prefooter">
+        <h2 class="prefooter-h2">Beyond Journey’s End.</h2>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <a class="cta-pill ivory-solid" href="#top" data-scroll-top>
+            <span>回到顶部</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↑</span>
+              <span class="cta-arrow second">↑</span>
+            </span>
+          </a>
+          <a class="cta-pill dark-glass" href="../../#journal">
+            <span>回到文章目录</span>
+            <span class="cta-circle" aria-hidden="true">
+              <span class="cta-arrow first">↗</span>
+              <span class="cta-arrow second">↗</span>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-card">
+        <div class="footer-top">
+          <div>
+            <div class="footer-brand">Aureole Journal</div>
+            <p style="margin-top:10px;font-size:13px;line-height:1.7;color:var(--white-70);max-width:340px;">
+              葬送のフリーレン · 旅途魔导技术手记。<br/>专注于静态工程实践、AI 安全复盘、Agent 应用与推理系统原理。
+            </p>
+            <div style="margin-top:14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--white-70);">
+              <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;">CONTACT</span>
+              <a href="mailto:liubojacob@gmail.com" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid var(--white-30);padding-bottom:1px;">liubojacob@gmail.com</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">站点索引</div>
+            <div class="footer-links">
+              <a href="#top" data-scroll-top>回到顶部</a>
+              <a href="../../#topics">专题分类</a>
+              <a href="../../#insights">近期精选</a>
+              <a href="../../#journal">全部文章 (8)</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">生态链接</div>
+            <div class="footer-links">
+              <a href="../../../">主导航 · 葬送のフリーレン ↗</a>
+              <a href="../../../860608-radar/">GitHub 趋势雷达 ↗</a>
+              <a href="../../../ai-radar/">AI 论文与 Skills 雷达 ↗</a>
+              <a href="../../../sec/">AI 安全与 CVE 雷达 ↗</a>
+              <a href="../../../test/">连续 3D 世界 ↗</a>
+              <a href="../../rss.xml">RSS 订阅 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026 860608.xyz/860608-blog · Made By liubojacob</span>
+          <a href="mailto:liubojacob@gmail.com">Contact · liubojacob@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="../../assets/article.js?v=20261231k"></script>
+</body>
+</html>
