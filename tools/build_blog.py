@@ -50,10 +50,10 @@ GOOGLE_FONTS_HREF = (
     "family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap"
 )
 
-CSS_VER = "20261231n"
+CSS_VER = "20270101a"
 POSTS_VER = "20261231h"
-APP_VER = "20270101a"
-ARTICLE_VER = "20270101a"
+APP_VER = "20270101b"
+ARTICLE_VER = "20270101b"
 
 BLOG_DIR = os.path.join(ROOT_DIR, "860608-blog")
 CONTENT_DIR = os.path.join(BLOG_DIR, "content")
@@ -94,10 +94,15 @@ LEAF_ICON_SVG = (
     '<path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>'
 )
 STAR_ICON_SVG = (
-    '<svg width="20" height="20" viewBox="0 0 40 40" fill="none">'
+    '<svg width="16" height="16" viewBox="0 0 40 40" fill="none">'
     '<path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 '
-    'C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/>'
-    '<circle cx="20" cy="20" r="2.2" fill="currentColor"/></svg>'
+    'C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.9"/>'
+    '<circle cx="20" cy="20" r="2.4" fill="currentColor"/></svg>'
+)
+CHEVRON_DOWN_SVG = (
+    '<svg class="nav-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" '
+    'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
+    'aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
 )
 
 
@@ -439,36 +444,61 @@ def parse_frontmatter(text, source_path):
     }
 
 
-def render_drawer(total_posts, prefix="./", is_article=False):
+def render_header(total_posts, prefix="./", is_article=False):
     root_prefix = f"{prefix}../"
     section_prefix = prefix if is_article else ""
-    return f"""    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
-    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
-      <div>
-        <div class="drawer-head">
-          <span class="drawer-title">Aureole Journal</span>
-          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
-        </div>
+    nav_cls = "site-nav is-article" if is_article else "site-nav"
+    return f"""    <header class="{nav_cls}" id="siteNav">
+      <div class="site-nav-inner">
+        <a class="nav-brand" href="{prefix}" title="返回博客首页" aria-label="Aureole Journal Home">
+          <span class="nav-brand-mark" aria-hidden="true">{STAR_ICON_SVG}</span>
+          <span class="nav-brand-name">Aureole Journal</span>
+        </a>
 
-        <nav class="drawer-links">
-          <a class="drawer-link" href="{section_prefix}#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
-          <a class="drawer-link" href="{section_prefix}#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
-          <a class="drawer-link" href="{section_prefix}#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
-          <a class="drawer-link" href="{section_prefix}#journal"><span><span class="drawer-link-num">04</span>全部文章 ({total_posts})</span><span>→</span></a>
-          <div class="drawer-divider"></div>
-          <a class="drawer-link" href="{root_prefix}"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
-          <a class="drawer-link" href="{root_prefix}860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
-          <a class="drawer-link" href="{root_prefix}ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
-          <a class="drawer-link" href="{root_prefix}sec/"><span>AI 安全与 CVE 雷达</span><span>↗</span></a>
-          <a class="drawer-link" href="{root_prefix}test/"><span>连续 3D 世界</span><span>↗</span></a>
+        <nav class="nav-desktop" aria-label="页面导航">
+          <a class="nav-link" href="{section_prefix}#topics">专题分类</a>
+          <a class="nav-link" href="{section_prefix}#insights">近期精选</a>
+          <a class="nav-link" href="{section_prefix}#journal">全部文章 <span class="nav-link-count">({total_posts})</span></a>
+          <span class="nav-sep" aria-hidden="true"></span>
+          <div class="nav-dropdown" id="portalDropdown">
+            <button class="nav-dd-btn" id="portalMenuBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="portalMenu">
+              <span>站点</span>
+              {CHEVRON_DOWN_SVG}
+            </button>
+            <div class="nav-dd-menu" id="portalMenu" role="menu" aria-label="生态子站">
+              <a class="nav-dd-item" href="{root_prefix}" role="menuitem"><span>主导航 · 葬送のフリーレン</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+              <a class="nav-dd-item" href="{root_prefix}860608-radar/" role="menuitem"><span>GitHub 趋势雷达</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+              <a class="nav-dd-item" href="{root_prefix}ai-radar/" role="menuitem"><span>AI 论文与 Skills 雷达</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+              <a class="nav-dd-item" href="{root_prefix}sec/" role="menuitem"><span>AI 安全与 CVE 雷达</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+              <a class="nav-dd-item" href="{root_prefix}test/" role="menuitem"><span>连续 3D 世界</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+              <div class="nav-dd-divider" role="separator"></div>
+              <a class="nav-dd-item" href="{prefix}rss.xml" role="menuitem"><span>RSS 订阅</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+            </div>
+          </div>
         </nav>
-      </div>
 
-      <div class="drawer-foot">
-        <span>Made By {AUTHOR_NAME}</span>
-        <span>860608.xyz/860608-blog</span>
+        <div class="nav-mobile-wrap" id="mobileNavDropdown">
+          <button class="nav-mobile-btn" id="mobileNavBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="mobileNavMenu" aria-label="打开导航菜单">
+            <span>菜单</span>
+            {CHEVRON_DOWN_SVG}
+          </button>
+          <nav class="nav-dd-menu nav-mobile-menu" id="mobileNavMenu" role="menu" aria-label="站点导航">
+            <div class="nav-dd-group-label">Journal</div>
+            <a class="nav-dd-item" href="{section_prefix}#hero" role="menuitem"><span>首页</span><span class="nav-dd-arrow" aria-hidden="true">→</span></a>
+            <a class="nav-dd-item" href="{section_prefix}#topics" role="menuitem"><span>专题分类</span><span class="nav-dd-arrow" aria-hidden="true">→</span></a>
+            <a class="nav-dd-item" href="{section_prefix}#insights" role="menuitem"><span>近期精选</span><span class="nav-dd-arrow" aria-hidden="true">→</span></a>
+            <a class="nav-dd-item" href="{section_prefix}#journal" role="menuitem"><span>全部文章 ({total_posts})</span><span class="nav-dd-arrow" aria-hidden="true">→</span></a>
+            <div class="nav-dd-divider" role="separator"></div>
+            <div class="nav-dd-group-label">Aureole 生态</div>
+            <a class="nav-dd-item" href="{root_prefix}" role="menuitem"><span>主导航 · 葬送のフリーレン</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+            <a class="nav-dd-item" href="{root_prefix}860608-radar/" role="menuitem"><span>GitHub 趋势雷达</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+            <a class="nav-dd-item" href="{root_prefix}ai-radar/" role="menuitem"><span>AI 论文与 Skills 雷达</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+            <a class="nav-dd-item" href="{root_prefix}sec/" role="menuitem"><span>AI 安全与 CVE 雷达</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+            <a class="nav-dd-item" href="{root_prefix}test/" role="menuitem"><span>连续 3D 世界</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+          </nav>
+        </div>
       </div>
-    </aside>"""
+    </header>"""
 
 
 def render_footer(total_posts, prefix="./", is_article=False):
@@ -638,21 +668,7 @@ def render_article_html(post, all_posts):
   </div>
   <div class="page-shell">
 
-    <header class="site-nav">
-      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
-        {STAR_ICON_SVG}
-      </a>
-
-      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
-        <span>导航菜单</span>
-        <span class="nav-menu-orb" aria-hidden="true">
-          <span class="nav-menu-bar"></span>
-          <span class="nav-menu-bar"></span>
-        </span>
-      </button>
-    </header>
-
-{render_drawer(total_posts, prefix="../../", is_article=True)}
+{render_header(total_posts, prefix="../../", is_article=True)}
 
     <main class="article-shell">
       <div class="wrap">
@@ -865,21 +881,7 @@ def render_index_html(posts):
   </div>
   <div class="page-shell">
 
-    <header class="site-nav">
-      <a class="nav-badge" href="./" title="返回博客首页" aria-label="Blog Home">
-        {STAR_ICON_SVG}
-      </a>
-
-      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
-        <span>导航菜单</span>
-        <span class="nav-menu-orb" aria-hidden="true">
-          <span class="nav-menu-bar"></span>
-          <span class="nav-menu-bar"></span>
-        </span>
-      </button>
-    </header>
-
-{render_drawer(total_posts, prefix="./", is_article=False)}
+{render_header(total_posts, prefix="./", is_article=False)}
 
     <!-- 1. HERO: 葬送的芙莉莲全景壁纸 + 社论主视觉 -->
     <section class="va-hero" id="hero">

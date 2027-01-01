@@ -46,7 +46,7 @@
 
 - `index.html`：`styles.css?v=20261231m`、`app.js?v=20270101a`、`data.js?v=20261231e`
 - `ai-radar/index.html`：`styles.css?v=20261231m`、`app.js?v=20270101a`
-- `860608-blog/`：`styles.css?v=20261231n`、`posts.js?v=20261231h`、`app.js?v=20270101a`、`article.js?v=20270101a`
+- `860608-blog/`：`styles.css?v=20270101a`、`posts.js?v=20261231h`、`app.js?v=20270101b`、`article.js?v=20270101b`
 - `860608-radar/`、`sec/`：`styles.css?v=20261231m`、`app.js?v=20270101a`
 - `test/`：`index-CfgQ8tVW.css?v=20261231k`、`mobile-hud.js?v=20261231d`
 

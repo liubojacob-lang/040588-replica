@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Sacramento&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../../assets/styles.css?v=20261231n" />
+  <link rel="stylesheet" href="../../assets/styles.css?v=20270101a" />
 </head>
 <body id="top">
   <div class="frieren-bg-stage" aria-hidden="true">
@@ -40,47 +40,57 @@
   </div>
   <div class="page-shell">
 
-    <header class="site-nav">
-      <a class="nav-badge" href="../../" title="返回博客首页" aria-label="Blog Home">
-        <svg width="20" height="20" viewBox="0 0 40 40" fill="none"><path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="20" r="2.2" fill="currentColor"/></svg>
-      </a>
+    <header class="site-nav is-article" id="siteNav">
+      <div class="site-nav-inner">
+        <a class="nav-brand" href="../../" title="返回博客首页" aria-label="Aureole Journal Home">
+          <span class="nav-brand-mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 40 40" fill="none"><path d="M20 3 C22 14, 26 18, 37 20 C26 22, 22 26, 20 37 C18 26, 14 22, 3 20 C14 18, 18 14, 20 3 Z" stroke="currentColor" stroke-width="1.9"/><circle cx="20" cy="20" r="2.4" fill="currentColor"/></svg></span>
+          <span class="nav-brand-name">Aureole Journal</span>
+        </a>
 
-      <button class="nav-menu-trigger" id="navDrawerBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navDrawer">
-        <span>导航菜单</span>
-        <span class="nav-menu-orb" aria-hidden="true">
-          <span class="nav-menu-bar"></span>
-          <span class="nav-menu-bar"></span>
-        </span>
-      </button>
-    </header>
-
-    <div class="nav-drawer-backdrop" id="navBackdrop"></div>
-    <aside class="nav-drawer" id="navDrawer" aria-hidden="true" aria-label="站点导航">
-      <div>
-        <div class="drawer-head">
-          <span class="drawer-title">Aureole Journal</span>
-          <button class="drawer-close" id="navDrawerClose" type="button" aria-label="关闭导航">×</button>
-        </div>
-
-        <nav class="drawer-links">
-          <a class="drawer-link" href="../../#hero"><span><span class="drawer-link-num">01</span>首页</span><span>→</span></a>
-          <a class="drawer-link" href="../../#topics"><span><span class="drawer-link-num">02</span>专题分类</span><span>→</span></a>
-          <a class="drawer-link" href="../../#insights"><span><span class="drawer-link-num">03</span>近期精选</span><span>→</span></a>
-          <a class="drawer-link" href="../../#journal"><span><span class="drawer-link-num">04</span>全部文章 (8)</span><span>→</span></a>
-          <div class="drawer-divider"></div>
-          <a class="drawer-link" href="../../../"><span>主导航 · 葬送のフリーレン</span><span>↗</span></a>
-          <a class="drawer-link" href="../../../860608-radar/"><span>GitHub 趋势雷达</span><span>↗</span></a>
-          <a class="drawer-link" href="../../../ai-radar/"><span>AI 论文与 Skills 雷达</span><span>↗</span></a>
-          <a class="drawer-link" href="../../../sec/"><span>AI 安全与 CVE 雷达</span><span>↗</span></a>
-          <a class="drawer-link" href="../../../test/"><span>连续 3D 世界</span><span>↗</span></a>
+        <nav class="nav-desktop" aria-label="页面导航">
+          <a class="nav-link" href="../../#topics">专题分类</a>
+          <a class="nav-link" href="../../#insights">近期精选</a>
+          <a class="nav-link" href="../../#journal">全部文章 <span class="nav-link-count">(8)</span></a>
+          <span class="nav-sep" aria-hidden="true"></span>
+          <div class="nav-dropdown" id="portalDropdown">
+            <button class="nav-dd-btn" id="portalMenuBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="portalMenu">
+              <span>站点</span>
+              <svg class="nav-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="nav-dd-menu" id="portalMenu" role="menu" aria-label="生态子站">
+              <a class="nav-dd-item" href="../../../" role="menuitem"><span>主导航 · 葬送のフリーレン</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+              <a class="nav-dd-item" href="../../../860608-radar/" role="menuitem"><span>GitHub 趋势雷达</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+              <a class="nav-dd-item" href="../../../ai-radar/" role="menuitem"><span>AI 论文与 Skills 雷达</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+              <a class="nav-dd-item" href="../../../sec/" role="menuitem"><span>AI 安全与 CVE 雷达</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+              <a class="nav-dd-item" href="../../../test/" role="menuitem"><span>连续 3D 世界</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+              <div class="nav-dd-divider" role="separator"></div>
+              <a class="nav-dd-item" href="../../rss.xml" role="menuitem"><span>RSS 订阅</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+            </div>
+          </div>
         </nav>
-      </div>
 
-      <div class="drawer-foot">
-        <span>Made By liubojacob</span>
-        <span>860608.xyz/860608-blog</span>
+        <div class="nav-mobile-wrap" id="mobileNavDropdown">
+          <button class="nav-mobile-btn" id="mobileNavBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="mobileNavMenu" aria-label="打开导航菜单">
+            <span>菜单</span>
+            <svg class="nav-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <nav class="nav-dd-menu nav-mobile-menu" id="mobileNavMenu" role="menu" aria-label="站点导航">
+            <div class="nav-dd-group-label">Journal</div>
+            <a class="nav-dd-item" href="../../#hero" role="menuitem"><span>首页</span><span class="nav-dd-arrow" aria-hidden="true">→</span></a>
+            <a class="nav-dd-item" href="../../#topics" role="menuitem"><span>专题分类</span><span class="nav-dd-arrow" aria-hidden="true">→</span></a>
+            <a class="nav-dd-item" href="../../#insights" role="menuitem"><span>近期精选</span><span class="nav-dd-arrow" aria-hidden="true">→</span></a>
+            <a class="nav-dd-item" href="../../#journal" role="menuitem"><span>全部文章 (8)</span><span class="nav-dd-arrow" aria-hidden="true">→</span></a>
+            <div class="nav-dd-divider" role="separator"></div>
+            <div class="nav-dd-group-label">Aureole 生态</div>
+            <a class="nav-dd-item" href="../../../" role="menuitem"><span>主导航 · 葬送のフリーレン</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+            <a class="nav-dd-item" href="../../../860608-radar/" role="menuitem"><span>GitHub 趋势雷达</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+            <a class="nav-dd-item" href="../../../ai-radar/" role="menuitem"><span>AI 论文与 Skills 雷达</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+            <a class="nav-dd-item" href="../../../sec/" role="menuitem"><span>AI 安全与 CVE 雷达</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+            <a class="nav-dd-item" href="../../../test/" role="menuitem"><span>连续 3D 世界</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
+          </nav>
+        </div>
       </div>
-    </aside>
+    </header>
 
     <main class="article-shell">
       <div class="wrap">
@@ -305,6 +315,6 @@
 
   </div>
 
-  <script src="../../assets/article.js?v=20270101a"></script>
+  <script src="../../assets/article.js?v=20270101b"></script>
 </body>
 </html>

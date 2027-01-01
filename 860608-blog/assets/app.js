@@ -53,72 +53,83 @@ const FRIEREN_WALLS = ["frieren-01.jpg", "frieren-02.jpg", "frieren-03.jpg", "fr
         });
       }
 
-      const navBtn = document.getElementById('navDrawerBtn');
-      const navDrawer = document.getElementById('navDrawer');
-      const navBackdrop = document.getElementById('navBackdrop');
-      const navClose = document.getElementById('navDrawerClose');
-      let drawerOpenY = 0;
-      let drawerTouch = null;
-      let drawerTouchInScrollable = false;
-      function openDrawer() {
-        drawerOpenY = window.scrollY;
-        navDrawer?.classList.add('open');
-        navBackdrop?.classList.add('open');
-        navDrawer?.setAttribute('aria-hidden', 'false');
-        navBtn?.setAttribute('aria-expanded', 'true');
+      const portalDropdown = document.getElementById('portalDropdown');
+      const portalMenuBtn = document.getElementById('portalMenuBtn');
+      const mobileNavDropdown = document.getElementById('mobileNavDropdown');
+      const mobileNavBtn = document.getElementById('mobileNavBtn');
+      const navDropdowns = [
+        [portalDropdown, portalMenuBtn],
+        [mobileNavDropdown, mobileNavBtn],
+      ];
+      let navMenuOpenY = 0;
+      let navTouch = null;
+      let navTouchInScrollable = false;
+
+      function getOpenNavDropdown() {
+        for (const [dd] of navDropdowns) {
+          if (dd?.classList.contains('open')) return dd;
+        }
+        return null;
       }
-      function closeDrawer() {
-        drawerTouch = null;
-        drawerTouchInScrollable = false;
-        navDrawer?.classList.remove('open');
-        navBackdrop?.classList.remove('open');
-        navDrawer?.setAttribute('aria-hidden', 'true');
-        navBtn?.setAttribute('aria-expanded', 'false');
+
+      function closeAllNavMenus(except = null) {
+        navTouch = null;
+        navTouchInScrollable = false;
+        for (const [dd, btn] of navDropdowns) {
+          if (dd && dd !== except) {
+            dd.classList.remove('open');
+            btn?.setAttribute('aria-expanded', 'false');
+          }
+        }
       }
-      navBtn?.addEventListener('click', () => {
-        if (navDrawer?.classList.contains('open')) closeDrawer();
-        else openDrawer();
-      });
-      navClose?.addEventListener('click', closeDrawer);
-      navBackdrop?.addEventListener('click', closeDrawer);
-      navDrawer?.querySelectorAll('a').forEach(a => a.addEventListener('click', closeDrawer));
-      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+      for (const [dd, btn] of navDropdowns) {
+        if (!dd || !btn) continue;
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const willOpen = !dd.classList.contains('open');
+          closeAllNavMenus(dd);
+          dd.classList.toggle('open', willOpen);
+          btn.setAttribute('aria-expanded', String(willOpen));
+          if (willOpen) navMenuOpenY = window.scrollY;
+        });
+        dd.querySelectorAll('.nav-dd-item').forEach(a => {
+          a.addEventListener('click', () => closeAllNavMenus());
+        });
+      }
+
+      document.addEventListener('click', () => closeAllNavMenus());
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllNavMenus(); });
       document.addEventListener('touchstart', e => {
-        if (!navDrawer?.classList.contains('open') || e.touches.length !== 1) return;
+        const openDd = getOpenNavDropdown();
+        if (!openDd || e.touches.length !== 1) return;
         const t = e.touches[0];
-        if (!navDrawer.contains(e.target)) {
-          drawerTouchInScrollable = false;
-          drawerTouch = { x: t.clientX, y: t.clientY, inside: false, scrollable: false };
+        if (openDd.contains(e.target)) {
+          const menuEl = e.target.closest('.nav-dd-menu');
+          navTouchInScrollable = Boolean(menuEl && menuEl.scrollHeight > menuEl.clientHeight + 2);
+          navTouch = null;
         } else {
-          const scrollable = navDrawer.scrollHeight > navDrawer.clientHeight + 2;
-          drawerTouchInScrollable = scrollable;
-          drawerTouch = { x: t.clientX, y: t.clientY, inside: true, scrollable };
+          navTouchInScrollable = false;
+          navTouch = { x: t.clientX, y: t.clientY };
         }
       }, { passive: true });
       document.addEventListener('touchmove', e => {
-        if (!drawerTouch || e.touches.length !== 1) return;
-        if (!navDrawer?.classList.contains('open')) {
-          drawerTouch = null;
-          drawerTouchInScrollable = false;
+        if (!navTouch || e.touches.length !== 1) return;
+        if (!getOpenNavDropdown()) {
+          navTouch = null;
           return;
         }
         const t = e.touches[0];
-        const dx = t.clientX - drawerTouch.x;
-        const dy = t.clientY - drawerTouch.y;
-        if (!drawerTouch.inside) {
-          if (Math.hypot(dx, dy) >= 12) closeDrawer();
-        } else if (!drawerTouch.scrollable) {
-          if (Math.hypot(dx, dy) >= 18) closeDrawer();
-        } else if (dx > 36 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-          closeDrawer();
+        if (Math.hypot(t.clientX - navTouch.x, t.clientY - navTouch.y) >= 12) {
+          closeAllNavMenus();
         }
       }, { passive: true });
-      const resetDrawerTouch = () => {
-        drawerTouch = null;
-        drawerTouchInScrollable = false;
+      const resetNavTouch = () => {
+        navTouch = null;
+        navTouchInScrollable = false;
       };
-      document.addEventListener('touchend', resetDrawerTouch, { passive: true });
-      document.addEventListener('touchcancel', resetDrawerTouch, { passive: true });
+      document.addEventListener('touchend', resetNavTouch, { passive: true });
+      document.addEventListener('touchcancel', resetNavTouch, { passive: true });
       document.querySelectorAll('[data-scroll-top]').forEach(el => {
         el.addEventListener('click', e => {
           e.preventDefault();
@@ -128,8 +139,8 @@ const FRIEREN_WALLS = ["frieren-01.jpg", "frieren-02.jpg", "frieren-03.jpg", "fr
 
       const siteNav = document.querySelector('.site-nav');
       const syncSiteNav = () => {
-        if (navDrawer?.classList.contains('open') && !drawerTouchInScrollable && Math.abs(window.scrollY - drawerOpenY) >= 8) {
-          closeDrawer();
+        if (getOpenNavDropdown() && !navTouchInScrollable && Math.abs(window.scrollY - navMenuOpenY) >= 8) {
+          closeAllNavMenus();
         }
         siteNav?.classList.toggle('is-scrolled', window.scrollY > 40);
       };
