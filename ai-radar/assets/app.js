@@ -1051,7 +1051,20 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
     const mobilePortalDropdown = document.getElementById("mobilePortalDropdown");
     const mobilePortalBtn = document.getElementById("mobilePortalBtn");
 
+    let dropdownOpenY = 0;
+    let ddTouch = null;
+    let ddTouchInScrollable = false;
+
+    function getOpenDropdown() {
+      for (const dd of [dateDropdown, sortDropdown, mobilePortalDropdown]) {
+        if (dd?.classList.contains("open")) return dd;
+      }
+      return null;
+    }
+
     function closeAllDropdowns(except = null) {
+      ddTouch = null;
+      ddTouchInScrollable = false;
       for (const [dd, btn] of [
         [dateDropdown, dateBtn],
         [sortDropdown, sortBtn],
@@ -1107,6 +1120,7 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
       e.stopPropagation();
       closeAllDropdowns(dateDropdown);
       const open = dateDropdown.classList.toggle("open");
+      if (open) dropdownOpenY = window.scrollY;
       dateBtn.setAttribute("aria-expanded", String(open));
     });
     document.getElementById("dateMenu").addEventListener("click", e => {
@@ -1120,6 +1134,7 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
       e.stopPropagation();
       closeAllDropdowns(sortDropdown);
       const open = sortDropdown.classList.toggle("open");
+      if (open) dropdownOpenY = window.scrollY;
       sortBtn.setAttribute("aria-expanded", String(open));
     });
     sortMenu.addEventListener("click", e => {
@@ -1136,6 +1151,7 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
       e.stopPropagation();
       closeAllDropdowns(mobilePortalDropdown);
       const open = mobilePortalDropdown.classList.toggle("open");
+      if (open) dropdownOpenY = window.scrollY;
       mobilePortalBtn.setAttribute("aria-expanded", String(open));
     });
 
@@ -1148,6 +1164,41 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
     document.getElementById("openArchiveFromCard").addEventListener("click", () => openArchiveModal(state.search));
 
     document.addEventListener("click", () => closeAllDropdowns());
+    window.addEventListener("scroll", () => {
+      if (getOpenDropdown() && !ddTouchInScrollable && Math.abs(window.scrollY - dropdownOpenY) >= 8) {
+        closeAllDropdowns();
+      }
+    }, { passive: true });
+    document.addEventListener("touchstart", e => {
+      const openDd = getOpenDropdown();
+      if (!openDd || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      if (openDd.contains(e.target)) {
+        const menuEl = e.target.closest(".date-menu, .sort-menu, .portal-menu");
+        ddTouchInScrollable = Boolean(menuEl && menuEl.scrollHeight > menuEl.clientHeight + 2);
+        ddTouch = null;
+      } else {
+        ddTouchInScrollable = false;
+        ddTouch = { x: t.clientX, y: t.clientY };
+      }
+    }, { passive: true });
+    document.addEventListener("touchmove", e => {
+      if (!ddTouch || e.touches.length !== 1) return;
+      if (!getOpenDropdown()) {
+        ddTouch = null;
+        return;
+      }
+      const t = e.touches[0];
+      if (Math.hypot(t.clientX - ddTouch.x, t.clientY - ddTouch.y) >= 12) {
+        closeAllDropdowns();
+      }
+    }, { passive: true });
+    const resetDdTouch = () => {
+      ddTouch = null;
+      ddTouchInScrollable = false;
+    };
+    document.addEventListener("touchend", resetDdTouch, { passive: true });
+    document.addEventListener("touchcancel", resetDdTouch, { passive: true });
 
     document.querySelectorAll("[data-view-tab]").forEach(btn => {
       btn.addEventListener("click", () => switchTab(btn.dataset.viewTab));

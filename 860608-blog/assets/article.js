@@ -75,13 +75,19 @@ const navBtn = document.getElementById("navDrawerBtn");
 const navDrawer = document.getElementById("navDrawer");
 const navBackdrop = document.getElementById("navBackdrop");
 const navClose = document.getElementById("navDrawerClose");
+let drawerOpenY = 0;
+let drawerTouch = null;
+let drawerTouchInScrollable = false;
 function openDrawer() {
+  drawerOpenY = window.scrollY;
   navDrawer?.classList.add("open");
   navBackdrop?.classList.add("open");
   navDrawer?.setAttribute("aria-hidden", "false");
   navBtn?.setAttribute("aria-expanded", "true");
 }
 function closeDrawer() {
+  drawerTouch = null;
+  drawerTouchInScrollable = false;
   navDrawer?.classList.remove("open");
   navBackdrop?.classList.remove("open");
   navDrawer?.setAttribute("aria-hidden", "true");
@@ -97,6 +103,42 @@ navDrawer?.querySelectorAll("a").forEach((a) => a.addEventListener("click", clos
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeDrawer();
 });
+document.addEventListener("touchstart", (e) => {
+  if (!navDrawer?.classList.contains("open") || e.touches.length !== 1) return;
+  const t = e.touches[0];
+  if (!navDrawer.contains(e.target)) {
+    drawerTouchInScrollable = false;
+    drawerTouch = { x: t.clientX, y: t.clientY, inside: false, scrollable: false };
+  } else {
+    const scrollable = navDrawer.scrollHeight > navDrawer.clientHeight + 2;
+    drawerTouchInScrollable = scrollable;
+    drawerTouch = { x: t.clientX, y: t.clientY, inside: true, scrollable };
+  }
+}, { passive: true });
+document.addEventListener("touchmove", (e) => {
+  if (!drawerTouch || e.touches.length !== 1) return;
+  if (!navDrawer?.classList.contains("open")) {
+    drawerTouch = null;
+    drawerTouchInScrollable = false;
+    return;
+  }
+  const t = e.touches[0];
+  const dx = t.clientX - drawerTouch.x;
+  const dy = t.clientY - drawerTouch.y;
+  if (!drawerTouch.inside) {
+    if (Math.hypot(dx, dy) >= 12) closeDrawer();
+  } else if (!drawerTouch.scrollable) {
+    if (Math.hypot(dx, dy) >= 18) closeDrawer();
+  } else if (dx > 36 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    closeDrawer();
+  }
+}, { passive: true });
+const resetDrawerTouch = () => {
+  drawerTouch = null;
+  drawerTouchInScrollable = false;
+};
+document.addEventListener("touchend", resetDrawerTouch, { passive: true });
+document.addEventListener("touchcancel", resetDrawerTouch, { passive: true });
 document.querySelectorAll("[data-scroll-top]").forEach((el) => {
   el.addEventListener("click", (e) => {
     e.preventDefault();
@@ -107,6 +149,9 @@ document.querySelectorAll("[data-scroll-top]").forEach((el) => {
 // 顶栏滚动态柔光背板
 const siteNav = document.querySelector(".site-nav");
 function syncSiteNav() {
+  if (navDrawer?.classList.contains("open") && !drawerTouchInScrollable && Math.abs(window.scrollY - drawerOpenY) >= 8) {
+    closeDrawer();
+  }
   siteNav?.classList.toggle("is-scrolled", window.scrollY > 40);
 }
 window.addEventListener("scroll", syncSiteNav, { passive: true });

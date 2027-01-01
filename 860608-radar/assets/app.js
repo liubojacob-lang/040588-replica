@@ -91,7 +91,13 @@ const SWATCHES = ["#f76c46", "#bacfa3", "#85a1c5", "#c6af88", "#e9e778", "#d2cdc
       });
     }
 
+    let dropdownOpenY = 0;
+    let ddTouch = null;
+    let ddTouchInScrollable = false;
+
     function closeAllDropdowns(exceptEl = null) {
+      ddTouch = null;
+      ddTouchInScrollable = false;
       document.querySelectorAll(".fl-dropdown.open").forEach(dd => {
         if (dd !== exceptEl) {
           dd.classList.remove("open");
@@ -107,11 +113,47 @@ const SWATCHES = ["#f76c46", "#bacfa3", "#85a1c5", "#c6af88", "#e9e778", "#d2cdc
         const willOpen = !dd.classList.contains("open");
         closeAllDropdowns(dd);
         dd.classList.toggle("open", willOpen);
+        if (willOpen) dropdownOpenY = window.scrollY;
         btn.setAttribute("aria-expanded", String(willOpen));
       });
     });
 
     document.addEventListener("click", () => closeAllDropdowns());
+    window.addEventListener("scroll", () => {
+      if (document.querySelector(".fl-dropdown.open") && !ddTouchInScrollable && Math.abs(window.scrollY - dropdownOpenY) >= 8) {
+        closeAllDropdowns();
+      }
+    }, { passive: true });
+    document.addEventListener("touchstart", e => {
+      const openDd = document.querySelector(".fl-dropdown.open");
+      if (!openDd || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      if (openDd.contains(e.target)) {
+        const menuEl = e.target.closest(".fl-dd-menu");
+        ddTouchInScrollable = Boolean(menuEl && menuEl.scrollHeight > menuEl.clientHeight + 2);
+        ddTouch = null;
+      } else {
+        ddTouchInScrollable = false;
+        ddTouch = { x: t.clientX, y: t.clientY };
+      }
+    }, { passive: true });
+    document.addEventListener("touchmove", e => {
+      if (!ddTouch || e.touches.length !== 1) return;
+      if (!document.querySelector(".fl-dropdown.open")) {
+        ddTouch = null;
+        return;
+      }
+      const t = e.touches[0];
+      if (Math.hypot(t.clientX - ddTouch.x, t.clientY - ddTouch.y) >= 12) {
+        closeAllDropdowns();
+      }
+    }, { passive: true });
+    const resetDdTouch = () => {
+      ddTouch = null;
+      ddTouchInScrollable = false;
+    };
+    document.addEventListener("touchend", resetDdTouch, { passive: true });
+    document.addEventListener("touchcancel", resetDdTouch, { passive: true });
 
     function renderSortMenus() {
       const dMenu = document.getElementById("dailySortMenu");

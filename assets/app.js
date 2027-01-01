@@ -831,7 +831,12 @@ function bindEvents() {
   const mobileNavDropdown = $("mobileNavDropdown");
   const mobileNavBtn = $("mobileNavBtn");
   const mobileNavMenu = $("mobileNavMenu");
+  let mobileNavOpenY = 0;
+  let mobileNavTouch = null;
+  let mobileNavTouchInScrollable = false;
   const closeMobileNav = () => {
+    mobileNavTouch = null;
+    mobileNavTouchInScrollable = false;
     if (!mobileNavDropdown || !mobileNavBtn) return;
     mobileNavDropdown.classList.remove("open");
     mobileNavBtn.setAttribute("aria-expanded", "false");
@@ -842,6 +847,12 @@ function bindEvents() {
       const willOpen = !mobileNavDropdown.classList.contains("open");
       mobileNavDropdown.classList.toggle("open", willOpen);
       mobileNavBtn.setAttribute("aria-expanded", String(willOpen));
+      if (willOpen) {
+        mobileNavOpenY = window.scrollY;
+      } else {
+        mobileNavTouch = null;
+        mobileNavTouchInScrollable = false;
+      }
     });
     mobileNavMenu.addEventListener("click", (e) => {
       if (e.target.closest("a.mobile-nav-item")) closeMobileNav();
@@ -852,6 +863,35 @@ function bindEvents() {
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closeMobileNav();
     });
+    document.addEventListener("touchstart", (e) => {
+      if (!mobileNavDropdown.classList.contains("open") || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      if (mobileNavDropdown.contains(e.target)) {
+        const scrollable = mobileNavMenu.contains(e.target) && mobileNavMenu.scrollHeight > mobileNavMenu.clientHeight + 2;
+        mobileNavTouchInScrollable = scrollable;
+        mobileNavTouch = null;
+      } else {
+        mobileNavTouchInScrollable = false;
+        mobileNavTouch = { x: t.clientX, y: t.clientY };
+      }
+    }, { passive: true });
+    document.addEventListener("touchmove", (e) => {
+      if (!mobileNavTouch || e.touches.length !== 1) return;
+      if (!mobileNavDropdown.classList.contains("open")) {
+        mobileNavTouch = null;
+        return;
+      }
+      const t = e.touches[0];
+      if (Math.hypot(t.clientX - mobileNavTouch.x, t.clientY - mobileNavTouch.y) >= 12) {
+        closeMobileNav();
+      }
+    }, { passive: true });
+    const resetMobileNavTouch = () => {
+      mobileNavTouch = null;
+      mobileNavTouchInScrollable = false;
+    };
+    document.addEventListener("touchend", resetMobileNavTouch, { passive: true });
+    document.addEventListener("touchcancel", resetMobileNavTouch, { passive: true });
   }
   const mobileTogglePetalsBtn = $("mobileTogglePetalsBtn");
   if (mobileTogglePetalsBtn) {
@@ -863,6 +903,9 @@ function bindEvents() {
 
   // 滚动进度 + 顶栏反色
   const onScroll = () => {
+    if (mobileNavDropdown?.classList.contains("open") && !mobileNavTouchInScrollable && Math.abs(window.scrollY - mobileNavOpenY) >= 8) {
+      closeMobileNav();
+    }
     const doc = document.documentElement;
     const max = doc.scrollHeight - window.innerHeight;
     const ratio = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 0;

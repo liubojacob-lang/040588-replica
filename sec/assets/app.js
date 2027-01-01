@@ -52,6 +52,10 @@ const LANDSCAPES = [
     // =========================================================================
     const supportsAnchorPos = CSS.supports("position-area", "block-end");
     function wirePopoverMenu(trigger, menu) {
+      let openScrollY = 0;
+      let touchState = null;
+      let touchInScrollable = false;
+
       function positionFallback() {
         if (supportsAnchorPos) return;
         const rect = trigger.getBoundingClientRect();
@@ -92,8 +96,51 @@ const LANDSCAPES = [
       menu.addEventListener("toggle", () => {
         const open = menu.matches(":popover-open");
         trigger.setAttribute("aria-expanded", String(open));
-        if (open) positionFallback();
+        if (open) {
+          openScrollY = window.scrollY;
+          positionFallback();
+        } else {
+          touchState = null;
+          touchInScrollable = false;
+        }
       });
+
+      window.addEventListener("scroll", () => {
+        if (menu.matches(":popover-open") && !touchInScrollable && Math.abs(window.scrollY - openScrollY) >= 8) {
+          menu.hidePopover();
+        }
+      }, { passive: true });
+      document.addEventListener("touchstart", e => {
+        if (!menu.matches(":popover-open") || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        if (menu.contains(e.target)) {
+          touchInScrollable = menu.scrollHeight > menu.clientHeight + 2;
+          touchState = null;
+        } else if (trigger.contains(e.target)) {
+          touchInScrollable = false;
+          touchState = null;
+        } else {
+          touchInScrollable = false;
+          touchState = { x: t.clientX, y: t.clientY };
+        }
+      }, { passive: true });
+      document.addEventListener("touchmove", e => {
+        if (!touchState || e.touches.length !== 1) return;
+        if (!menu.matches(":popover-open")) {
+          touchState = null;
+          return;
+        }
+        const t = e.touches[0];
+        if (Math.hypot(t.clientX - touchState.x, t.clientY - touchState.y) >= 12) {
+          menu.hidePopover();
+        }
+      }, { passive: true });
+      const resetTouch = () => {
+        touchState = null;
+        touchInScrollable = false;
+      };
+      document.addEventListener("touchend", resetTouch, { passive: true });
+      document.addEventListener("touchcancel", resetTouch, { passive: true });
 
       menu.addEventListener("keydown", e => {
         const items = [...menu.querySelectorAll("button:not(:disabled)")];

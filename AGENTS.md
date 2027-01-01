@@ -44,10 +44,10 @@
 
 修改任何 CSS / JS / 图片资源后，务必同步更新对应 HTML 中的 `?v=...` 查询参数，防止桌面与 iOS Safari 命中旧缓存。当前最新参数：
 
-- `index.html`：`styles.css?v=20261231m`、`app.js?v=20261231f`、`data.js?v=20261231e`
-- `ai-radar/index.html`：`styles.css?v=20261231m`、`app.js?v=20261231l`
-- `860608-blog/`：`styles.css?v=20261231n`、`posts.js?v=20261231h`、`app.js?v=20261231k`、`article.js?v=20261231k`
-- `860608-radar/`、`sec/`：`styles.css?v=20261231m`、`app.js?v=20261231k`
+- `index.html`：`styles.css?v=20261231m`、`app.js?v=20270101a`、`data.js?v=20261231e`
+- `ai-radar/index.html`：`styles.css?v=20261231m`、`app.js?v=20270101a`
+- `860608-blog/`：`styles.css?v=20261231n`、`posts.js?v=20261231h`、`app.js?v=20270101a`、`article.js?v=20270101a`
+- `860608-radar/`、`sec/`：`styles.css?v=20261231m`、`app.js?v=20270101a`
 - `test/`：`index-CfgQ8tVW.css?v=20261231k`、`mobile-hud.js?v=20261231d`
 
 ### 3.2 严格前端安全与 CSP 约束
