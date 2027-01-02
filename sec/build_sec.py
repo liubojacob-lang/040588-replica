@@ -24,6 +24,7 @@ AI 安全与 CVE 雷达 数据管道（860608.xyz）
 """
 
 import argparse
+import html
 import json
 import os
 import re
@@ -48,10 +49,12 @@ from tools.pipeline_common import (  # noqa: E402
     get_github_token,
     github_get_json,
     github_headers as _github_headers,
+    inject_html_block,
     load_index_dates,
     prune_archives,
     retry_after_seconds,
     rfc822 as _rfc822,
+    safe_http_url,
     validate_date,
 )
 
@@ -595,6 +598,48 @@ def write_rss(edition, out_path):
     atomic_write_text(out_path, "\n".join(lines) + "\n")
 
 
+def _clean_text(text, max_len=0):
+    s = re.sub(r"\s+", " ", html.unescape(str(text or ""))).strip()
+    if max_len and len(s) > max_len:
+        s = s[:max_len].rstrip() + "..."
+    return s
+
+
+def write_ssr_snapshot(edition, html_path):
+    """将当期安全情报同步至 index.html 的隐藏 SSR 爬虫快照区。"""
+    date_str = _clean_text((edition.get("meta") or {}).get("date") or "")
+    pool = (
+        (edition.get("ai_vulns") or [])[:8]
+        + (edition.get("kev_items") or [])[:8]
+        + (edition.get("high_cves") or [])[:8]
+        + (edition.get("sec_papers") or [])[:8]
+    )
+    if not pool:
+        return False
+    items = []
+    for it in pool:
+        item_id = _clean_text(it.get("id") or "")
+        title = _clean_text(it.get("title_en") or it.get("title_zh") or it.get("package") or "", 200)
+        label = f"{item_id}: {title}" if (item_id and title) else (item_id or title)
+        if not label:
+            continue
+        href = safe_http_url(it.get("url"), fallback="")
+        if href:
+            items.append(
+                f'<li><a href="{html.escape(href, quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(label)}</a></li>'
+            )
+        else:
+            items.append(f"<li>{html.escape(label)}</li>")
+    if not items:
+        return False
+    heading = html.escape(f"AI 安全与 CVE 雷达快照 ({date_str})" if date_str else "AI 安全与 CVE 雷达快照")
+    inner = (
+        f'\n  <section class="sr-only" id="ssr-sec-snapshot" aria-hidden="true">'
+        f'<h2>{heading}</h2><ul>{"".join(items)}</ul></section>\n  '
+    )
+    return inject_html_block(html_path, "<!-- SSR_SEC_SNAPSHOT_START -->", "<!-- SSR_SEC_SNAPSHOT_END -->", inner)
+
+
 # ---------------------------------------------------------------- 主流程
 def main():
     ap = argparse.ArgumentParser(description="AI 安全与 CVE 雷达 数据管道")
@@ -717,8 +762,12 @@ def main():
             write_rss(edition, os.path.join(BASE_DIR, "rss.xml"))
         except Exception as e:  # noqa: BLE001
             print(f"  [warn] rss.xml 生成失败: {e}", file=sys.stderr)
+        try:
+            write_ssr_snapshot(edition, os.path.join(BASE_DIR, "index.html"))
+        except Exception as e:  # noqa: BLE001
+            print(f"  [warn] index.html SSR 快照同步失败: {e}", file=sys.stderr)
     else:
-        print(f"  [info] 历史日期补录 ({date_str} < {dates[0]})：保留现有 latest.json 与 rss.xml")
+        print(f"  [info] 历史日期补录 ({date_str} < {dates[0]})：保留现有 latest.json、rss.xml 与 SSR 快照")
 
     atomic_write_json(manifest_path, {"updated_at": now_dt.strftime("%Y-%m-%d %H:%M CST"), "dates": dates})
     removed = prune_archives(ARCHIVE_DIR, dates)

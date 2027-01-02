@@ -13,6 +13,7 @@ Aureole 站点群统一数据更新入口（纯 Python 标准库）
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import os
 import subprocess
 import sys
@@ -22,7 +23,7 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-from tools.pipeline_common import get_github_token, validate_date  # noqa: E402
+from tools.pipeline_common import get_github_token, update_sitemap_xml, validate_date  # noqa: E402
 
 PIPELINES = {
     "ai": {
@@ -92,6 +93,26 @@ def build_env(key, site_base):
     return env
 
 
+def run_one_pipeline(key, args, capture=False):
+    spec = PIPELINES[key]
+    cmd = build_command(key, args)
+    env = build_env(key, args.site_base)
+    t0 = time.monotonic()
+    if capture:
+        proc = subprocess.run(
+            cmd,
+            cwd=ROOT_DIR,
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        return key, spec["label"], proc.returncode, time.monotonic() - t0, proc.stdout or ""
+    print(f"\n>>> [{key}] {spec['label']}", flush=True)
+    proc = subprocess.run(cmd, cwd=ROOT_DIR, env=env)
+    return key, spec["label"], proc.returncode, time.monotonic() - t0, ""
+
+
 def main():
     ap = argparse.ArgumentParser(description="Aureole 站点群统一数据更新脚本")
     ap.add_argument("--only", default="ai,radar,sec", help="指定运行站点，逗号分隔（默认：ai,radar,sec）")
@@ -101,7 +122,8 @@ def main():
     ap.add_argument("--no-kev-cvss", action="store_true", help="跳过 KEV 的 NVD 单条补查（透传给 sec）")
     ap.add_argument("--allow-empty", action="store_true", help="允许空数据覆盖写入（透传给全部站点）")
     ap.add_argument("--site-base", default=None, help="站点根 URL，自动派生各子站 *_SITE_BASE（未单独设置时生效）")
-    ap.add_argument("--fail-fast", action="store_true", help="任一站点失败时立即中止后续站点")
+    ap.add_argument("--sequential", action="store_true", help="按顺序串行执行各站点（默认多站并行）")
+    ap.add_argument("--fail-fast", action="store_true", help="任一站点失败时立即中止后续站点（自动切换串行模式）")
     ap.add_argument("-v", "--verbose", action="store_true", help="透传 -v 给子脚本")
     args = ap.parse_args()
 
@@ -109,26 +131,44 @@ def main():
     if args.date:
         validate_date(args.date)
 
+    parallel = len(keys) > 1 and not args.sequential and not args.fail_fast
     has_gh_tok = bool(get_github_token())
     has_nvd_key = bool(os.environ.get("NVD_API_KEY", "").strip())
-    print(f"=== Aureole 统一更新开始：{', '.join(keys)} ===")
-    print(f"    认证状态：GitHub={'已配置' if has_gh_tok else '匿名'} · NVD={'已配置' if has_nvd_key else '匿名'}")
+    mode_label = f"并行({len(keys)}路)" if parallel else "串行"
+    print(f"=== Aureole 统一更新开始：{', '.join(keys)} [{mode_label}] ===", flush=True)
+    print(f"    认证状态：GitHub={'已配置' if has_gh_tok else '匿名'} · NVD={'已配置' if has_nvd_key else '匿名'}", flush=True)
 
-    results = []
-    for key in keys:
-        spec = PIPELINES[key]
-        cmd = build_command(key, args)
-        env = build_env(key, args.site_base)
-        print(f"\n>>> [{key}] {spec['label']}")
-        t0 = time.monotonic()
-        proc = subprocess.run(cmd, cwd=ROOT_DIR, env=env)
-        elapsed = time.monotonic() - t0
-        results.append((key, spec["label"], proc.returncode, elapsed))
-        if proc.returncode != 0 and args.fail_fast:
-            print(f"✗ [{key}] 失败 (exit={proc.returncode})，--fail-fast 已中止后续任务", file=sys.stderr)
-            break
+    wall_t0 = time.monotonic()
+    results_map = {}
 
-    print("\n=== 更新汇总 ===")
+    if parallel:
+        with ThreadPoolExecutor(max_workers=len(keys)) as pool:
+            fut_map = {pool.submit(run_one_pipeline, k, args, True): k for k in keys}
+            for fut in as_completed(fut_map):
+                key, label, code, elapsed, output = fut.result()
+                results_map[key] = (key, label, code, elapsed)
+                print(f"\n>>> [{key}] {label} ({elapsed:.1f}s)", flush=True)
+                if output:
+                    print(output.rstrip(), flush=True)
+        results = [results_map[k] for k in keys if k in results_map]
+    else:
+        results = []
+        for key in keys:
+            k, label, code, elapsed, _ = run_one_pipeline(key, args, capture=False)
+            results.append((k, label, code, elapsed))
+            if code != 0 and args.fail_fast:
+                print(f"✗ [{k}] 失败 (exit={code})，--fail-fast 已中止后续任务", file=sys.stderr)
+                break
+
+    wall_elapsed = time.monotonic() - wall_t0
+    succeeded = sum(1 for _, _, code, _ in results if code == 0)
+    if succeeded and not args.date:
+        try:
+            update_sitemap_xml(ROOT_DIR, site_base=args.site_base or "https://860608.xyz")
+        except Exception as e:  # noqa: BLE001
+            print(f"  [warn] sitemap.xml 更新失败: {e}", file=sys.stderr)
+
+    print(f"\n=== 更新汇总（总耗时 {wall_elapsed:.1f}s）===")
     failed = 0
     for key, label, code, elapsed in results:
         status = "OK" if code == 0 else f"FAIL(exit={code})"

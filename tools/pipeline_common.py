@@ -196,3 +196,126 @@ def github_get_json(url_or_path, user_agent, timeout=25, retries=2):
                 continue
             raise
     raise RuntimeError(f"GitHub API failed: {url} ({last})")
+
+
+HEX_COLOR_RE = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+FRONTMATTER_SLUG_RE = re.compile(r"^slug:\s*(.+?)\s*$", re.M)
+FRONTMATTER_DATE_RE = re.compile(r"^date:\s*(\d{4}-\d{2}-\d{2})\s*$", re.M)
+
+
+def safe_http_url(url, fallback="#"):
+    """仅允许 http(s) URL，防止无效或危险协议写入静态 HTML 快照。"""
+    s = str(url or "").strip()
+    if s.startswith("https://") or s.startswith("http://"):
+        return s
+    return fallback
+
+
+def safe_hex_color(color, fallback="#4C82C4"):
+    """仅允许 3/6 位十六进制色值。"""
+    s = str(color or "").strip()
+    return s if HEX_COLOR_RE.match(s) else fallback
+
+
+def inject_html_block(html_path, start_marker, end_marker, inner_html):
+    """原子替换 HTML 中两个注释标记之间的内容；若标记缺失返回 False。"""
+    if not os.path.exists(html_path):
+        return False
+    with open(html_path, encoding="utf-8") as f:
+        src = f.read()
+    start_idx = src.find(start_marker)
+    if start_idx == -1:
+        return False
+    content_start = start_idx + len(start_marker)
+    end_idx = src.find(end_marker, content_start)
+    if end_idx == -1:
+        return False
+    updated = src[:content_start] + inner_html + src[end_idx:]
+    if updated != src:
+        atomic_write_text(html_path, updated)
+    return True
+
+
+def _latest_date_from_json(path):
+    dates = load_index_dates(path)
+    if dates and isinstance(dates[0], str) and re.match(r"^\d{4}-\d{2}-\d{2}$", dates[0]):
+        return dates[0]
+    return ""
+
+
+def _scan_blog_sitemap_entries(root_dir):
+    content_dir = os.path.join(root_dir, "860608-blog", "content")
+    if not os.path.isdir(content_dir):
+        return []
+    entries = []
+    for name in sorted(os.listdir(content_dir)):
+        if not name.endswith(".md"):
+            continue
+        fp = os.path.join(content_dir, name)
+        if not os.path.isfile(fp):
+            continue
+        try:
+            text = open(fp, encoding="utf-8").read(2048)
+        except OSError:
+            continue
+        if not text.startswith("---"):
+            continue
+        end = text.find("\n---", 3)
+        head = text[3:end] if end != -1 else text[3:]
+        m_slug = FRONTMATTER_SLUG_RE.search(head)
+        m_date = FRONTMATTER_DATE_RE.search(head)
+        if m_slug:
+            slug = m_slug.group(1).strip().strip("\"'")
+            date_s = m_date.group(1) if m_date else ""
+            if slug:
+                entries.append((slug, date_s))
+    entries.sort(key=lambda x: (x[1], x[0]), reverse=True)
+    return entries
+
+
+def update_sitemap_xml(root_dir, site_base="https://860608.xyz"):
+    """生成全站 sitemap.xml（含 5 个公开子站与全部博客文章，排除隐藏的 test/）。"""
+    from xml.sax.saxutils import escape as xml_escape
+
+    base = (site_base or "https://860608.xyz").rstrip("/")
+    ai_date = _latest_date_from_json(os.path.join(root_dir, "ai-radar", "data", "index.json"))
+    radar_date = _latest_date_from_json(os.path.join(root_dir, "860608-radar", "data", "index.json"))
+    sec_date = _latest_date_from_json(os.path.join(root_dir, "sec", "data", "manifest.json"))
+    blog_posts = _scan_blog_sitemap_entries(root_dir)
+    blog_date = blog_posts[0][1] if blog_posts and blog_posts[0][1] else ""
+    today = datetime.now(TZ).strftime("%Y-%m-%d")
+    portal_date = max([d for d in (ai_date, radar_date, sec_date, blog_date) if d] or [today])
+
+    urls = [
+        (f"{base}/", portal_date, "weekly", "1.0"),
+        (f"{base}/ai-radar/", ai_date or today, "daily", "0.9"),
+        (f"{base}/860608-radar/", radar_date or today, "daily", "0.9"),
+        (f"{base}/sec/", sec_date or today, "daily", "0.9"),
+        (f"{base}/860608-blog/", blog_date or today, "weekly", "0.9"),
+    ]
+    for slug, post_date in blog_posts:
+        urls.append((f"{base}/860608-blog/archives/{slug}/", post_date or blog_date or today, "monthly", "0.8"))
+
+    blocks = []
+    for loc, lastmod, freq, prio in urls:
+        lines = [
+            "  <url>",
+            f"    <loc>{xml_escape(loc)}</loc>",
+        ]
+        if lastmod:
+            lines.append(f"    <lastmod>{xml_escape(lastmod)}</lastmod>")
+        lines.append(f"    <changefreq>{freq}</changefreq>")
+        lines.append(f"    <priority>{prio}</priority>")
+        lines.append("  </url>")
+        blocks.append("\n".join(lines))
+
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(blocks)
+        + "\n</urlset>\n"
+    )
+    out_path = os.path.join(root_dir, "sitemap.xml")
+    atomic_write_text(out_path, xml)
+    return out_path
+

@@ -23,6 +23,7 @@ AI Radar 数据管道（860608.xyz）
 """
 
 import argparse
+import html
 import json
 import os
 import re
@@ -46,10 +47,12 @@ from tools.pipeline_common import (  # noqa: E402
     get_github_token,
     github_get_json,
     github_headers as _github_headers,
+    inject_html_block,
     load_index_dates,
     prune_archives,
     retry_after_seconds,
     rfc822 as _rfc822,
+    safe_http_url,
     validate_date,
 )
 
@@ -99,6 +102,51 @@ def write_rss(edition, out_path):
                   '    </item>']
     lines += ['  </channel>', '</rss>']
     atomic_write_text(out_path, "\n".join(lines) + "\n")
+
+
+def _clean_text(text, max_len=0):
+    s = re.sub(r"\s+", " ", html.unescape(str(text or ""))).strip()
+    if max_len and len(s) > max_len:
+        s = s[:max_len].rstrip() + "..."
+    return s
+
+
+def write_ssr_snapshot(edition, html_path):
+    """将当期核心内容同步至 index.html 的 SSR 爬虫快照区，供无 JS 爬虫与首屏读取。"""
+    cards = []
+    for p in (edition.get("papers") or [])[:12]:
+        cat = html.escape(_clean_text(p.get("category") or "AI 前沿"))
+        upvotes = int(p.get("upvotes") or 0)
+        href = html.escape(safe_http_url(p.get("arxiv_url") or p.get("hf_url")), quote=True)
+        title_en = _clean_text(p.get("title") or "")
+        title_main = _clean_text(p.get("title_zh") or title_en)
+        summary = _clean_text(p.get("summary_zh") or p.get("summary") or "", 380)
+        sub_html = f'<div class="card-sub-title">{html.escape(title_en)}</div>' if title_en else ""
+        cards.append(
+            f'<article class="bento-card">'
+            f'<div class="card-top-row"><span class="cat-tag">{cat}</span><span class="cat-tag">▲ {upvotes:,}</span></div>'
+            f'<h3 class="card-title"><a href="{href}" target="_blank" rel="noopener noreferrer">{html.escape(title_main)}</a></h3>'
+            f'{sub_html}'
+            f'<p class="card-summary">{html.escape(summary)}</p>'
+            f'</article>'
+        )
+    for label, key in (("Agent Skill", "skills"), ("MCP Server", "mcp")):
+        for r in (edition.get(key) or [])[:6]:
+            stars = int(r.get("stars") or 0)
+            href = html.escape(safe_http_url(r.get("url")), quote=True)
+            name = html.escape(_clean_text(r.get("full_name") or ""))
+            desc = html.escape(_clean_text(r.get("description_zh") or r.get("description") or "", 320))
+            cards.append(
+                f'<article class="bento-card">'
+                f'<div class="card-top-row"><span class="cat-tag">{label}</span><span class="cat-tag">★ {stars:,}</span></div>'
+                f'<h3 class="card-title"><a href="{href}" target="_blank" rel="noopener noreferrer">{name}</a></h3>'
+                f'<p class="card-summary">{desc}</p>'
+                f'</article>'
+            )
+    if not cards:
+        return False
+    inner = "\n" + "\n".join(cards) + "\n"
+    return inject_html_block(html_path, "<!-- SSR_SNAPSHOT_START -->", "<!-- SSR_SNAPSHOT_END -->", inner)
 
 # ---------------------------------------------------------------- 工具函数
 
@@ -589,8 +637,12 @@ def main():
             write_rss(edition, os.path.join(BASE_DIR, "rss.xml"))
         except Exception as e:  # noqa: BLE001
             print(f"  [warn] rss.xml 生成失败: {e}", file=sys.stderr)
+        try:
+            write_ssr_snapshot(edition, os.path.join(BASE_DIR, "index.html"))
+        except Exception as e:  # noqa: BLE001
+            print(f"  [warn] index.html SSR 快照同步失败: {e}", file=sys.stderr)
     else:
-        print(f"  [info] 历史日期补录 ({date_str} < {dates[0]})：保留现有 latest.json 与 rss.xml")
+        print(f"  [info] 历史日期补录 ({date_str} < {dates[0]})：保留现有 latest.json、rss.xml 与 SSR 快照")
 
     atomic_write_json(index_file, {"latest": dates[0], "updated_at": now_str, "dates": dates})
     removed = prune_archives(ARCHIVE_DIR, dates)

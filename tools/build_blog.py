@@ -26,7 +26,7 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-from tools.pipeline_common import TZ, atomic_write_text, rfc822  # noqa: E402
+from tools.pipeline_common import TZ, atomic_write_text, rfc822, update_sitemap_xml  # noqa: E402
 
 SITE_ORIGIN = "https://860608.xyz"
 BLOG_BASE_URL = f"{SITE_ORIGIN}/860608-blog"
@@ -1169,10 +1169,11 @@ def main():
     atomic_write_text(POSTS_JS_PATH, render_posts_js(posts))
     atomic_write_text(INDEX_HTML_PATH, render_index_html(posts))
     atomic_write_text(RSS_XML_PATH, render_rss_xml(posts))
+    update_sitemap_xml(ROOT_DIR, SITE_ORIGIN)
 
     print(
         f"构建完成：共 {len(posts)} 篇文章，清理旧目录 {removed} 个；"
-        f"已更新 archives/、assets/posts.js、index.html 与 rss.xml。"
+        f"已更新 archives/、assets/posts.js、index.html、rss.xml 与 sitemap.xml。"
     )
 
 

@@ -21,6 +21,7 @@
 """
 
 import argparse
+import html
 import json
 import os
 import re
@@ -44,10 +45,13 @@ from tools.pipeline_common import (  # noqa: E402
     get_github_token,
     github_get_json,
     github_headers as _github_headers,
+    inject_html_block,
     load_index_dates,
     prune_archives,
     retry_after_seconds,
     rfc822 as _rfc822,
+    safe_hex_color,
+    safe_http_url,
     validate_date,
 )
 
@@ -96,6 +100,44 @@ def write_rss(edition, out_path):
                   '    </item>']
     lines += ['  </channel>', '</rss>']
     atomic_write_text(out_path, "\n".join(lines) + "\n")
+
+
+def _clean_text(text, max_len=0):
+    s = re.sub(r"\s+", " ", html.unescape(str(text or ""))).strip()
+    if max_len and len(s) > max_len:
+        s = s[:max_len].rstrip() + "..."
+    return s
+
+
+def write_ssr_snapshot(edition, html_path):
+    """将当期 GitHub 日榜同步至 index.html 的 SSR 爬虫快照区。"""
+    daily = (edition.get("periods") or {}).get("daily") or []
+    if not daily:
+        return False
+    rows = []
+    for idx, repo in enumerate(daily[:15], 1):
+        rank = int(repo.get("rank") or idx)
+        href = html.escape(safe_http_url(repo.get("url")), quote=True)
+        name = html.escape(_clean_text(repo.get("full_name") or ""))
+        lang = html.escape(_clean_text(repo.get("language") or "—"))
+        color = safe_hex_color(repo.get("language_color"))
+        desc = html.escape(_clean_text(repo.get("description") or "", 360))
+        gain = int(repo.get("stars_period") or 0)
+        stars = int(repo.get("stars") or 0)
+        forks = int(repo.get("forks") or 0)
+        rows.append(
+            f'<div class="rank-row">'
+            f'<div class="rank-num">{rank:02d}</div>'
+            f'<div><a class="rank-repo-link" href="{href}" target="_blank" rel="noopener noreferrer">{name}</a>'
+            f'<div class="rank-lang-meta"><span class="swatch-dot" style="background:{color};"></span><span>{lang}</span></div></div>'
+            f'<div class="rank-desc-col">{desc}</div>'
+            f'<div class="rank-stat-col"><span class="gain-highlight">今日 +{gain:,}</span>'
+            f'<span style="color:var(--ink-600);">★ {stars:,} · ⑂ {forks:,}</span></div>'
+            f'<div class="rank-act-col"><a class="mini-pill-btn" href="{href}" target="_blank" rel="noopener noreferrer">↗</a></div>'
+            f'</div>'
+        )
+    inner = "\n" + "\n".join(rows) + "\n"
+    return inject_html_block(html_path, "<!-- SSR_SNAPSHOT_START -->", "<!-- SSR_SNAPSHOT_END -->", inner)
 
 LANG_COLORS = {
     "Python": "#3572A5", "TypeScript": "#3178C6", "JavaScript": "#f1e05a",
@@ -362,8 +404,12 @@ def main():
             write_rss(edition, os.path.join(BASE_DIR, "rss.xml"))
         except Exception as e:  # noqa: BLE001
             print(f"  [warn] rss.xml 生成失败: {e}", file=sys.stderr)
+        try:
+            write_ssr_snapshot(edition, os.path.join(BASE_DIR, "index.html"))
+        except Exception as e:  # noqa: BLE001
+            print(f"  [warn] index.html SSR 快照同步失败: {e}", file=sys.stderr)
     else:
-        print(f"  [info] 历史日期补录 ({date_str} < {dates[0]})：保留现有 latest.json 与 rss.xml")
+        print(f"  [info] 历史日期补录 ({date_str} < {dates[0]})：保留现有 latest.json、rss.xml 与 SSR 快照")
 
     atomic_write_json(index_file, {"latest": dates[0], "updated_at": now_str, "dates": dates})
     removed = prune_archives(ARCHIVE_DIR, dates)

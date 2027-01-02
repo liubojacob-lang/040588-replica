@@ -17,14 +17,14 @@
 
 | 路径 | 线上入口 | 说明 |
 | --- | --- | --- |
-| `/`（`index.html`, `data.js`, `assets/`） | `https://860608.xyz/` | 个人导航门户（`旅の栞 · 导航站`）：聚合搜索、首屏场景切换、Grimoire 书签库、5 卡片站点总览（`SG_SITES` 预览图规格 `900×521` RGB JPEG） |
+| `/`（`index.html`, `data.js`, `robots.txt`, `sitemap.xml`, `assets/`） | `https://860608.xyz/` | 个人导航门户（`旅の栞 · 导航站`）：聚合搜索、首屏场景切换、Grimoire 书签库、5 卡片站点总览（`SG_SITES` 预览图规格 `900×521` RGB JPEG），含 SEO `robots.txt`（屏蔽 `/test/`）与自动维护的 `sitemap.xml` |
 | `ai-radar/` | `https://860608.xyz/ai-radar/` | 每日 HuggingFace AI 论文、Agent Skills 与 MCP Server 雷达；含中英双语切换、30 张壁纸、8 首钢琴 BGM 自适应播放器与 `rss.xml` |
 | `860608-radar/` | `https://860608.xyz/860608-radar/` | GitHub Trending 日 / 周 / 月趋势雷达、语言分布与增长图表、`rss.xml` |
-| `860608-blog/` | `https://860608.xyz/860608-blog/` | 原创技术文章（`content/*.md` + `tools/build_blog.py` 自动生成 `archives/<slug>/`、`posts.js`、`index.html` 与 `rss.xml`） |
+| `860608-blog/` | `https://860608.xyz/860608-blog/` | 原创技术文章（`content/*.md` + `tools/build_blog.py` 自动生成 `archives/<slug>/`、`posts.js`、`index.html`、`rss.xml` 与 `sitemap.xml`） |
 | `sec/` | `https://860608.xyz/sec/` | AI 安全与 CVE 情报雷达：聚合 CISA KEV、GHSA、NVD、FIRST EPSS、arXiv（cs.CR/cs.AI），含首屏 `#ssr-sec-snapshot` 与 `rss.xml` |
-| `test/` | `https://860608.xyz/test/` | Three.js / WebGL 连续 3D 场景（当前已从各站导航与 Site Group 隐藏入口，目录保留可直链访问）：19 个 `.glb` 模型、PBR 贴图、昼夜切换与移动端折叠 HUD（`test/assets/mobile-hud.js`） |
-| `tools/` | — | `pipeline_common.py`（共享标准库工具）、`update_all.py`（三站统一更新入口）、`build_blog.py`（纯标准库博客静态生成脚本）、`gen_scenes.py`（程序化风景图生成） |
-| `.github/workflows/` | — | `deploy-pages.yml`（推送至 `main` 自动部署）与 `daily-update.yml`（每日 UTC 00:15 / 北京时间 08:15 自动抓取三站雷达数据、提交并触发部署） |
+| `test/` | `https://860608.xyz/test/` | Three.js / WebGL 连续 3D 场景（当前已从各站导航与 Site Group 隐藏入口，并在 `robots.txt` / `sitemap.xml` 排除索引，目录保留可直链访问）：19 个 `.glb` 模型、PBR 贴图、昼夜切换与移动端折叠 HUD（`test/assets/mobile-hud.js`） |
+| `tools/` | — | `pipeline_common.py`（共享标准库工具与 `sitemap.xml` / SSR 注入辅助）、`update_all.py`（三站默认并行统一更新入口，支持 `--sequential`）、`build_blog.py`（纯标准库博客静态生成脚本）、`gen_scenes.py`（程序化风景图生成） |
+| `.github/workflows/` | — | `deploy-pages.yml`（推送至 `main` 自动部署）与 `daily-update.yml`（每日 UTC 00:15 / 北京时间 08:15 自动并行抓取三站雷达数据、同步 SSR 快照与 `sitemap.xml`、提交并触发部署） |
 
 ### GitHub Actions 版本约定
 
@@ -61,7 +61,8 @@
 ### 3.3 零依赖数据管道
 
 - `tools/` 以及三个雷达子站的 `ai-radar/build_data.py`、`860608-radar/build_radar.py`、`sec/build_sec.py` 坚持仅使用 **Python 3 标准库**，不引入第三方 pip 依赖。
-- 管道遵循原子写入、空数据保护（默认拒绝异常空结果覆盖落盘）以及历史补录不覆盖 `latest.json` 与 `rss.xml`。
+- 管道遵循原子写入、空数据保护（默认拒绝异常空结果覆盖落盘）以及历史补录不覆盖 `latest.json`、`rss.xml` 与各站 `index.html` 的 SSR 爬虫快照。
+- `tools/update_all.py` 默认使用标准库 `ThreadPoolExecutor` 多站并行抓取，更新完成后自动刷新根目录 `sitemap.xml`（可用 `--sequential` 切回串行）。
 - `ai-radar/build_data.py` 输出每篇论文时必须包含 `rank` 字段（前端同时保留基于索引的兜底显示）。
 
 ### 3.4 移动端与响应式要点
