@@ -388,7 +388,6 @@ const BLOG_URL = getSiteUrl("blog", "./860608-blog/");
 const RADAR_URL = getSiteUrl("radar", "./860608-radar/");
 const AI_URL = getSiteUrl("ai", "./ai-radar/");
 const SEC_URL = getSiteUrl("sec", "./sec/");
-const TEST_URL = getSiteUrl("test", "./test/");
 
 const SG_SITES = [
   { key: "portal", name: "旅の栞 · 导航站", url: "./", thumb: "./assets/sitegroup/portal.jpg?v=20261231f", dir: "根目录", entry: "根 URL 总入口", fresh: "static" },
@@ -396,7 +395,6 @@ const SG_SITES = [
   { key: "radar", name: "开源趋势雷达", url: RADAR_URL, thumb: "./assets/sitegroup/radar.jpg?v=20261231f", dir: "860608-radar/", entry: "顶栏 Radar", fresh: joinSitePath(RADAR_URL, "data/index.json") },
   { key: "blog", name: "Aureole Journal · 博客", url: BLOG_URL, thumb: "./assets/sitegroup/blog.jpg?v=20261231f", dir: "860608-blog/", entry: "顶栏 Blog", fresh: "static" },
   { key: "sec", name: "AI 安全与 CVE 雷达", url: SEC_URL, thumb: "./assets/sitegroup/sec.jpg?v=20261231f", dir: "sec/", entry: "AI Radar 顶栏 AI Sec", fresh: joinSitePath(SEC_URL, "data/manifest.json") },
-  { key: "test", name: "连续 3D 世界", url: TEST_URL, thumb: "./assets/sitegroup/test.jpg?v=20261231f", dir: "test/", entry: "直连 URL", fresh: "static" },
 ];
 function renderSiteGroup() {
   $("sgGrid").innerHTML = SG_SITES.map((s) => `

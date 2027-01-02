@@ -17,12 +17,12 @@
 
 | 路径 | 线上入口 | 说明 |
 | --- | --- | --- |
-| `/`（`index.html`, `data.js`, `assets/`） | `https://860608.xyz/` | 个人导航门户（`旅の栞 · 导航站`）：聚合搜索、Grimoire 书签库、风景壁纸画廊、6 卡片站点总览（`SG_SITES` 预览图规格 `900×521` RGB JPEG） |
+| `/`（`index.html`, `data.js`, `assets/`） | `https://860608.xyz/` | 个人导航门户（`旅の栞 · 导航站`）：聚合搜索、Grimoire 书签库、风景壁纸画廊、5 卡片站点总览（`SG_SITES` 预览图规格 `900×521` RGB JPEG） |
 | `ai-radar/` | `https://860608.xyz/ai-radar/` | 每日 HuggingFace AI 论文、Agent Skills 与 MCP Server 雷达；含中英双语切换、30 张壁纸、8 首钢琴 BGM 自适应播放器与 `rss.xml` |
 | `860608-radar/` | `https://860608.xyz/860608-radar/` | GitHub Trending 日 / 周 / 月趋势雷达、语言分布与增长图表、`rss.xml` |
 | `860608-blog/` | `https://860608.xyz/860608-blog/` | 原创技术文章（`content/*.md` + `tools/build_blog.py` 自动生成 `archives/<slug>/`、`posts.js`、`index.html` 与 `rss.xml`） |
 | `sec/` | `https://860608.xyz/sec/` | AI 安全与 CVE 情报雷达：聚合 CISA KEV、GHSA、NVD、FIRST EPSS、arXiv（cs.CR/cs.AI），含首屏 `#ssr-sec-snapshot` 与 `rss.xml` |
-| `test/` | `https://860608.xyz/test/` | Three.js / WebGL 连续 3D 场景：19 个 `.glb` 模型、PBR 贴图、昼夜切换与移动端折叠 HUD（`test/assets/mobile-hud.js`） |
+| `test/` | `https://860608.xyz/test/` | Three.js / WebGL 连续 3D 场景（当前已从各站导航与 Site Group 隐藏入口，目录保留可直链访问）：19 个 `.glb` 模型、PBR 贴图、昼夜切换与移动端折叠 HUD（`test/assets/mobile-hud.js`） |
 | `tools/` | — | `pipeline_common.py`（共享标准库工具）、`update_all.py`（三站统一更新入口）、`build_blog.py`（纯标准库博客静态生成脚本）、`gen_scenes.py`（程序化风景图生成） |
 | `.github/workflows/` | — | `deploy-pages.yml`（推送至 `main` 自动部署）与 `daily-update.yml`（每日 UTC 00:15 / 北京时间 08:15 自动抓取三站雷达数据、提交并触发部署） |
 
@@ -44,8 +44,8 @@
 
 修改任何 CSS / JS / 图片资源后，务必同步更新对应 HTML 中的 `?v=...` 查询参数，防止桌面与 iOS Safari 命中旧缓存。当前最新参数：
 
-- `index.html`：`styles.css?v=20261231m`、`app.js?v=20270101a`、`data.js?v=20261231e`
-- `ai-radar/index.html`：`styles.css?v=20261231m`、`app.js?v=20270101a`
+- `index.html`：`styles.css?v=20261231m`、`app.js?v=20270102a`、`data.js?v=20261231e`
+- `ai-radar/index.html`：`styles.css?v=20261231m`、`app.js?v=20270102a`
 - `860608-blog/`：`styles.css?v=20270101a`、`posts.js?v=20261231h`、`app.js?v=20270101b`、`article.js?v=20270101b`
 - `860608-radar/`、`sec/`：`styles.css?v=20261231m`、`app.js?v=20270101a`
 - `test/`：`index-CfgQ8tVW.css?v=20261231k`、`mobile-hud.js?v=20261231d`

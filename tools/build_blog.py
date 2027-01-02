@@ -470,7 +470,6 @@ def render_header(total_posts, prefix="./", is_article=False):
               <a class="nav-dd-item" href="{root_prefix}860608-radar/" role="menuitem"><span>GitHub 趋势雷达</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
               <a class="nav-dd-item" href="{root_prefix}ai-radar/" role="menuitem"><span>AI 论文与 Skills 雷达</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
               <a class="nav-dd-item" href="{root_prefix}sec/" role="menuitem"><span>AI 安全与 CVE 雷达</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
-              <a class="nav-dd-item" href="{root_prefix}test/" role="menuitem"><span>连续 3D 世界</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
               <div class="nav-dd-divider" role="separator"></div>
               <a class="nav-dd-item" href="{prefix}rss.xml" role="menuitem"><span>RSS 订阅</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
             </div>
@@ -494,7 +493,6 @@ def render_header(total_posts, prefix="./", is_article=False):
             <a class="nav-dd-item" href="{root_prefix}860608-radar/" role="menuitem"><span>GitHub 趋势雷达</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
             <a class="nav-dd-item" href="{root_prefix}ai-radar/" role="menuitem"><span>AI 论文与 Skills 雷达</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
             <a class="nav-dd-item" href="{root_prefix}sec/" role="menuitem"><span>AI 安全与 CVE 雷达</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
-            <a class="nav-dd-item" href="{root_prefix}test/" role="menuitem"><span>连续 3D 世界</span><span class="nav-dd-arrow" aria-hidden="true">↗</span></a>
           </nav>
         </div>
       </div>
@@ -553,7 +551,6 @@ def render_footer(total_posts, prefix="./", is_article=False):
               <a href="{root_prefix}860608-radar/">GitHub 趋势雷达 ↗</a>
               <a href="{root_prefix}ai-radar/">AI 论文与 Skills 雷达 ↗</a>
               <a href="{root_prefix}sec/">AI 安全与 CVE 雷达 ↗</a>
-              <a href="{root_prefix}test/">连续 3D 世界 ↗</a>
               <a href="{prefix}rss.xml">RSS 订阅 ↗</a>
             </div>
           </div>
