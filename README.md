@@ -14,7 +14,7 @@
 | **旅の栞 · 导航站** | `/` | [进入导航站](https://860608.xyz/) | 站点群总入口，聚合搜索引擎、魔导书书签、壁纸画廊与站点群实时探测（`data.js` 驱动） |
 | **AI Radar · 智讯雷达** | `ai-radar/` | [进入 AI 雷达](https://860608.xyz/ai-radar/) | 每日精选 HuggingFace AI 论文、Agent Skills 与 MCP 生态项目（`python3 ai-radar/build_data.py`） |
 | **Aureole Radar · 开源趋势** | `860608-radar/` | [进入趋势雷达](https://860608.xyz/860608-radar/) | GitHub Trending 日 / 周 / 月趋势榜单、语言分布与增长可视化（`python3 860608-radar/build_radar.py`） |
-| **Aureole Journal · 技术手记** | `860608-blog/` | [进入技术博客](https://860608.xyz/860608-blog/) | 39 篇深度技术文章（大模型推理、量化、Agent 与 AI 安全），支持专题筛选与全文检索 |
+| **Aureole Journal · 技术手记** | `860608-blog/` | [进入技术博客](https://860608.xyz/860608-blog/) | 8 篇原创技术文章（大模型推理、量化、Agent 与 AI 安全），支持专题筛选与全文检索（`python3 tools/build_blog.py`） |
 | **AI 安全与 CVE 雷达** | `sec/` | [进入安全雷达](https://860608.xyz/sec/) | 每日聚合 CISA KEV、GHSA、NVD、FIRST EPSS 与 arXiv AI 安全论文（`python3 sec/build_sec.py`） |
 | **连续 3D 世界** | `test/` | [进入 3D 世界](https://860608.xyz/test/) | 基于 WebGL 的连续 3D 大陆漫游体验，含 19 个 GLB 建筑模型、PBR 贴图与昼夜切换 |
 
@@ -97,10 +97,10 @@ python3 sec/build_sec.py              # CISA KEV + GHSA + NVD + EPSS + arXiv
 │   └── scenes/alt/             # tools/gen_scenes.py 生成的原创程序化风景图
 ├── ai-radar/                   # AI 论文与 Skills 雷达（含 build_data.py、data/、rss.xml）
 ├── 860608-radar/               # GitHub 开源趋势雷达（含 build_radar.py、data/、rss.xml）
-├── 860608-blog/                # 技术博客（首页、rss.xml、39 篇 archives/<slug>/）
+├── 860608-blog/                # 技术博客（首页、rss.xml、content/*.md 源码与自动生成的 archives/<slug>/）
 ├── sec/                        # AI 安全与 CVE 雷达（含 build_sec.py、data/、rss.xml）
 ├── test/                       # 连续 3D 世界（WebGL 入口、GLB 模型、PBR 贴图与字体）
-├── tools/                      # 统一更新入口、公共管道工具与程序化场景生成脚本
+├── tools/                      # 统一更新入口、公共管道工具、build_blog.py 与程序化场景生成脚本
 └── .github/workflows/          # 每日自动抓取与 GitHub Pages 部署流水线
 ```
 
