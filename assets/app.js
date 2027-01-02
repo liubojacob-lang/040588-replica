@@ -313,7 +313,7 @@ function applyChapterFilter() {
 // ---------------- 01 Waypoints：路标列表 ----------------
 function renderWaypointList() {
   $("waypointList").innerHTML = cfg.bookmarks.map((g) => `
-    <a class="waypoint-item" href="#grimoire">
+    <a class="waypoint-item" href="#grimoire" data-waypoint-chap="${esc(g.id)}">
       <span class="wp-code">${esc(g.code)}</span>
       ${esc(g.cn)}
       <span class="wp-en">${esc(g.group)}</span>
@@ -755,6 +755,20 @@ function bindEvents() {
     renderCatPills();
     applyChapterFilter();
   });
+
+  // 01 Waypoints 路标点击：自动切到对应书签分类
+  const waypointListEl = $("waypointList");
+  if (waypointListEl) {
+    waypointListEl.addEventListener("click", (e) => {
+      const item = e.target.closest("[data-waypoint-chap]");
+      if (!item) return;
+      activeChapter = item.dataset.waypointChap;
+      filterText = "";
+      if ($("inlineFilter")) $("inlineFilter").value = "";
+      renderCatPills();
+      applyChapterFilter();
+    });
+  }
 
   // 内联筛选（磨砂玻璃搜索框）
   $("inlineFilter").addEventListener("input", (e) => {
