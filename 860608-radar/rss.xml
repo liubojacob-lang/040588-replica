@@ -6,111 +6,111 @@
     <atom:link href="https://860608.xyz/860608-radar/rss.xml" rel="self" type="application/rss+xml" />
     <description>每日自动同步 GitHub Trending 日榜、周榜、月榜与多维度趋势分析。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Sat, 02 Jan 2027 12:03:44 +0800</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 14:34:39 +0800</lastBuildDate>
     <item>
       <title>#01 physicsdolphin/nv-uefi-unlocker (+1,564 ★)</title>
       <link>https://github.com/physicsdolphin/nv-uefi-unlocker</link>
       <guid isPermaLink="false">radar-2027-01-02-physicsdolphin/nv-uefi-unlocker</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:44 +0800</pubDate>
-      <description>[Rust] ★ 9,825 (+1,564 today) — UEFI pre-driver NVIDIA GPU unlocker ( SS+rebar+GPC/TPC etc.) for Windows Linux Hackintosh and all EFI-bootable system (Rust): SEC2 scrubber -&amp;gt; FWSEC/WPR2 -&amp;gt; signed Booter -&amp;gt; general-purpose arbitrary-PLM-attack falcgen-payload. Verified on most RTX 20 30 40 &amp;</description>
+      <pubDate>Sat, 02 Jan 2027 14:34:39 +0800</pubDate>
+      <description>[Rust] ★ 9,992 (+1,564 today) — UEFI pre-driver NVIDIA GPU unlocker ( SS+rebar+GPC/TPC etc.) for Windows Linux Hackintosh and all EFI-bootable system (Rust): SEC2 scrubber -&amp;gt; FWSEC/WPR2 -&amp;gt; signed Booter -&amp;gt; general-purpose arbitrary-PLM-attack falcgen-payload. Verified on most RTX 20 30 40 &amp;</description>
     </item>
     <item>
       <title>#02 mattpocock/skills (+1,051 ★)</title>
       <link>https://github.com/mattpocock/skills</link>
       <guid isPermaLink="false">radar-2027-01-02-mattpocock/skills</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:44 +0800</pubDate>
-      <description>[Shell] ★ 365,026 (+1,051 today) — Skills for Real Engineers. Straight from my .agents directory.</description>
+      <pubDate>Sat, 02 Jan 2027 14:34:39 +0800</pubDate>
+      <description>[Shell] ★ 365,182 (+1,051 today) — Skills for Real Engineers. Straight from my .agents directory.</description>
     </item>
     <item>
       <title>#03 firecrawl/firecrawl (+909 ★)</title>
       <link>https://github.com/firecrawl/firecrawl</link>
       <guid isPermaLink="false">radar-2027-01-02-firecrawl/firecrawl</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:44 +0800</pubDate>
-      <description>[TypeScript] ★ 228,470 (+909 today) — Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else.</description>
+      <pubDate>Sat, 02 Jan 2027 14:34:39 +0800</pubDate>
+      <description>[TypeScript] ★ 228,603 (+909 today) — Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else.</description>
     </item>
     <item>
       <title>#04 t8y2/motty (+124 ★)</title>
       <link>https://github.com/t8y2/motty</link>
       <guid isPermaLink="false">radar-2027-01-02-t8y2/motty</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:44 +0800</pubDate>
-      <description>[Go] ★ 7,010 (+124 today) — SSH, SFTP, port forwarding, VNC/RDP, AI assistant and MCP in one native window — Go desktop app on Viva, no webview. Also runs in a browser via Docker.</description>
+      <pubDate>Sat, 02 Jan 2027 14:34:39 +0800</pubDate>
+      <description>[Go] ★ 7,078 (+124 today) — SSH, SFTP, port forwarding, VNC/RDP, AI assistant and MCP in one native window — Go desktop app on Viva, no webview. Also runs in a browser via Docker.</description>
     </item>
     <item>
       <title>#05 AlexsJones/llmfit (+45 ★)</title>
       <link>https://github.com/AlexsJones/llmfit</link>
       <guid isPermaLink="false">radar-2027-01-02-AlexsJones/llmfit</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:44 +0800</pubDate>
-      <description>[Rust] ★ 42,529 (+45 today) — Hundreds of models &amp;amp; providers. One command to find what runs on your hardware.</description>
+      <pubDate>Sat, 02 Jan 2027 14:34:39 +0800</pubDate>
+      <description>[Rust] ★ 42,571 (+45 today) — Hundreds of models &amp;amp; providers. One command to find what runs on your hardware.</description>
     </item>
     <item>
       <title>#06 OpenBMB/MiniCPM-o (+362 ★)</title>
       <link>https://github.com/OpenBMB/MiniCPM-o</link>
       <guid isPermaLink="false">radar-2027-01-02-OpenBMB/MiniCPM-o</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:44 +0800</pubDate>
-      <description>[Python] ★ 28,410 (+362 today) — See, listen, and speak while thinking and acting.</description>
+      <pubDate>Sat, 02 Jan 2027 14:34:39 +0800</pubDate>
+      <description>[Python] ★ 28,442 (+362 today) — See, listen, and speak while thinking and acting.</description>
     </item>
     <item>
       <title>#07 KeygraphHQ/shannon (+444 ★)</title>
       <link>https://github.com/KeygraphHQ/shannon</link>
       <guid isPermaLink="false">radar-2027-01-02-KeygraphHQ/shannon</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:44 +0800</pubDate>
-      <description>[TypeScript] ★ 56,522 (+444 today) — Shannon is an AI pentester for web applications and APIs. It analyzes your source code, identifies attack vectors, and executes real exploits to prove vulnerabilities before they reach production.</description>
+      <pubDate>Sat, 02 Jan 2027 14:34:39 +0800</pubDate>
+      <description>[TypeScript] ★ 56,564 (+444 today) — Shannon is an AI pentester for web applications and APIs. It analyzes your source code, identifies attack vectors, and executes real exploits to prove vulnerabilities before they reach production.</description>
     </item>
     <item>
       <title>#08 soxoj/maigret (+684 ★)</title>
       <link>https://github.com/soxoj/maigret</link>
       <guid isPermaLink="false">radar-2027-01-02-soxoj/maigret</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:44 +0800</pubDate>
-      <description>[Python] ★ 43,855 (+684 today) — 🕵️‍♂️ Collect a dossier on a person by username from 30K websites</description>
+      <pubDate>Sat, 02 Jan 2027 14:34:39 +0800</pubDate>
+      <description>[Python] ★ 43,936 (+684 today) — 🕵️‍♂️ Collect a dossier on a person by username from 30K websites</description>
     </item>
     <item>
       <title>#09 google/osv-scanner (+144 ★)</title>
       <link>https://github.com/google/osv-scanner</link>
       <guid isPermaLink="false">radar-2027-01-02-google/osv-scanner</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:44 +0800</pubDate>
-      <description>[Go] ★ 12,695 (+144 today) — Vulnerability scanner written in Go which uses the data provided by https://osv.dev</description>
+      <pubDate>Sat, 02 Jan 2027 14:34:39 +0800</pubDate>
+      <description>[Go] ★ 12,732 (+144 today) — Vulnerability scanner written in Go which uses the data provided by https://osv.dev</description>
     </item>
     <item>
       <title>#10 LadybirdBrowser/ladybird (+161 ★)</title>
       <link>https://github.com/LadybirdBrowser/ladybird</link>
       <guid isPermaLink="false">radar-2027-01-02-LadybirdBrowser/ladybird</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:44 +0800</pubDate>
-      <description>[Rust] ★ 73,665 (+161 today) — Truly independent web browser</description>
+      <pubDate>Sat, 02 Jan 2027 14:34:39 +0800</pubDate>
+      <description>[Rust] ★ 73,705 (+161 today) — Truly independent web browser</description>
     </item>
     <item>
       <title>#11 unslothai/unsloth (+200 ★)</title>
       <link>https://github.com/unslothai/unsloth</link>
       <guid isPermaLink="false">radar-2027-01-02-unslothai/unsloth</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:44 +0800</pubDate>
-      <description>[Python] ★ 86,651 (+200 today) — Run and train LLMs and diffusion models locally. Supports GGUF, MLX, Qwen4, DeepSeek-V4.1, Gemma 4, FLUX and more.</description>
+      <pubDate>Sat, 02 Jan 2027 14:34:39 +0800</pubDate>
+      <description>[Python] ★ 86,691 (+200 today) — Run and train LLMs and diffusion models locally. Supports GGUF, MLX, Qwen4, DeepSeek-V4.1, Gemma 4, FLUX and more.</description>
     </item>
     <item>
       <title>#12 huggingface/speech-to-speech (+195 ★)</title>
       <link>https://github.com/huggingface/speech-to-speech</link>
       <guid isPermaLink="false">radar-2027-01-02-huggingface/speech-to-speech</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:44 +0800</pubDate>
-      <description>[Python] ★ 14,821 (+195 today) — Build voice agents with open-source models</description>
+      <pubDate>Sat, 02 Jan 2027 14:34:39 +0800</pubDate>
+      <description>[Python] ★ 14,880 (+195 today) — Build voice agents with open-source models</description>
     </item>
     <item>
       <title>#13 hatchet-dev/hatchet (+309 ★)</title>
       <link>https://github.com/hatchet-dev/hatchet</link>
       <guid isPermaLink="false">radar-2027-01-02-hatchet-dev/hatchet</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:44 +0800</pubDate>
-      <description>[Go] ★ 9,190 (+309 today) — 🪓 An orchestration engine for background tasks, AI agents, and durable workflows</description>
+      <pubDate>Sat, 02 Jan 2027 14:34:39 +0800</pubDate>
+      <description>[Go] ★ 9,220 (+309 today) — 🪓 An orchestration engine for background tasks, AI agents, and durable workflows</description>
     </item>
     <item>
       <title>#14 NVIDIA/SkillEvaluator (+177 ★)</title>
       <link>https://github.com/NVIDIA/SkillEvaluator</link>
       <guid isPermaLink="false">radar-2027-01-02-NVIDIA/SkillEvaluator</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:44 +0800</pubDate>
-      <description>[Python] ★ 5,973 (+177 today) — Multi-tier framework for evaluating AI agent skills and plugins with quality gates, security scanning, harness compatibility checks, semantic overlap detection, synthetic evaluation dataset generation, and live agent evaluation that measures how skills affect agent be</description>
+      <pubDate>Sat, 02 Jan 2027 14:34:39 +0800</pubDate>
+      <description>[Python] ★ 6,040 (+177 today) — Multi-tier framework for evaluating AI agent skills and plugins with quality gates, security scanning, harness compatibility checks, semantic overlap detection, synthetic evaluation dataset generation, and live agent evaluation that measures how skills affect agent be</description>
     </item>
     <item>
       <title>#15 DavidHDev/react-bits (+397 ★)</title>
       <link>https://github.com/DavidHDev/react-bits</link>
       <guid isPermaLink="false">radar-2027-01-02-DavidHDev/react-bits</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:44 +0800</pubDate>
-      <description>[JavaScript] ★ 56,816 (+397 today) — The largest open-source library of animated, interactive, and customizable React &amp;amp; Next.js components for building standout web products and experiences. Built for humans and AI agents.</description>
+      <pubDate>Sat, 02 Jan 2027 14:34:39 +0800</pubDate>
+      <description>[JavaScript] ★ 56,920 (+397 today) — The largest open-source library of animated, interactive, and customizable React &amp;amp; Next.js components for building standout web products and experiences. Built for humans and AI agents.</description>
     </item>
   </channel>
 </rss>

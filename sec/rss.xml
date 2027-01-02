@@ -6,26 +6,26 @@
     <atom:link href="https://860608.xyz/sec/rss.xml" rel="self" type="application/rss+xml" />
     <description>每日聚合 CISA KEV、GHSA、NVD 高危通告、FIRST EPSS 与 arXiv AI 安全论文。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Sat, 02 Jan 2027 12:11:54 +0800</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 14:37:48 +0800</lastBuildDate>
     <item>
       <title>[CRITICAL] sglang：SGLang：通过分布式权重传输端点进行未经身份验证的模型权重泄露和篡改（CVE-2026-15978）</title>
       <link>https://github.com/advisories/GHSA-cpqq-22v3-2wfm</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-15978</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS</description>
     </item>
     <item>
       <title>[CRITICAL] @circleci/mcp-server-circleci：CircleCI MCP 服务器：当请求身份验证被禁用时，远程传输服务于未经验证的非浏览器客户端（主机/源绕过）</title>
       <link>https://github.com/advisories/GHSA-xv5j-cwgj-22r4</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-95858</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS</description>
     </item>
     <item>
       <title>[CRITICAL] github.com/kubeflow/hub：Kubeflow模型注册表通过过于宽泛的Istio授权策略允许跨租户访问</title>
       <link>https://github.com/advisories/GHSA-r7g8-78wq-m666</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-63631</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>## Summary
 
 The Kubeflow Model Registry core REST server performs no authentication or authorization of its own. It never reads the caller identity; the only Authorization reference anywhere in the server is a CORS allowlist. Tenancy is meant to be enforced by deploying one Model Registry per profil</description>
@@ -34,77 +34,77 @@ The Kubeflow Model Registry core REST server performs no authentication or autho
       <title>[CRITICAL] @enclave-vm/core：飞地：通过@enclave-vm/core中膜后的主机域函数实现沙盒逃逸</title>
       <link>https://github.com/advisories/GHSA-7h2h-f5h3-mjg5</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-129311</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS</description>
     </item>
     <item>
       <title>[CRITICAL] @circleci/mcp-server-circleci：CircleCI MCP 服务器：run_evaluation_tests 中的未经验证命令注入导致 CircleCI Runner 中出现 RCE</title>
       <link>https://github.com/advisories/GHSA-m9x7-h9px-p447</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-95856</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS</description>
     </item>
     <item>
       <title>[CRITICAL] @circleci/mcp-server-circleci：CircleCI MCP 服务器：DNS 重新绑定允许使用服务器持有的 PAT 调用 MCP 工具</title>
       <link>https://github.com/advisories/GHSA-jwj7-74jh-p5c4</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-95855</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS</description>
     </item>
     <item>
       <title>[CRITICAL] @enclave-vm/core：Enclave：@enclave-vm/core 中的保护机制故障</title>
       <link>https://github.com/advisories/GHSA-r2vf-x7cg-3g52</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-103934</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS</description>
     </item>
     <item>
       <title>[CRITICAL] enclave-vm：Enclave：沙盒逃逸 - return-value sanitizer 通过 Proxy .map() 泄露主机回调</title>
       <link>https://github.com/advisories/GHSA-6mpw-63xj-mghh</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-85283</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS</description>
     </item>
     <item>
       <title>[CRITICAL] Halo Service Solutions HaloPSA 使用备用路径或通道绕过身份验证漏洞</title>
       <link>https://nvd.nist.gov/vuln/detail/CVE-2026-160777</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-160777</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>Halo Service Solutions HaloPSA 的 /api/Tickets 端点存在使用备用路径或通道绕过身份验证的漏洞，未经验证的攻击者可借此访问受信任的工单导入功能，并以 HaloPSA 数据库登录身份执行由攻击者控制的 SQL 操作。这可用于创建管理员API应用程序、重置管理员密码以及删除工单。</description>
     </item>
     <item>
-      <title>[HIGH] 使用备用路径或通道绕过 Trellix HX 控制台身份验证的漏洞</title>
+      <title>[CRITICAL] 使用备用路径或通道绕过 Trellix HX 控制台身份验证的漏洞</title>
       <link>https://nvd.nist.gov/vuln/detail/CVE-2026-107105</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-107105</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>Trellix HX Console 存在使用备用路径或通道绕过身份验证的漏洞。能够通过网络访问受影响 HX Console 的未经验证的远程攻击者可能会发送精心编制的数据，以绕过应用程序授权控制并将任意文件上传到安全内容更新目录。此漏洞可与 CVE-2026-107101 和 CVE-2026-13403 串联。</description>
     </item>
     <item>
       <title>[HIGH] Broadcom VMware vCenter 操作系统命令注入漏洞</title>
       <link>https://nvd.nist.gov/vuln/detail/CVE-2026-149566</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-149566</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>Broadcom VMware vCenter 的 sendmail 工作流中存在操作系统命令注入漏洞，该漏洞允许具有管理权限和网络访问权限的已认证攻击者在 vCenter 上执行任意命令。</description>
     </item>
     <item>
       <title>[CRITICAL] Trellix HX Console 服务器端请求伪造漏洞</title>
       <link>https://nvd.nist.gov/vuln/detail/CVE-2026-13403</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-13403</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>Trellix HX Console 在未经验证的 PDF 生成端点中存在服务器端请求伪造漏洞。未经身份验证的远程攻击者可以提供任意代码查询参数，从而引发服务端请求并允许执行任意命令。此漏洞可与 CVE-2026-107101 和 CVE-2026-107105 串联。</description>
     </item>
     <item>
       <title>[CRITICAL] 通过欺骗绕过 Trellix HX 控制台身份验证的漏洞</title>
       <link>https://nvd.nist.gov/vuln/detail/CVE-2026-107101</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-107101</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>Trellix HX Console 存在通过欺骗绕过身份验证的漏洞，该漏洞由不当的主机标头验证所致。未经身份验证的远程攻击者可以注入精心编制的 Host 标头，从而绕过身份验证并访问受保护的信息。此漏洞可与 CVE-2026-107105 和 CVE-2026-13403 串联。</description>
     </item>
     <item>
       <title>[CRITICAL] PaperCut NG/MF 弱身份验证漏洞</title>
       <link>https://nvd.nist.gov/vuln/detail/CVE-2026-94182</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-94182</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>PaperCut NG/MF 的 Release Station XML-RPC 功能存在一个弱身份验证漏洞，该漏洞可能允许未经身份验证的远程攻击者获取有效的身份验证令牌并访问受保护的应用程序功能。</description>
     </item>
     <item>
@@ -113,7 +113,7 @@ The Kubeflow Model Registry core REST server performs no authentication or autho
 xdp：根据数据而非片段确定零拷贝skb的大小</title>
       <link>https://nvd.nist.gov/vuln/detail/CVE-2026-157741</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-157741</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>以下漏洞已在Linux内核中得到A修复：
 
 xdp：根据数据而非帧大小确定零拷贝 skb 的大小
@@ -129,7 +129,7 @@ xdp_build_skb_from_zc() 将 XSk 缓冲区的帧大小赋予 skb 头部，
 ipv4：对于从未使用的 IPv6 套接字，忽略 ICMP 错误</title>
       <link>https://nvd.nist.gov/vuln/detail/CVE-2026-157840</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-157840</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>以下漏洞已在Linux内核中得到A修复：
 
 ipv4：对于从不发送 IPv4 的 IPv6 套接字，忽略 ICMP 错误
@@ -143,28 +143,28 @@ tcp_v4_err() 和 udp_err() 通过 IPv4 地址字段查找发送了被引用
       <title>[CRITICAL] jiuwenswarm 至 0</title>
       <link>https://nvd.nist.gov/vuln/detail/CVE-2026-162065</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-162065</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>截至0.2.11版本的jiuwenswarm在JiuwenBox沙盒服务器中存在缺少身份验证的漏洞，该服务器监听所有接口，并在未设置JIUWENBOX_API_TOKEN时跳过令牌检查。未经身份验证的攻击者可以调用/api/v1/sandboxes路由来管理沙盒、传输文件，并通过exec端点执行任意命令。</description>
     </item>
     <item>
       <title>[CRITICAL] 已在 TRENDnet TEW-673GRU 1 中发现一个漏洞。</title>
       <link>https://nvd.nist.gov/vuln/detail/CVE-2026-161531</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-161531</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>已在 TRENDnet TEW-673GRU 1.00B40 中发现一个漏洞。受影响的元素是组件 httpd HNAP 处理程序的未知函数。此操纵会导致缺少授权。攻击可能被远程利用。该漏洞已被公之于众，并可能被利用。TRENDnet确认，TEW-673GRU自2012年起已停产，他们无法</description>
     </item>
     <item>
       <title>[CRITICAL] 在 Star Micronics TSP100（截至 20261202）中发现了一个缺陷</title>
       <link>https://nvd.nist.gov/vuln/detail/CVE-2026-161538</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-161538</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>在 Star Micronics TSP100（最高版本为 20261202）中发现了一个漏洞。受此问题影响的是 Telnet 服务/Web 管理界面组件的某些未知功能。这种操纵会导致硬编码凭据。攻击可以远程发起。该漏洞利用方式已发布，可能会被使用。已就此漏洞披露提前联系过该厂商，但该厂商未作任何回复。</description>
     </item>
     <item>
       <title>[CRITICAL] 在 Mercury B360G 1 中发现了一个漏洞</title>
       <link>https://nvd.nist.gov/vuln/detail/CVE-2026-161581</link>
       <guid isPermaLink="false">sec-2027-01-02-CVE-2026-161581</guid>
-      <pubDate>Sat, 02 Jan 2027 12:11:54 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:37:48 +0800</pubDate>
       <description>在 Mercury B360G 1.0.5 Build 20241220 Rel.16619 中发现了一个漏洞。受影响的是组件Dms Web Management Daemon的函数uhttpdSetPassword。对参数Password的操纵会导致授权不正确。可能存在远程利用该攻击的情况。已就此漏洞披露提前联系供应商，但供应商未作任何回复。</description>
     </item>
   </channel>

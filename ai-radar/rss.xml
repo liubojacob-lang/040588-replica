@@ -6,12 +6,12 @@
     <atom:link href="https://860608.xyz/ai-radar/rss.xml" rel="self" type="application/rss+xml" />
     <description>每日精选 AI 前沿论文、Agent Skills 与 MCP 生态双语速览。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Sat, 02 Jan 2027 12:03:26 +0800</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 14:34:14 +0800</lastBuildDate>
     <item>
       <title>[Paper] 成功但幸运：机器人演示的无政策性体检和维修</title>
       <link>https://arxiv.org/abs/2612.36489</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.36489</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>训练与微调</category>
       <description>模仿学习数据集记录的是示范是否成功，而不是在物体略微变重或接触面变得更光滑时，这种成功是否仍然成立。由于此类物理偏差在操作中司空见惯，因此脆弱</description>
     </item>
@@ -19,7 +19,7 @@
       <title>[Paper] MatDuet：从生成式视频模型中提取自主性程序化材质</title>
       <link>https://arxiv.org/abs/2612.49288</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.49288</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>多模态与视觉</category>
       <description>程序化材质是可编辑的程序，能够以任意分辨率生成表面外观，但编写这些程序需要丰富的专业知识。自动生成过程材质是一个具有挑战性的问题，既涉及离散</description>
     </item>
@@ -27,7 +27,7 @@
       <title>[Paper] ACGaussian：用于 3D 高斯溅射的图集压缩对象语义</title>
       <link>https://arxiv.org/abs/2612.41929</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.41929</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>多模态与视觉</category>
       <description>语义 3D 高斯溅射 (3DGS) 将高维特征附加到高斯基元上，但也带来了诸如过高存储开销和有限传输带宽等严峻挑战。现有的紧致场方法</description>
     </item>
@@ -35,7 +35,7 @@
       <title>[Paper] 记忆可能导致遗忘，也应该如此：大语言模型中针对前摄干扰的检索诱导抑制</title>
       <link>https://arxiv.org/abs/2612.48018</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.48018</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>大模型与推理</category>
       <description>当文本中的事实发生变化时，语言模型应该给出最新的值，但它通常会给出旧的值。事实变更的频率越高，这种前摄干扰就越严重，提示几乎没有帮助。人类记忆</description>
     </item>
@@ -43,7 +43,7 @@
       <title>[Paper] ABForge：从验证目标到受控消融设计，推进大语言模型中的实验推理</title>
       <link>https://arxiv.org/abs/2612.49973</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.49973</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>大模型与推理</category>
       <description>消融研究旨在测试方法中哪些组成部分对结果起决定性作用。设计一项消融研究需要做出两个决定：测试什么，以及如何通过仅改变目标因素的对照比较来进行测试。我们制定了这些</description>
     </item>
@@ -51,7 +51,7 @@
       <title>[Paper] MetaEnv：学习构建一个原生于智能体的世界</title>
       <link>https://arxiv.org/abs/2612.39189</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.39189</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>Agent 与编排</category>
       <description>虽然许多人工智能体研究都探讨人工智能体如何适应现实世界，但现实世界并不一定适合人工智能体。我们提出了一种替代观点，即世界本身可以进行调整，以更好地支持人工智能体。我们</description>
     </item>
@@ -59,7 +59,7 @@
       <title>[Paper] ReconViaGen-Agent：增强可编辑场景重建的开放权重 VLM</title>
       <link>https://arxiv.org/abs/2612.48539</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.48539</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>多模态与视觉</category>
       <description>编码代理可以将室内场景重建为可执行程序，其中每个物体、材质和光源都仍可编辑。然而，在几何精度方面，开放权重视觉-语言模型（VLM）仍落后于封闭模型。编码</description>
     </item>
@@ -67,7 +67,7 @@
       <title>[Paper] ARM-FAT：用于对抗对抗性攻击的自适应顶点混合联邦对抗性训练</title>
       <link>https://arxiv.org/abs/2612.51060</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.51060</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>AI 安全与对齐</category>
       <description>人们对数据隐私的担忧日益加剧，这推动了联邦学习 (FL) 成为一种领先的分布式机器学习范式，消除了对集中式数据池的需要。然而，FL 的分布式和异构性质</description>
     </item>
@@ -75,7 +75,7 @@
       <title>[Paper] PAVE：用于高效统一医学影像表征学习的成对非对称视图</title>
       <link>https://arxiv.org/abs/2612.49350</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.49350</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>多模态与视觉</category>
       <description>DINOv3 的多裁剪方案导致其在高分辨率医学影像上进行持续自监督学习 (SSL) 的成本较高。我们推出了PAVE（用于高效持续性SSL的成对非对称视图），它消除了局部裁剪，并将</description>
     </item>
@@ -83,7 +83,7 @@
       <title>[Paper] 2013-2022年塞尔维亚议会：2150.7小时的发言，记录了每个单词和每个字母的时间</title>
       <link>https://arxiv.org/abs/2612.49429</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.49429</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>多模态与视觉</category>
       <description>我们提供了一套共计 2,150.7 小时的塞尔维亚议会发言，共 457,865 段，来自塞尔维亚共和国国民议会在 2013 年 8 月 30 日至 2022 年 12 月 26 日期间的 419 个会议日。该数据集仅包含未在……的日期</description>
     </item>
@@ -91,7 +91,7 @@
       <title>[Paper] 需要两人合作：通过主动和被动接管从重播的机器人故障中学习</title>
       <link>https://arxiv.org/abs/2612.51119</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.51119</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>多模态与视觉</category>
       <description>一次失败的尝试揭示了视觉-语言-行动（VLA）策略的薄弱之处，但没有提供更好的行动示例。我们推出了 RoboITT，这是一种后训练方法，可以在两个点上重现失败的试验。主动接管可以教会</description>
     </item>
@@ -99,7 +99,7 @@
       <title>[Paper] HiBlock：学习用于扩散大语言模型跨域泛化的分层块大小策略</title>
       <link>https://arxiv.org/abs/2612.47860</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.47860</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>大模型与推理</category>
       <description>扩散大语言模型（dLLM）的最新进展实现了在单域环境下的高效块级生成，其中块具有固定大小，且每个块内的token会共同去噪。然而，直接扩展</description>
     </item>
@@ -107,7 +107,7 @@
       <title>[Paper] 经典算子的回归：大语言模型时代的医学影像分割</title>
       <link>https://arxiv.org/abs/2612.50249</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.50249</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>大模型与推理</category>
       <description>深度神经网络在医学图像分割领域占据主导地位已有十年之久，但其分割知识蕴含在数百万个参数中，使得每个决策都难以追溯和纠正。经典算子表达了这一点。</description>
     </item>
@@ -115,7 +115,7 @@
       <title>[Paper] CausalMix：使用语言模型对混合因果发现进行基准测试</title>
       <link>https://arxiv.org/abs/2612.47348</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.47348</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>大模型与推理</category>
       <description>经典的因果发现方法从数值数据中推断结构。大型语言模型（LLM）也可以利用有关变量和因果机制的先验知识。将这些来源结合起来是否能改善图的恢复？当变量</description>
     </item>
@@ -123,7 +123,7 @@
       <title>[Paper] 追溯证据：通过视觉-语言推理进行忠实的代币归因</title>
       <link>https://arxiv.org/abs/2609.37656</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2609.37656</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>多模态与视觉</category>
       <description>大型视觉-语言模型（LVLM）表现出强大的推理能力，但支持生成式回复的视觉和文本证据仍然难以识别。忠实标记归因通过以下方式解释 LVLM 的回复：</description>
     </item>
@@ -131,7 +131,7 @@
       <title>[Paper] DreamOne：仅使用视频的“做梦”机制能够实现自我改进的统一世界-动作模型</title>
       <link>https://arxiv.org/abs/2612.51192</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.51192</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>多模态与视觉</category>
       <description>我们的目标是充分释放世界-动作模型（WAM）的潜力，将其丰富的物理交互视频知识和语言基础迁移到机器人动作中，特别是在对未见任务的泛化方面。我们的方法</description>
     </item>
@@ -139,7 +139,7 @@
       <title>[Paper] Reflex-RUA：通过协同进化的封装器和策略混合实现快速且经济高效的机器人使用代理</title>
       <link>https://arxiv.org/abs/2612.47935</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.47935</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>Agent 与编排</category>
       <description>机器人使用代理（RUA）使视觉-语言模型（VLM）能够通过闭环规划、工具使用和验证来控制机器人，但在每个控制步骤中调用大型VLM既缓慢又昂贵。将前沿VLM（系统2）</description>
     </item>
@@ -147,7 +147,7 @@
       <title>[Paper] Dropout 强制：用于分钟级视频生成的无偏历史正则化</title>
       <link>https://arxiv.org/abs/2612.49296</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.49296</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>多模态与视觉</category>
       <description>自回归视频生成器依赖于先前生成的帧来保持时间连续性，但这种缓存的历史也会将生成错误传播到未来的预测中。为了防止模型过度依赖不完美的</description>
     </item>
@@ -155,7 +155,7 @@
       <title>[Paper] webProgramBench：编码代理能否通过黑盒交互从头开始重构实时应用程序？</title>
       <link>https://arxiv.org/abs/2612.44359</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.44359</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>大模型与推理</category>
       <description>编码代理最近在修复现有代码库中的漏洞和实现功能方面取得了显著进展，但从零开始构建完整的真实应用仍然是一项未解决的挑战。现有</description>
     </item>
@@ -163,7 +163,7 @@
       <title>[Paper] 在数据集蒸馏中寻找丢失的一致性</title>
       <link>https://arxiv.org/abs/2612.43762</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.43762</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>训练与微调</category>
       <description>数据集蒸馏（DD）将大型数据集浓缩为紧凑的合成数据集，有望以极低的训练成本实现相当的性能。这将使超参数优化和神经网络架构搜索成为可能，即使</description>
     </item>
@@ -171,7 +171,7 @@
       <title>[Paper] 通过统一的编程表示编译全模态</title>
       <link>https://arxiv.org/abs/2612.48314</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.48314</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>Agent 与编排</category>
       <description>多模态大语言模型正在朝着全模态的方向发展，在这种模式下，系统能够理解和生成跨任意模态组合的内容。这需要理解和生成协同工作，以便内容</description>
     </item>
@@ -179,7 +179,7 @@
       <title>[Paper] 零错误操作并不代表稳健性：针对大语言模型（LLM）代理的陈旧状态交接进行多目标搜索</title>
       <link>https://arxiv.org/abs/2612.45789</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.45789</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>大模型与推理</category>
       <description>对使用工具的智能体的鲁棒性评估通常只对一个目标进行评分，即未经授权的副作用或任务完成情况；对于根据可能已过时的移交状态采取行动的智能体，单独评分任何一项都会产生误导。成对的隐藏世界对每个决策进行评分</description>
     </item>
@@ -187,7 +187,7 @@
       <title>[Paper] 力控流匹配揭示了异相催化剂发现的过渡态动力学</title>
       <link>https://arxiv.org/abs/2612.48191</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.48191</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>多模态与视觉</category>
       <description>非均相催化剂的发现取决于热力学暴露晶面和竞争性活性位点之间的活化能垒，但计算动力学仍然在慢速轨迹搜索和快速、无结构能垒之间存在分歧。</description>
     </item>
@@ -195,7 +195,7 @@
       <title>[Paper] pyKMC：用于自适应动力学蒙特卡洛的模块化框架</title>
       <link>https://arxiv.org/abs/2612.36047</link>
       <guid isPermaLink="false">ai-paper-2027-01-02-2612.36047</guid>
-      <pubDate>Sat, 02 Jan 2027 12:03:26 +0800</pubDate>
+      <pubDate>Sat, 02 Jan 2027 14:34:14 +0800</pubDate>
       <category>多模态与视觉</category>
       <description>热激活过程（例如辐射损伤的退火）的原子模拟必须达到远超分子动力学（MD）所能达到的时间尺度。我们推出了pyKMC，这是一个开源的Python框架，用于</description>
     </item>

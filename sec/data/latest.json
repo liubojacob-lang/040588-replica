@@ -1,7 +1,7 @@
 {
  "meta": {
   "date": "2027-01-02",
-  "updated_at": "2027-01-02 12:11:54 CST",
+  "updated_at": "2027-01-02 14:37:48 CST",
   "archive_dates": [
    "2027-01-02",
    "2027-01-01",
@@ -629,8 +629,8 @@
    "id": "CVE-2026-107105",
    "vendor": "Trellix",
    "product": "Trellix HX Console",
-   "cvss": null,
-   "severity": "HIGH",
+   "cvss": 9.2,
+   "severity": "CRITICAL",
    "epss": 1.4,
    "epss_percentile": 74.2,
    "kev": true,
@@ -646,7 +646,7 @@
    "summary_zh": "Trellix HX Console 存在使用备用路径或通道绕过身份验证的漏洞。能够通过网络访问受影响 HX Console 的未经验证的远程攻击者可能会发送精心编制的数据，以绕过应用程序授权控制并将任意文件上传到安全内容更新目录。此漏洞可与 CVE-2026-107101 和 CVE-2026-13403 串联。",
    "category": "Web / RCE",
    "is_ai": false,
-   "risk_score": 34.3,
+   "risk_score": 89.5,
    "remediation_zh": "按 CISA KEV 要求动作尽快缓解，并跟踪厂商公告。"
   },
   {
@@ -917,7 +917,7 @@
    "id": "CVE-2026-152654",
    "vendor": "SonicWall",
    "product": "SMA1000 Appliances",
-   "cvss": null,
+   "cvss": 9.8,
    "severity": "CRITICAL",
    "epss": 7.39,
    "epss_percentile": 94.77,
@@ -934,7 +934,7 @@
    "summary_zh": "SonicWall SMA1000 设备存在管理控制台 REST API 漏洞，攻击者可使用备用路径或通道绕过身份验证。能够访问管理界面的远程未经验证攻击者可以读取设备配置并修改与安全相关的设置；当 SSH 可访问时，攻击者可能利用该漏洞接管底层操作系统。",
    "category": "Web / RCE",
    "is_ai": false,
-   "risk_score": 40.4,
+   "risk_score": 99.2,
    "remediation_zh": "按 CISA KEV 要求动作尽快缓解，并跟踪厂商公告。"
   },
   {
@@ -1013,8 +1013,8 @@
    "id": "CVE-2026-156441",
    "vendor": "Quantum",
    "product": "CatDV",
-   "cvss": null,
-   "severity": "HIGH",
+   "cvss": 9.1,
+   "severity": "CRITICAL",
    "epss": 3.03,
    "epss_percentile": 88.33,
    "kev": true,
@@ -1030,14 +1030,14 @@
    "summary_zh": "Quantum CatDV Server 存在关键功能缺少身份验证的漏洞，该漏洞允许未经身份验证的远程攻击者创建用户账户（包括管理员账户），并使用该账户获得对应用程序的身份验证访问权限。",
    "category": "Web / RCE",
    "is_ai": false,
-   "risk_score": 38.5,
+   "risk_score": 93.1,
    "remediation_zh": "按 CISA KEV 要求动作尽快缓解，并跟踪厂商公告。"
   },
   {
    "id": "CVE-2026-125615",
    "vendor": "Six Apart",
    "product": "Movable Type",
-   "cvss": null,
+   "cvss": 9.3,
    "severity": "CRITICAL",
    "epss": 82.46,
    "epss_percentile": 99.68,
@@ -1054,7 +1054,7 @@
    "summary_zh": "Six Apart Movable Type 的 mt-wizard.cgi 中存在一个操作系统命令注入漏洞，该漏洞使未经身份验证的远程攻击者能够通过发送精心编制的请求来执行任意操作系统命令。",
    "category": "Web / RCE",
    "is_ai": false,
-   "risk_score": 41.9,
+   "risk_score": 97.7,
    "remediation_zh": "按 CISA KEV 要求动作尽快缓解，并跟踪厂商公告。"
   },
   {
