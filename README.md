@@ -11,7 +11,7 @@
 
 | 站点 | 目录 | 在线入口 | 说明 / 数据更新 |
 | --- | --- | --- | --- |
-| **旅の栞 · 导航站** | `/` | [进入导航站](https://860608.xyz/) | 站点群总入口，聚合搜索引擎、魔导书书签、壁纸画廊与站点群实时探测（`data.js` 驱动） |
+| **旅の栞 · 导航站** | `/` | [进入导航站](https://860608.xyz/) | 站点群总入口，聚合搜索引擎、首屏场景切换、魔导书书签与站点群实时探测（`data.js` 驱动） |
 | **AI Radar · 智讯雷达** | `ai-radar/` | [进入 AI 雷达](https://860608.xyz/ai-radar/) | 每日精选 HuggingFace AI 论文、Agent Skills 与 MCP 生态项目（`python3 ai-radar/build_data.py`） |
 | **Aureole Radar · 开源趋势** | `860608-radar/` | [进入趋势雷达](https://860608.xyz/860608-radar/) | GitHub Trending 日 / 周 / 月趋势榜单、语言分布与增长可视化（`python3 860608-radar/build_radar.py`） |
 | **Aureole Journal · 技术手记** | `860608-blog/` | [进入技术博客](https://860608.xyz/860608-blog/) | 8 篇原创技术文章（大模型推理、量化、Agent 与 AI 安全），支持专题筛选与全文检索（`python3 tools/build_blog.py`） |

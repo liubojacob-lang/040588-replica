@@ -323,12 +323,16 @@ function renderWaypointList() {
 // ---------------- 03 Gallery：双画框（tall + staggered）翻页换对 ----------------
 let galleryStart = 0;
 function renderGallery() {
+  const wrap = $("dualGallery");
+  const idxEl = $("galleryIndex");
   const order = GALLERY_ORDER;
-  if (!order.length) return;
+  if (!wrap || !order.length) return;
   const firstId = order[galleryStart % order.length];
   const secondId = order[(galleryStart + 1) % order.length];
-  $("galleryIndex").textContent =
-    `${String(galleryStart + 1).padStart(2, "0")} — ${String(order.length).padStart(2, "0")}`;
+  if (idxEl) {
+    idxEl.textContent =
+      `${String(galleryStart + 1).padStart(2, "0")} — ${String(order.length).padStart(2, "0")}`;
+  }
   const card = (g, cls) => {
     const src = SCENE_URLS[g.id] || g.img;
     const thumb = src
@@ -348,10 +352,10 @@ function renderGallery() {
       </div>
     </article>`;
   };
-  $("dualGallery").innerHTML =
+  wrap.innerHTML =
     card(GALLERY_ITEM[firstId], "tall reveal sway-left") +
     card(GALLERY_ITEM[secondId], "staggered reveal sway-right");
-  observeReveals($("dualGallery"));
+  observeReveals(wrap);
 }
 
 // 翻页只换展示的一对画框（不直接改首屏壁纸）
@@ -758,21 +762,26 @@ function bindEvents() {
     applyChapterFilter();
   });
 
-  // 画廊：点卡片设为首屏壁纸并平滑回顶；翻页换一对画框
-  const pickCard = (target) => {
-    const card = target && target.closest ? target.closest(".gallery-card") : null;
-    if (!card) return;
-    setWallpaper(card.dataset.wall);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-  $("dualGallery").addEventListener("click", (e) => pickCard(e.target));
-  $("dualGallery").addEventListener("keydown", (e) => {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    e.preventDefault();
-    pickCard(e.target);
-  });
-  $("prevGallery").addEventListener("click", () => pageGallery(-1));
-  $("nextGallery").addEventListener("click", () => pageGallery(1));
+  // 画廊：点卡片设为首屏壁纸并平滑回顶；翻页换一对画框（可选区块）
+  const dualGalleryEl = $("dualGallery");
+  if (dualGalleryEl) {
+    const pickCard = (target) => {
+      const card = target && target.closest ? target.closest(".gallery-card") : null;
+      if (!card) return;
+      setWallpaper(card.dataset.wall);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+    dualGalleryEl.addEventListener("click", (e) => pickCard(e.target));
+    dualGalleryEl.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      pickCard(e.target);
+    });
+  }
+  const prevGalleryBtn = $("prevGallery");
+  if (prevGalleryBtn) prevGalleryBtn.addEventListener("click", () => pageGallery(-1));
+  const nextGalleryBtn = $("nextGallery");
+  if (nextGalleryBtn) nextGalleryBtn.addEventListener("click", () => pageGallery(1));
 
   // 站点群卡片：打开 / 复制地址（事件委托）
   $("sgGrid").addEventListener("click", (e) => {

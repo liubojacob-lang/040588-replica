@@ -42,7 +42,6 @@
       <a class="swap-link" data-site-link="sec" href="./sec/"><span>AI Security ↗</span><span>AI Security ↗</span></a>
       <a class="swap-link" href="#waypoints"><span>Sanctuary</span><span>Sanctuary</span></a>
       <a class="swap-link" href="#grimoire"><span>Grimoire Index</span><span>Grimoire Index</span></a>
-      <a class="swap-link" href="#gallery"><span>Wallpaper Gallery</span><span>Wallpaper Gallery</span></a>
       <a class="swap-link" href="#sitegroup"><span>Site Group</span><span>Site Group</span></a>
       <button class="swap-link" id="togglePetalsLink" type="button"><span id="petalsStateLabel">Petals: Off</span><span>Toggle Petals</span></button>
     </div>
@@ -86,10 +85,6 @@
           </a>
           <a class="mobile-nav-item" href="#grimoire" role="menuitem">
             <span>Grimoire Index</span>
-            <span aria-hidden="true">↓</span>
-          </a>
-          <a class="mobile-nav-item" href="#gallery" role="menuitem">
-            <span>Wallpaper Gallery</span>
             <span aria-hidden="true">↓</span>
           </a>
           <a class="mobile-nav-item" href="#sitegroup" role="menuitem">
@@ -269,7 +264,7 @@
     <div class="chapter-stack" id="chapterStack"></div>
   </div>
 
-  <!-- 流动波浪过渡：Grimoire → Gallery -->
+  <!-- 流动波浪过渡：Grimoire → Site Group -->
   <div class="band-wave bottom" aria-hidden="true">
     <div class="wave-track back">
       <svg viewBox="0 0 2880 96" preserveAspectRatio="none">
@@ -285,57 +280,8 @@
   </div>
 </section>
 
-<!-- BAND 4（粉雾蓝）：双画框错落壁纸画廊（可一键设为首屏壁纸） -->
-<section class="band band-powder" id="gallery" data-header-theme="dark">
-  <div class="band-inner">
-    <div class="gallery-header reveal">
-      <div class="eyebrow">03 — Scenic Archive</div>
-      <h2 class="section-display">FRIEREN GALLERY</h2>
-      <div class="section-script">Moments Along the Road</div>
-      <p class="gallery-hint">点击任意画框，即可将其设为首页全屏壁纸（自动保存至浏览器）</p>
-      <div class="rosette-wave-track gallery-divider" aria-hidden="true">
-        <svg class="magic-wave-rule" viewBox="0 0 240 16" preserveAspectRatio="none">
-          <path class="wave-base-stroke" d="M0,8 C40,2 80,14 120,8 C160,2 200,14 240,8"/>
-          <path class="wave-glow-stroke" d="M0,8 C40,2 80,14 120,8 C160,2 200,14 240,8"/>
-        </svg>
-        <svg class="rosette-star-spin" width="22" height="22" viewBox="0 0 40 40" fill="none">
-          <path d="M20 4 C22 14, 26 18, 36 20 C26 22, 22 26, 20 36 C18 26, 14 22, 4 20 C14 18, 18 14, 20 4 Z" stroke="currentColor" stroke-width="1.4"/>
-          <circle cx="20" cy="20" r="1.8" fill="currentColor"/>
-        </svg>
-        <svg class="magic-wave-rule" viewBox="0 0 240 16" preserveAspectRatio="none">
-          <path class="wave-base-stroke" d="M0,8 C40,14 80,2 120,8 C160,14 200,2 240,8"/>
-          <path class="wave-glow-stroke gold-stream" d="M0,8 C40,14 80,2 120,8 C160,14 200,2 240,8"/>
-        </svg>
-      </div>
-    </div>
-
-    <div class="dual-gallery reveal" id="dualGallery"></div>
-
-    <div class="gallery-pager reveal">
-      <button type="button" class="pager-btn" id="prevGallery" aria-label="上一张壁纸">←</button>
-      <span class="pager-index" id="galleryIndex">01 — 05</span>
-      <button type="button" class="pager-btn" id="nextGallery" aria-label="下一张壁纸">→</button>
-    </div>
-  </div>
-</section>
-
-<!-- BAND 4.5（站点群全景 · 磨砂玻璃卡片墙）：存活灯 / 数据新鲜度实时探测，点击跳站 -->
+<!-- BAND 4（站点群全景 · 磨砂玻璃卡片墙）：存活灯 / 数据新鲜度实时探测，点击跳站 -->
 <section class="band band-sitegroup" id="sitegroup" data-header-theme="dark">
-  <!-- 流动波浪过渡：Gallery → Site Group -->
-  <div class="band-wave top" aria-hidden="true">
-    <div class="wave-track back">
-      <svg viewBox="0 0 2880 96" preserveAspectRatio="none">
-        <path d="M0,52 C360,88 360,88 720,52 C1080,16 1080,16 1440,52 C1800,88 1800,88 2160,52 C2520,16 2520,16 2880,52 L2880,96 L0,96 Z" fill="rgba(195, 212, 226, 0.48)"/>
-      </svg>
-    </div>
-    <div class="wave-track front">
-      <svg viewBox="0 0 2880 96" preserveAspectRatio="none">
-        <path d="M0,48 C360,12 360,12 720,48 C1080,84 1080,84 1440,48 C1800,12 1800,12 2160,48 C2520,84 2520,84 2880,48 L2880,96 L0,96 Z" fill="#C3D4E2"/>
-        <path d="M0,48 C360,12 360,12 720,48 C1080,84 1080,84 1440,48 C1800,12 1800,12 2160,48 C2520,84 2520,84 2880,48" fill="none" stroke="rgba(255, 255, 255, 0.55)" stroke-width="1.5"/>
-      </svg>
-    </div>
-  </div>
-
   <div class="band-inner">
     <div class="rosette-wave-divider reveal">
       <div class="rosette-wave-track">
@@ -352,7 +298,7 @@
           <path class="wave-glow-stroke gold-stream" d="M0,8 C40,14 80,2 120,8 C160,14 200,2 240,8"/>
         </svg>
       </div>
-      <div class="eyebrow">04 — Site Group</div>
+      <div class="eyebrow">03 — Site Group</div>
     </div>
 
     <div class="sg-head reveal">
@@ -367,7 +313,7 @@
 
 <!-- BAND 5（苍月草晨雾毛玻璃 · 浅色页脚） -->
 <footer class="band-mist-footer" id="footer" data-header-theme="dark">
-  <!-- 流动波浪过渡：Gallery → Footer -->
+  <!-- 流动波浪过渡：Site Group → Footer -->
   <div class="footer-top-wave" aria-hidden="true">
     <div class="wave-track back">
       <svg viewBox="0 0 2880 96" preserveAspectRatio="none">
@@ -428,6 +374,6 @@
 </footer>
 
 <script src="./data.js?v=20261231e"></script>
-<script src="./assets/app.js?v=20270102b"></script>
+<script src="./assets/app.js?v=20270102c"></script>
 </body>
 </html>
