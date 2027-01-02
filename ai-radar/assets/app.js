@@ -1412,23 +1412,27 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
       const y = window.scrollY;
       const darkInk = y > cachedHeroHeight - 90;
       siteHeader.classList.toggle("is-dark-ink", darkInk);
-      scrollRail.classList.toggle("is-dark-ink", darkInk);
+      if (scrollRail) scrollRail.classList.toggle("is-dark-ink", darkInk);
       if (bgmDock) {
         const footerTop = footerEl ? footerEl.offsetTop : Infinity;
         const bgmOnLight = darkInk && (y + window.innerHeight - 60 < footerTop + 240);
         bgmDock.classList.toggle("is-dark-ink", bgmOnLight);
       }
 
-      const ratio = Math.min(1, Math.max(0, y / cachedMaxScroll));
-      const pct = Math.round(ratio * 100);
-      scrollPct.textContent = String(pct).padStart(2, "0");
-      scrollThumb.style.transform = `translate3d(0, ${(ratio * 74).toFixed(1)}px, 0)`;
-      scrollLabel.textContent = pct >= 85 ? "TO TOP" : "SCROLL";
+      if (scrollPct || scrollThumb || scrollLabel) {
+        const ratio = Math.min(1, Math.max(0, y / cachedMaxScroll));
+        const pct = Math.round(ratio * 100);
+        if (scrollPct) scrollPct.textContent = String(pct).padStart(2, "0");
+        if (scrollThumb) scrollThumb.style.transform = `translate3d(0, ${(ratio * 74).toFixed(1)}px, 0)`;
+        if (scrollLabel) scrollLabel.textContent = pct >= 85 ? "TO TOP" : "SCROLL";
+      }
     }
 
-    scrollLabel.addEventListener("click", () => {
-      window.scrollTo({ top: window.scrollY > 300 ? 0 : cachedHeroHeight, behavior: "smooth" });
-    });
+    if (scrollLabel) {
+      scrollLabel.addEventListener("click", () => {
+        window.scrollTo({ top: window.scrollY > 300 ? 0 : cachedHeroHeight, behavior: "smooth" });
+      });
+    }
 
     window.addEventListener("scroll", () => {
       if (!scrollTicking) {

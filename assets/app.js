@@ -512,7 +512,7 @@ function renderArchImage() {
 
 // ---------------- 落花动画 ----------------
 // 16 片苍月草蓝色花瓣（bezier 花瓣形 · 正弦摆动 · DPR 适配），开关状态本地记忆
-const petals = { on: true, items: [], rafId: 0, sync: null };
+const petals = { on: false, items: [], rafId: 0, sync: null };
 function initPetals() {
   const canvas = $("petalsCanvas");
   const ctx = canvas.getContext("2d");
@@ -629,7 +629,8 @@ function updateHeaderInk() {
   }
   const darkInk = current && current.dataset.headerTheme === "dark";
   $("siteHeader").classList.toggle("is-dark-ink", !!darkInk);
-  $("scrollRail").classList.toggle("is-dark-ink", !!darkInk);
+  const rail = $("scrollRail");
+  if (rail) rail.classList.toggle("is-dark-ink", !!darkInk);
 }
 
 // ---------------- 图片插槽机制 ----------------
@@ -900,34 +901,41 @@ function bindEvents() {
   }
 
   // 滚动进度 + 顶栏反色
+  const scrollPct = $("scrollPct");
+  const scrollThumb = $("scrollThumb");
+  const scrollLabel = $("scrollLabel");
   const onScroll = () => {
     if (mobileNavDropdown?.classList.contains("open") && !mobileNavTouchInScrollable && Math.abs(window.scrollY - mobileNavOpenY) >= 8) {
       closeMobileNav();
     }
-    const doc = document.documentElement;
-    const max = doc.scrollHeight - window.innerHeight;
-    const ratio = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 0;
-    const pct = Math.round(ratio * 100);
-    $("scrollPct").textContent = String(pct).padStart(2, "0");
-    $("scrollThumb").style.transform = `translateY(${ratio * 74}px)`;
-    $("scrollLabel").textContent = pct >= 96 ? "TO TOP ↑" : "SCROLL";
+    if (scrollPct || scrollThumb || scrollLabel) {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 0;
+      const pct = Math.round(ratio * 100);
+      if (scrollPct) scrollPct.textContent = String(pct).padStart(2, "0");
+      if (scrollThumb) scrollThumb.style.transform = `translateY(${ratio * 74}px)`;
+      if (scrollLabel) scrollLabel.textContent = pct >= 96 ? "TO TOP ↑" : "SCROLL";
+    }
     updateHeaderInk();
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
   // 标尺文字点击：≥96% 回到顶部，否则跳到 Waypoints
-  const onScrollLabel = () => {
-    if ($("scrollLabel").textContent.includes("TOP")) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      $("waypoints").scrollIntoView({ behavior: "smooth" });
-    }
-  };
-  $("scrollLabel").addEventListener("click", onScrollLabel);
-  $("scrollLabel").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onScrollLabel(); }
-  });
+  if (scrollLabel) {
+    const onScrollLabel = () => {
+      if (scrollLabel.textContent.includes("TOP")) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        $("waypoints").scrollIntoView({ behavior: "smooth" });
+      }
+    };
+    scrollLabel.addEventListener("click", onScrollLabel);
+    scrollLabel.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onScrollLabel(); }
+    });
+  }
 
   window.addEventListener("resize", () => { updateHairline(); renderHeroPins(); updateHeaderInk(); updateEnginePlaceholder(); });
 }
@@ -944,7 +952,8 @@ function bindEvents() {
     const e = localStorage.getItem("nav-engine");
     if (e !== null) engineIdx = Math.min(Number(e), cfg.searchEngines.length - 1);
     const p = localStorage.getItem("nav-petals");
-    if (p === "0") petals.on = false;
+    if (p === "1") petals.on = true;
+    else if (p === "0") petals.on = false;
   } catch (err) { /* ignore */ }
 
   syncConfiguredSiteLinks();
@@ -986,10 +995,4 @@ function bindEvents() {
   setInterval(tickClock, 1000);
   observeReveals();
   applyCustomImages();
-
-  // 序幕退场
-  window.addEventListener("load", () => {
-    setTimeout(() => $("preloader").classList.add("done"), 500);
-  });
-  setTimeout(() => $("preloader").classList.add("done"), 3000);
 })();

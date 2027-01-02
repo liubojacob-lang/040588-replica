@@ -1,6 +1,6 @@
 # Aureole · 旅の栞
 
-> 以《葬送的芙莉莲》为视觉灵感的个人纯静态站点群——集个人导航、AI 论文与 Skills 雷达、GitHub 开源趋势、技术手记、AI 安全与 CVE 预警及 WebGL 连续 3D 世界于一体。
+> 以《葬送的芙莉莲》为视觉灵感的个人纯静态站点群——集个人导航、AI 论文与 Skills 雷达、GitHub 开源趋势、技术手记与 AI 安全/CVE 预警于一体（另保留 WebGL 3D 实验场景直链）。
 
 - **在线访问**：[https://860608.xyz/](https://860608.xyz/)
 - **技术特点**：纯静态前端、零第三方依赖的 Python 标准库数据管道、GitHub Actions 每日自动抓取并部署至 GitHub Pages、全站响应式适配桌面与移动端、全数据站内置 RSS 2.0 订阅。
@@ -16,7 +16,7 @@
 | **Aureole Radar · 开源趋势** | `860608-radar/` | [进入趋势雷达](https://860608.xyz/860608-radar/) | GitHub Trending 日 / 周 / 月趋势榜单、语言分布与增长可视化（`python3 860608-radar/build_radar.py`） |
 | **Aureole Journal · 技术手记** | `860608-blog/` | [进入技术博客](https://860608.xyz/860608-blog/) | 8 篇原创技术文章（大模型推理、量化、Agent 与 AI 安全），支持专题筛选与全文检索（`python3 tools/build_blog.py`） |
 | **AI 安全与 CVE 雷达** | `sec/` | [进入安全雷达](https://860608.xyz/sec/) | 每日聚合 CISA KEV、GHSA、NVD、FIRST EPSS 与 arXiv AI 安全论文（`python3 sec/build_sec.py`） |
-| **连续 3D 世界** | `test/` | [进入 3D 世界](https://860608.xyz/test/) | 基于 WebGL 的连续 3D 大陆漫游体验，含 19 个 GLB 建筑模型、PBR 贴图与昼夜切换 |
+| **连续 3D 世界（隐藏入口）** | `test/` | [直链访问](https://860608.xyz/test/) | 已从各站导航隐藏，保留直链；基于 WebGL 的连续 3D 大陆漫游体验，含 19 个 GLB 模型与昼夜切换 |
 
 ---
 
@@ -99,7 +99,7 @@ python3 sec/build_sec.py              # CISA KEV + GHSA + NVD + EPSS + arXiv
 ├── 860608-radar/               # GitHub 开源趋势雷达（含 build_radar.py、data/、rss.xml）
 ├── 860608-blog/                # 技术博客（首页、rss.xml、content/*.md 源码与自动生成的 archives/<slug>/）
 ├── sec/                        # AI 安全与 CVE 雷达（含 build_sec.py、data/、rss.xml）
-├── test/                       # 连续 3D 世界（WebGL 入口、GLB 模型、PBR 贴图与字体）
+├── test/                       # 连续 3D 世界（隐藏导航入口，保留直链；GLB 模型、PBR 贴图与字体）
 ├── tools/                      # 统一更新入口、公共管道工具、build_blog.py 与程序化场景生成脚本
 └── .github/workflows/          # 每日自动抓取与 GitHub Pages 部署流水线
 ```
