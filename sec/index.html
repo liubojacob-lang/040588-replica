@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./assets/styles.css?v=20261231m" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20270102a" />
 </head>
 <body>
   <!-- 水彩雾境固定背景舞台 -->
@@ -70,53 +70,51 @@
     </nav>
   </header>
 
-  <!-- 展开水彩原野画卷 -->
-  <button type="button" class="landscape-trigger" id="landscapeBtn" aria-pressed="false">
-    <span class="landscape-dot" aria-hidden="true"></span>
-    <span id="landscapeLabel">Open the landscape</span>
-  </button>
-
   <div class="page-content" id="top">
-    <!-- 1. 雾中诗意开篇 -->
-    <section class="wrap mist-hero" aria-label="诗意开篇">
-      <div class="poem-block">
-        <h1 style="margin:0;font-weight:300;">
-          <span class="poem-line mist-reveal">You begin</span>
-          <span class="poem-line mist-reveal">with a quiet watch</span>
-          <span class="poem-line mist-reveal">tracing faint fractures</span>
-          <span class="poem-line mist-reveal"><em>across a northern</em></span>
-          <span class="poem-line mist-reveal"><em>horizon of remembrance.</em></span>
-        </h1>
-
-        <div class="hero-scroll-cue mist-reveal">
-          <a class="scroll-link" href="#archive">Scroll to explore · 进入今日防卫档案</a>
-          <span class="hero-sync-meta" id="heroSyncMeta">正在同步数据...</span>
+    <!-- 1. 紧凑诗意页头 -->
+    <section class="wrap mist-hero" aria-label="站点概览">
+      <div class="sec-hero-head">
+        <div class="sec-hero-copy">
+          <span class="sec-hero-poetic">A quiet watch across a northern horizon</span>
+          <h1 class="sec-hero-title">AI 安全与 CVE 雷达</h1>
         </div>
+        <span class="hero-sync-meta" id="heroSyncMeta">正在同步数据...</span>
       </div>
     </section>
 
-    <!-- 2. 留白中轴三象概览 + 细线 KEV 急报条 -->
+    <!-- 2. 紧凑三象指标条 + 优先排查急报条 -->
     <section class="wrap contemplation-band" aria-label="情报维度概览">
-      <div class="centered-column">
-        <div class="pillar-item mist-reveal">
-          <span class="pillar-kicker">01 · AI &amp; AGENT ECOSYSTEM</span>
-          <h2 class="pillar-title"><span class="num-accent" id="pAi">--</span>AI 生态与智能体漏洞</h2>
-          <p class="pillar-desc">持续守望 vLLM、MCP、LangChain、Ollama、ComfyUI 与 Gradio 等核心组件，第一时间标注受影响版本与官方补丁。</p>
+      <div class="overview-stack">
+        <div class="sec-metrics-grid" role="group" aria-label="核心指标快捷切换">
+          <button type="button" class="metric-card" data-jump-tab="ai_vulns">
+            <span class="metric-kicker">01 · AI ECOSYSTEM</span>
+            <span class="metric-main">
+              <span class="num-accent" id="pAi">--</span>
+              <span class="metric-label">AI 生态漏洞</span>
+            </span>
+            <span class="metric-sub">vLLM · MCP · Agent</span>
+          </button>
+
+          <button type="button" class="metric-card" data-jump-tab="kev_items">
+            <span class="metric-kicker">02 · CISA KEV &amp; EPSS</span>
+            <span class="metric-main">
+              <span class="num-accent" id="pKev">--</span>
+              <span class="metric-label">KEV 在野</span>
+            </span>
+            <span class="metric-sub">最高 EPSS <strong class="metric-epss" id="pEpss">--</strong></span>
+          </button>
+
+          <button type="button" class="metric-card" data-jump-tab="sec_papers">
+            <span class="metric-kicker">03 · ARXIV SECURITY</span>
+            <span class="metric-main">
+              <span class="num-accent" id="pPapers">--</span>
+              <span class="metric-label">安全论文</span>
+            </span>
+            <span class="metric-sub">cs.CR · cs.AI 双语</span>
+          </button>
         </div>
 
-        <div class="pillar-item mist-reveal">
-          <span class="pillar-kicker">02 · CISA KEV &amp; EPSS</span>
-          <h2 class="pillar-title"><span class="num-accent" id="pKev">--</span>在野利用与概率加权</h2>
-          <p class="pillar-desc">结合 CISA 在野利用清单与 FIRST EPSS 未来 30 天利用概率（今日最高 <span id="pEpss" style="color:var(--terracotta);font-weight:500;">--</span>），把真正紧迫的风险浮出水面。</p>
-        </div>
-
-        <div class="pillar-item mist-reveal">
-          <span class="pillar-kicker">03 · ARXIV SECURITY PAPERS</span>
-          <h2 class="pillar-title"><span class="num-accent" id="pPapers">--</span>前沿攻防与论文手记</h2>
-          <p class="pillar-desc">从 arXiv cs.CR 与 cs.AI 中筛出提示注入防御、MCP 权限沙箱、权重审计与推理侧信道研究，附中英双语速览。</p>
-        </div>
-
-        <div class="hairline-callout mist-reveal" role="region" aria-label="今日最高危优先排查">
+        <div class="hairline-callout" role="region" aria-label="今日最高危优先排查">
           <div class="callout-text">
             <span class="callout-kicker" id="calloutKicker">今日最高危 · --</span>
             <span class="callout-title" id="calloutTitle">正在载入优先防卫通告...</span>
@@ -258,6 +256,6 @@ ipv4: ignore ICMP errors for IPv6 sockets that neve</a></li><li><a href="https:/
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./assets/app.js?v=20270101a"></script>
+  <script src="./assets/app.js?v=20270102a"></script>
 </body>
 </html>

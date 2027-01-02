@@ -201,36 +201,49 @@ const LANDSCAPES = [
       });
     });
 
-    // "Open the landscape" 展开/收起水彩原野画卷
+    // "Open the landscape" 展开/收起水彩原野画卷（可选按钮）
     const landscapeBtn = document.getElementById("landscapeBtn");
     const landscapeLabel = document.getElementById("landscapeLabel");
-    landscapeBtn.addEventListener("click", () => {
-      landscapeOpen = !landscapeOpen;
-      document.body.classList.toggle("landscape-open", landscapeOpen);
-      landscapeBtn.setAttribute("aria-pressed", String(landscapeOpen));
-      if (landscapeOpen) {
-        sceneIdx = (sceneIdx + 1) % LANDSCAPES.length;
-        document.getElementById("watercolorHorizon").style.backgroundImage = `url('${LANDSCAPES[sceneIdx]}')`;
-        landscapeLabel.textContent = "Return to words";
-      } else {
-        landscapeLabel.textContent = "Open the landscape";
-      }
+    if (landscapeBtn && landscapeLabel) {
+      landscapeBtn.addEventListener("click", () => {
+        landscapeOpen = !landscapeOpen;
+        document.body.classList.toggle("landscape-open", landscapeOpen);
+        landscapeBtn.setAttribute("aria-pressed", String(landscapeOpen));
+        if (landscapeOpen) {
+          sceneIdx = (sceneIdx + 1) % LANDSCAPES.length;
+          document.getElementById("watercolorHorizon").style.backgroundImage = `url('${LANDSCAPES[sceneIdx]}')`;
+          landscapeLabel.textContent = "Return to words";
+        } else {
+          landscapeLabel.textContent = "Open the landscape";
+        }
+      });
+    }
+
+    // 指标卡快捷切换对应情报标签
+    document.querySelectorAll("[data-jump-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = document.querySelector(`.tab-btn[data-tab="${btn.dataset.jumpTab}"]`);
+        if (target) target.click();
+        document.getElementById("archive")?.scrollIntoView({ behavior: "smooth" });
+      });
     });
 
     // 雾中显影 IntersectionObserver
     const revealEls = [...document.querySelectorAll(".mist-reveal")];
-    if ("IntersectionObserver" in window) {
-      const io = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) entry.target.classList.add("in-focus");
+    if (revealEls.length) {
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add("in-focus");
+          });
+        }, { threshold: 0.14, rootMargin: "0px 0px -6% 0px" });
+        revealEls.forEach((el, idx) => {
+          if (idx < 6) setTimeout(() => el.classList.add("in-focus"), 140 + idx * 130);
+          else io.observe(el);
         });
-      }, { threshold: 0.14, rootMargin: "0px 0px -6% 0px" });
-      revealEls.forEach((el, idx) => {
-        if (idx < 6) setTimeout(() => el.classList.add("in-focus"), 140 + idx * 130);
-        else io.observe(el);
-      });
-    } else {
-      revealEls.forEach(el => el.classList.add("in-focus"));
+      } else {
+        revealEls.forEach(el => el.classList.add("in-focus"));
+      }
     }
 
     function renderDateMenu() {

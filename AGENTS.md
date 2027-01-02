@@ -47,7 +47,8 @@
 - `index.html`：`styles.css?v=20261231m`、`app.js?v=20270102b`、`data.js?v=20261231e`
 - `ai-radar/index.html`：`styles.css?v=20261231m`、`app.js?v=20270102b`
 - `860608-blog/`：`styles.css?v=20270101a`、`posts.js?v=20261231h`、`app.js?v=20270101b`、`article.js?v=20270101b`
-- `860608-radar/`、`sec/`：`styles.css?v=20261231m`、`app.js?v=20270101a`
+- `860608-radar/`：`styles.css?v=20261231m`、`app.js?v=20270101a`
+- `sec/`：`styles.css?v=20270102a`、`app.js?v=20270102a`
 - `test/`：`index-CfgQ8tVW.css?v=20261231k`、`mobile-hud.js?v=20261231d`
 
 ### 3.2 严格前端安全与 CSP 约束
