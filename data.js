@@ -57,6 +57,7 @@ window.NAV_CONFIG = {
       accent: "#4c82c4",
       items: [
         { name: "ChatGPT", abbr: "AI", href: "https://chatgpt.com/" },
+        { name: "Claude", abbr: "CL", href: "https://claude.ai/" },
         { name: "Gemini", abbr: "GE", href: "https://gemini.google.com/" },
         { name: "DeepSeek", abbr: "DS", href: "https://chat.deepseek.com/" },
         { name: "Grok", abbr: "XK", href: "https://grok.com/" },
@@ -64,6 +65,7 @@ window.NAV_CONFIG = {
         { name: "Kimi", abbr: "KM", href: "https://kimi.moonshot.cn/" },
         { name: "MiniMax", abbr: "MM", href: "https://agent.minimax.io/" },
         { name: "Perplexity", abbr: "PX", href: "https://www.perplexity.ai/" },
+        { name: "HuggingFace", abbr: "HF", href: "https://huggingface.co/" },
         { name: "LMArena", abbr: "LM", href: "https://lmarena.ai/zh" },
         { name: "Bolt", abbr: "BT", href: "https://bolt.new/" },
         { name: "AI-bot", abbr: "AB", href: "https://ai-bot.cn/" },
@@ -90,6 +92,8 @@ window.NAV_CONFIG = {
       accent: "#6366f1",
       items: [
         { name: "GitHub", abbr: "GH", href: "https://github.com/" },
+        { name: "Hacker News", abbr: "HN", href: "https://news.ycombinator.com/" },
+        { name: "arXiv", abbr: "AX", href: "https://arxiv.org/" },
         { name: "LinuxDo", abbr: "LD", href: "https://linux.do/" },
       ],
     },
@@ -115,6 +119,7 @@ window.NAV_CONFIG = {
       items: [
         { name: "Wallhaven", abbr: "WH", href: "https://wallhaven.cc/" },
         { name: "Unsplash", abbr: "UN", href: "https://unsplash.com/" },
+        { name: "Excalidraw", abbr: "EX", href: "https://excalidraw.com/" },
         { name: "PDF24 Tools", abbr: "P24", href: "https://tools.pdf24.org/zh/" },
         { name: "TinyWow", abbr: "TW", href: "https://tinywow.com/" },
         { name: "CyberChef", abbr: "CC", href: "https://gchq.github.io/CyberChef/" },
@@ -130,6 +135,7 @@ window.NAV_CONFIG = {
       code: "06",
       accent: "#5a7d9a",
       items: [
+        { name: "Cloudflare", abbr: "CF", href: "https://dash.cloudflare.com/" },
         { name: "Tencent Cloud", abbr: "TC", href: "https://console.cloud.tencent.com/" },
         { name: "Alibaba Cloud", abbr: "AC", href: "https://home.console.aliyun.com/home/dashboard/ProductAndService" },
         { name: "CrowdSec", abbr: "CS", href: "https://app.crowdsec.net/" },
