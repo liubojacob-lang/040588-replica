@@ -45,9 +45,9 @@
 修改任何 CSS / JS / 图片资源后，务必同步更新对应 HTML 中的 `?v=...` 查询参数，防止桌面与 iOS Safari 命中旧缓存。当前最新参数：
 
 - `index.html`：`styles.css?v=20270102a`、`app.js?v=20270102d`、`data.js?v=20261231e`
-- `ai-radar/index.html`：`styles.css?v=20261231m`、`app.js?v=20270102b`
+- `ai-radar/index.html`：`styles.css?v=20270102a`、`app.js?v=20270102c`
 - `860608-blog/`：`styles.css?v=20270101a`、`posts.js?v=20261231h`、`app.js?v=20270101b`、`article.js?v=20270101b`
-- `860608-radar/`：`styles.css?v=20261231m`、`app.js?v=20270101a`
+- `860608-radar/`：`styles.css?v=20261231m`、`app.js?v=20270102a`
 - `sec/`：`styles.css?v=20270102a`、`app.js?v=20270102a`
 - `test/`：`index-CfgQ8tVW.css?v=20261231k`、`mobile-hud.js?v=20261231d`
 

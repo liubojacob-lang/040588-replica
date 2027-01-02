@@ -1014,6 +1014,7 @@
     .marquee-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
 
     .spotlight-grid {
+      margin-top: 28px;
       display: grid;
       grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
       gap: 24px;

@@ -207,7 +207,7 @@ const SWATCHES = ["#f76c46", "#bacfa3", "#85a1c5", "#c6af88", "#e9e778", "#d2cdc
       drawerPanel.classList.remove("open");
     }
 
-    document.getElementById("openLangDrawerBtn").addEventListener("click", openLangDrawer);
+    document.getElementById("openLangDrawerBtn")?.addEventListener("click", openLangDrawer);
     document.getElementById("dailyLangTrigger").addEventListener("click", openLangDrawer);
     document.getElementById("navLangDrawerBtn").addEventListener("click", openLangDrawer);
     document.getElementById("mobileLangDrawerBtn")?.addEventListener("click", openLangDrawer);
@@ -263,7 +263,8 @@ const SWATCHES = ["#f76c46", "#bacfa3", "#85a1c5", "#c6af88", "#e9e778", "#d2cdc
       document.getElementById("statDailyCount").textContent = `${d.stats.daily_count} 项`;
       document.getElementById("statDailyStars").textContent = "+" + fmt(d.stats.daily_stars_sum);
       document.getElementById("statTopLang").textContent = d.stats.top_languages[0]?.name || "综合";
-      document.getElementById("langTotalCount").textContent = String(d.stats.top_languages.length);
+      const langTotalEl = document.getElementById("langTotalCount");
+      if (langTotalEl) langTotalEl.textContent = String(d.stats.top_languages.length);
 
       const isAll = state.lang === "All";
       document.getElementById("activeLangLabel").textContent = isAll ? `全部 (${d.periods.daily.length})` : state.lang;

@@ -390,6 +390,10 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
     // 3. Renderers (Marquee, Spotlight, Feed, Insights)
     // =========================================================================
     function renderMarquee(data) {
+      const row1El = document.getElementById("marqueeRow1");
+      const row2El = document.getElementById("marqueeRow2");
+      if (!row1El || !row2El) return;
+
       const kws = (data.stats?.hot_keywords || []).map(k => ({ label: k.name, color: "#4C82C4", kind: "kw" }));
       const orgs = (data.stats?.top_orgs || []).map(o => ({ label: o.name, color: "#1A2639", kind: "org" }));
       const cats = (data.stats?.top_categories || []).map(c => ({ label: c.name, color: "#C29E5F", kind: "cat" }));
@@ -408,8 +412,8 @@ const esc = s => String(s || "").replace(/[&<>"']/g, m => ({
         return html + html;
       };
 
-      document.getElementById("marqueeRow1").innerHTML = buildRow(row1Base);
-      document.getElementById("marqueeRow2").innerHTML = buildRow(row2Base);
+      row1El.innerHTML = buildRow(row1Base);
+      row2El.innerHTML = buildRow(row2Base);
     }
 
     function renderSpotlight(data) {
